@@ -31,7 +31,7 @@ function codeSheet(message = '가족 코드가 만들어졌어요') {
 }
 function chooseStudentSheet() {
   openSheet('누구로 들어갈까요?', `<p class="muted" style="margin-bottom:8px">자람교실에서 내 이름을 골라 주세요.</p>
-    <div class="pick">${S.kids.map(k => `<button type="button" data-a="beKid" data-id="${E(k.id)}">🐻 <b>${E(k.name)}</b>${k.grade ? `<span class="muted">${E(k.grade)}</span>` : ''}</button>`).join('')}</div>
+    <div class="pick">${S.kids.map(k => `<button type="button" data-a="beKid" data-id="${E(k.id)}">🌱 <b>${E(k.name)}</b>${k.grade ? `<span class="muted">${E(k.grade)}</span>` : ''}</button>`).join('')}</div>
     <p class="note" style="margin-top:10px">나중에 헤더의 이름을 눌러 자람교무실로 넘어갈 수 있어요. 부모님이 PIN을 켜 두면 PIN을 알아야 해요.</p>`);
 }
 
@@ -726,7 +726,7 @@ function syncInfoSheet() {
 
 function roleSwitchSheet() {
   openSheet('어디로 들어갈까요?', `<div class="card" style="box-shadow:none">
-      ${S.kids.map(k => `<div class="row"><div><b>🐻 ${E(k.name)}</b><p class="muted">자람교실 · ${E(k.grade || '내 학습')}</p></div>
+      ${S.kids.map(k => `<div class="row"><div><b>🌱 ${E(k.name)}</b><p class="muted">자람교실 · ${E(k.grade || '내 학습')}</p></div>
         <div class="actions">${btn(UI.role === 'student' && UI.studentId === k.id ? '지금 여기' : '들어가기', 'beKid', k.id, 'sm' + (UI.role === 'student' && UI.studentId === k.id ? ' butter' : ''))}</div></div>`).join('')}
       <div class="row"><div><b>🏫 자람교무실</b><p class="muted">부모님 · 계획과 기록 관리</p></div>
         <div class="actions">${btn(isParent() ? '지금 여기' : '들어가기', 'beParent', '', 'sm' + (isParent() ? ' butter' : ' soft'))}</div></div>

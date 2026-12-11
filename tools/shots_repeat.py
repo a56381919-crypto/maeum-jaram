@@ -13,25 +13,41 @@ K = "sb_publishable_1snNCEs1KBLpdw14axVf1A_Jt8DvC8x"
 ap = argparse.ArgumentParser()
 ap.add_argument("--code", required=True)
 ap.add_argument("--shot", default="screenshots")
+ap.add_argument("--local", action="store_true", help="배포본 대신 이 저장소 파일로 캡처")
 a = ap.parse_args()
 
-os.makedirs(os.path.join(MIRROR, "assets"), exist_ok=True)
-for f in ["index.html", "manifest.json", "assets/app.js", "assets/views.js", "assets/forms.js",
-          "assets/styles.css", "assets/icon-192.png", "assets/icon-32.png", "assets/icon-512.png",
-          "assets/apple-touch-icon.png", "assets/hero-parent-alpha.webp", "assets/hero-student-alpha.webp"]:
-    with urllib.request.urlopen(APEX + "/" + f, timeout=40) as r, open(os.path.join(MIRROR, f), "wb") as out:
-        out.write(r.read())
-p_ = os.path.join(MIRROR, "assets/app.js")
-js = open(p_, encoding="utf-8").read()
-open(p_, "w", encoding="utf-8").write(js.replace(SUPA, ""))
+ROOT = HERE if a.local else MIRROR
+if not a.local:
+    os.makedirs(os.path.join(MIRROR, "assets"), exist_ok=True)
+    for f in ["index.html", "manifest.json", "assets/app.js", "assets/views.js", "assets/forms.js",
+              "assets/styles.css", "assets/icon-192.png", "assets/icon-32.png", "assets/icon-512.png",
+              "assets/apple-touch-icon.png", "assets/hero-parent-alpha.webp", "assets/hero-student-alpha.webp"]:
+        with urllib.request.urlopen(APEX + "/" + f, timeout=40) as r, open(os.path.join(MIRROR, f), "wb") as out:
+            out.write(r.read())
+    p_ = os.path.join(MIRROR, "assets/app.js")
+    js = open(p_, encoding="utf-8").read()
+    open(p_, "w", encoding="utf-8").write(js.replace(SUPA, ""))
 
 
 class H(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kw):
-        super().__init__(*args, directory=MIRROR, **kw)
+        super().__init__(*args, directory=ROOT, **kw)
 
     def log_message(self, *args):
         pass
+
+    def do_GET(self):
+        # TLS 를 못 여는 환경이라 Supabase 주소만 같은 출처로 바꿔 내려준다
+        if a.local and self.path.split("?")[0] == "/assets/app.js":
+            js = open(os.path.join(ROOT, "assets/app.js"), encoding="utf-8").read().replace(SUPA, "")
+            body = js.encode()
+            self.send_response(200)
+            self.send_header("content-type", "application/javascript; charset=utf-8")
+            self.send_header("content-length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        super().do_GET()
 
     def do_OPTIONS(self):
         self.send_response(204)
@@ -82,11 +98,15 @@ with sync_playwright() as p:
     page.on("pageerror", lambda e: errs.append(str(e)))
     page.goto("http://127.0.0.1:8123/", wait_until="networkidle")
     page.wait_for_timeout(800)
+    rest_day = page.evaluate("""() => { const t = TODAY();
+        const b = (S.breaks || []).find(x => x.start >= t); return b ? b.start : t; }""")
     day = page.evaluate("""() => { const t = TODAY();
         const e = S.events.filter(x => x.series && x.date >= t).sort((a,b)=>a.date.localeCompare(b.date))[0];
         return e ? e.date : t; }""")
 
     def snap(name):
+        page.evaluate("document.getElementById('toast').hidden = true")
+        page.wait_for_timeout(60)
         path = os.path.join(HERE, a.shot, name if name.endswith(".png") else name + ".png")
         page.screenshot(path=path)
         shots.append(os.path.relpath(path, HERE))
@@ -131,6 +151,17 @@ with sync_playwright() as p:
         page.evaluate("UI.tab=0; render({keepScroll:false})")
         page.wait_for_timeout(500)
         snap("%s-home" % name)
+        page.evaluate("ACTIONS.beKid(S.kids[0].id)")
+        page.wait_for_timeout(500)
+        snap("%s-student-home" % name)
+        page.evaluate("ACTIONS.beParent()")
+        page.wait_for_timeout(400)
+        page.evaluate("UI.tab=3; render({keepScroll:false})")
+        page.wait_for_timeout(500)
+        snap("%s-growth" % name)
+        page.evaluate("UI.tab=2; UI.view='day'; UI.day='%s'; render({keepScroll:false})" % rest_day)
+        page.wait_for_timeout(500)
+        snap("%s-rest-day" % name)
     br.close()
 
 print(json.dumps({"day": day, "shots": shots, "page_errors": errs}, ensure_ascii=False, indent=1))

@@ -100,7 +100,8 @@ data = {
                "photo": "", "author": "parent"}],
     "requests": [{"id": "r1", "u": MS, "child": "qa-hamin", "title": "초등 국어 6-2 읽기", "kind": "채점 요청",
                   "text": "3장 요약을 봐 주세요.", "date": NOW, "closed": False, "reply": ""}],
-    "breaks": [], "pin": {"on": False, "hash": ""}, "tombstones": {}, "stamp": MS,
+    "breaks": [{"id": "b1", "u": MS, "kind": "휴일", "title": "체험학습", "start": add(NOW, 6), "end": add(NOW, 6)}],
+    "pin": {"on": False, "hash": ""}, "tombstones": {}, "stamp": MS,
 }
 g = rpc("mj_get", {"p_code": CODE})
 if g.get("found"):

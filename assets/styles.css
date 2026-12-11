@@ -135,6 +135,14 @@ main{padding:18px 0 26px}
 .cover{width:46px;height:58px;object-fit:cover;border-radius:8px;float:left;margin-right:11px;border:1px solid var(--line)}
 .timebox{margin:12px 0 4px;padding:9px 12px;border-radius:11px;background:#FBF3DA;color:#6B5526;font-size:13px}
 
+/* ---------- 캐릭터 그림 ---------- */
+.title-row{display:flex;align-items:flex-end;gap:10px;min-width:0}
+.title-art{width:50px;height:auto;flex:none;margin-bottom:2px}
+.title-art.wide{width:82px}
+.rest-art{width:42px;height:auto;vertical-align:middle;margin:-11px 6px -11px -2px}
+.empty-art{width:78px;height:auto;display:block;margin:6px auto 2px}
+.empty-art.wide{width:132px}
+
 /* ---------- schedule ---------- */
 .view-tabs{display:flex;gap:6px}
 

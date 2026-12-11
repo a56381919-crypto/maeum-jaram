@@ -121,7 +121,7 @@ function onboarding() {
   document.body.classList.add('student');
   $('#main').innerHTML = `<div class="onboard">
     <div class="hero-on"><div><div class="tag">우리 집 학교</div><h1>마음자람홈스쿨</h1><p>배움이 자라고, 마음이 자라는 곳</p></div>
-      <img src="assets/hero-student-alpha.webp" alt="노트와 연필을 든 자람이"></div>
+      <img src="assets/hero-parent-alpha.webp" alt="마음이와 자람이"></div>
     <div class="card">
       <h2>어떻게 시작할까요?</h2>
       <p class="muted" style="margin-top:6px">부모님 기기에서 가족 코드를 만들고, 아이 기기에서 같은 코드로 들어오면 서로의 기록이 바로 보여요.</p>
@@ -175,9 +175,9 @@ function homeParent() {
         <h1>오늘의 우리 학교</h1>
         <p>${names ? E(names) + '의 배움이 자라고 있어요.' : '아이를 등록하고 오늘의 배움을 시작해 보세요.'}</p>
       </div>
-      <img class="hero-art" src="assets/hero-parent-alpha.webp" alt="책을 함께 읽는 자람이와 마음이">
+      <img class="hero-art" src="assets/hero-parent-alpha.webp" alt="마음이와 자람이">
     </section>
-    ${rest.length ? `<p class="timebox">${E(rest.map(b => (b.kind && b.kind !== b.title ? b.kind + ' · ' : '') + b.title).join(' / '))} · 오늘은 쉬어 가는 날이에요.</p>` : ''}
+    ${rest.length ? `<p class="timebox"><img class="rest-art" src="assets/pose-rest.webp" alt="">${E(rest.map(b => (b.kind && b.kind !== b.title ? b.kind + ' · ' : '') + b.title).join(' / '))} · 오늘은 쉬어 가는 날이에요.</p>` : ''}
     <div class="dash-summary">
       <div><small>오늘 학습</small><b>${ts.length}</b></div>
       <div><small>완료</small><b>${doneN}</b></div>
@@ -187,7 +187,7 @@ function homeParent() {
       const all = ts.filter(t => t.child === k.id), n = all.filter(t => t.status === 'done').length;
       const lead = !all.length ? '오늘 학습 없음' : n === all.length ? '오늘 학습 완료' : all.some(t => t.started && t.status !== 'done') ? '지금 학습 중' : '아직 시작 전';
       return `<button type="button" class="kid-progress" data-a="chooseKid" data-id="${E(k.id)}">
-        <span class="kid-top"><span class="avatar">${k.photo ? photoTag(k.photo, '', '아이 사진') : '🐻'}</span>
+        <span class="kid-top"><span class="avatar">${k.photo ? photoTag(k.photo, '', '아이 사진') : '🌱'}</span>
         <span><strong>${E(k.name)}</strong><small>${E(lead)}</small></span><span class="right">${n}/${all.length}</span></span>${bar(n, all.length, S.kids.indexOf(k) % 2 ? 'butter' : '')}</button>`;
     }).join('')}</div>
     ${S.courses.length ? '' : `<section class="section"><div class="card" style="background:#FFFAE8;border-color:#F1E3B8">
@@ -228,7 +228,7 @@ function homeStudent() {
       <h1>${E(k.name)}의 오늘</h1>
       <p>작은 한 걸음도 배움이에요. 차근차근 해볼까요?</p>
       <p class="heartnote">마음이와 자람이가 응원해요.</p></div>
-      <img class="hero-art" src="assets/hero-student-alpha.webp" alt="노트와 노란 연필을 든 자람이">
+      <img class="hero-art" src="assets/hero-student-alpha.webp" alt="연필을 든 자람이">
     </section>
     <div class="dash-summary">
       <div><small>오늘 학습</small><b>${ts.length}</b></div>
@@ -236,8 +236,8 @@ function homeStudent() {
       <div><small>도움 요청</small><b>${myReq}</b></div>
     </div>
     <section class="section">${sectionHead('오늘의 학습')}
-      ${rest.length ? `<p class="timebox">${E(rest.map(b => b.title).join(' / '))} · 오늘은 쉬어 가는 날이에요.</p>` : ''}
-      <div>${ts.length ? ts.map(studentTaskCard).join('') : `<div class="card">${emptyBox('오늘 계획된 공부가 없어요. 여유롭게 쉬어 가도 좋아요.')}</div>`}</div></section>
+      ${rest.length ? `<p class="timebox"><img class="rest-art" src="assets/pose-rest.webp" alt="">${E(rest.map(b => b.title).join(' / '))} · 오늘은 쉬어 가는 날이에요.</p>` : ''}
+      <div>${ts.length ? ts.map(studentTaskCard).join('') : `<div class="card" style="text-align:center"><img class="empty-art" src="assets/pose-write-jarami.webp" alt="">${emptyBox('오늘 계획된 공부가 없어요. 여유롭게 쉬어 가도 좋아요.')}</div>`}</div></section>
     <section class="section">${sectionHead('오늘의 일정')}
       <div class="card">${todayEvents().length ? todayEvents().map(e => `<div class="row"><div><b>${E(e.title)}</b><p class="muted">${E([timeRange(e), e.kind].filter(Boolean).join(' · '))}</p></div></div>`).join('') : emptyBox('오늘은 따로 정해진 일정이 없어요.')}</div></section>
     ${answers.length ? `<section class="section">${sectionHead('부모님 답변')}<div class="card">${answers.map(r => `<div class="row"><div><b>${E(r.title)} · ${E(r.kind)}</b><p class="muted">${E(r.text)}</p><p>💌 ${E(r.reply)}</p></div></div>`).join('')}</div></section>` : ''}
@@ -270,7 +270,7 @@ function coursesView() {
     <label class="muted" style="font-size:12px">과목<select data-u="subject" style="margin-left:4px"><option value="">전체 과목</option>${subjects.map(s => `<option value="${E(s)}"${UI.subject === s ? ' selected' : ''}>${E(s)}</option>`).join('')}</select></label>
     <label class="muted" style="font-size:12px">하는 곳<select data-u="place" style="margin-left:4px">${[['', '전체']].concat(PLACES.map(p => [p, p])).map(([v, t]) => `<option value="${E(v)}"${UI.place === v ? ' selected' : ''}>${E(t)}</option>`).join('')}</select></label>
     ${isParent() ? `<label class="muted" style="font-size:12px">상태<select data-u="phase" style="margin-left:4px">${['진행 중', '완료', '일시중단', '전체'].map(s => `<option value="${E(s)}"${UI.phase === s ? ' selected' : ''}>${E(s)}</option>`).join('')}</select></label>` : ''}`;
-  return `<div class="section-head"><div><div class="tag">Curriculum</div><h1>${isParent() ? '교육과정' : '나의 공부'}</h1></div>
+  return `<div class="section-head"><div class="title-row"><div><div class="tag">Curriculum</div><h1>${isParent() ? '교육과정' : '나의 공부'}</h1></div><img class="title-art" src="assets/pose-write-jarami.webp" alt=""></div>
     ${isParent() ? `<div class="pills">${btn('+ 교재·활동', 'courseForm', '', 'primary')}</div>` : ''}</div>
     <div class="pills">${filters}</div>
     <div class="section">${list.length ? list.map(p => {
@@ -364,7 +364,7 @@ function dayDetail(d) {
   return `<div class="card" style="margin-top:12px">
     <div class="section-head"><h2 style="font-size:16px">${E(fmtKR(d))}</h2>
       <div class="pills">${isParent() ? btn('+ 일정', 'eventForm', '', 'sm') : ''}</div></div>
-    ${rest.length ? `<p class="timebox">${E(rest.map(b => (b.kind !== b.title ? b.kind + ' · ' : '') + b.title).join(' / '))}</p>` : ''}
+    ${rest.length ? `<p class="timebox"><img class="rest-art" src="assets/pose-rest.webp" alt="">${E(rest.map(b => (b.kind !== b.title ? b.kind + ' · ' : '') + b.title).join(' / '))}</p>` : ''}
     ${ag.length ? `<div class="timeline">${timed.map(agendaItemHtml).join('')}${untimed.length ? `<div class="muted" style="font-size:12.5px;margin:6px 0 -2px">순서대로 · 시간 미지정</div>${untimed.map(agendaItemHtml).join('')}` : ''}</div>` : emptyBox('등록된 일정이 없어요.')}
   </div>`;
 }
@@ -393,7 +393,7 @@ function growthView() {
   const report = S.tasks.filter(t => t.date >= from && t.date <= to && live(t) && mine(t.child));
   const stories = storyItems();
   const groups = studyGroups();
-  return `<div class="section-head"><div><div class="tag">Growth journal</div><h1>${isParent() ? '성장기록' : '나의 성장'}</h1></div>
+  return `<div class="section-head"><div class="title-row"><div><div class="tag">Growth journal</div><h1>${isParent() ? '성장기록' : '나의 성장'}</h1></div><img class="title-art wide" src="assets/reading-pair.webp" alt=""></div>
     <div class="pills no-print">${btn('인쇄 · PDF', 'print', '', 'primary sm')}${btn('+ 기록', 'noteForm', '', 'sm')}</div></div>
     <section class="section">${sectionHead('주간 배움 리포트', `<button type="button" data-a="week" data-id="-1" class="sm">‹ 지난주</button><button type="button" data-a="week" data-id="1" class="sm">다음주 ›</button>`)}
       <div class="card"><div class="muted" style="font-size:13px;margin-bottom:6px">${E(`${fmtMD(from)} ~ ${fmtMD(to)}`)}</div>
@@ -408,7 +408,7 @@ function growthView() {
         <small class="muted">${E(n.date)}</small>
         ${photoTag(n.photo, 'shot', '기록 사진')}
         ${(isParent() || n.author === 'student') ? `<div class="pills">${btn('수정', 'noteForm', n.id, 'sm ghost')}${btn('삭제', 'deleteNote', n.id, 'sm ghost')}</div>` : ''}
-      </article>`).join('') : `<div class="card">${emptyBox('독서나 체험, 관찰한 것을 여기에 남겨 보세요.')}</div>`}</section>
+      </article>`).join('') : `<div class="card" style="text-align:center"><img class="empty-art wide" src="assets/reading-pair.webp" alt="">${emptyBox('독서나 체험, 관찰한 것을 여기에 남겨 보세요.')}</div>`}</section>
     <section class="section">${sectionHead('배움 기록', `<span class="muted" style="font-size:12.5px">학습 기록은 자동으로 쌓여요</span>`)}
       ${groups.length ? `<div class="card">${groups.map(g => `<div class="row"><div style="flex:1">
         ${chip(kidName(g.p.child), 'line')}${chip(g.p.subject, 'butter')}

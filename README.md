@@ -21,6 +21,23 @@
 
 **PIN 잠금**: 설정 → PIN 잠금에서 네 자리를 정하면, 자람교실에서 자람교무실로 넘어갈 때 PIN을 물어 아이가 실수로 계획을 지우는 일을 막습니다.
 
+## 캐릭터 (마음이 · 자람이)
+
+공식 캐릭터 보드(`attachments/2026-12-11/…jpg`)의 그림을 그대로 써서 포즈별로 분리한 에셋입니다.
+`tools/make_characters.py`가 보드에서 포즈마다 잘라 내고 배경(크림색)을 지워 투명 WebP/PNG로 만듭니다.
+
+| 캐릭터 | 몸색 | 새싹 |
+| --- | --- | --- |
+| 마음이 | 연초록 `#DDECC1` | 잎 없는 작은 새싹 `#A7C97A` |
+| 자람이 | 연노랑 `#F8E7A8` | 새싹 끝에 아주 작은 잎 `#A7C97A` |
+
+- 홈(자람교무실·자람교실 히어로, 시작 화면): 마음이+자람이가 함께 — `assets/hero-parent-alpha.webp`, `assets/hero-student-alpha.webp`
+- 학습(교육과정 제목 옆, 아이의 오늘의 학습 빈 화면): 연필을 든 자람이 — `assets/pose-write-jarami.webp`
+- 독서·성장기록(제목 옆, 배움 이야기 빈 화면): 책을 읽는 두 캐릭터 — `assets/reading-pair.webp`
+- 휴식(휴일·방학 배너): 쉬고 있는 마음이(`zZ`) — `assets/pose-rest.webp`
+- 브랜드 로고·앱 아이콘(favicon·apple-touch-icon·manifest 1024/512/192): 버터색 바탕에 두 캐릭터 — `assets/icon-*.png`
+- 그 밖에 포즈별 원본 에셋(`assets/char-*.webp`, `assets/pose-*.webp`)을 함께 둡니다.
+
 ## 기능
 
 - **교육과정**: 페이지형·강의형·단원형·시간형·횟수형·반복형·자유형·프로젝트형 8가지 유형으로 교재를 등록하면, 학습 요일·목표일·휴일·방학을 반영해 하루 분량을 자동 배분합니다. 남은 진도를 `목표일 유지 / 하루 분량 유지 / 직접 정하기`로 다시 나눌 수 있고, 완료한 기록은 그대로 남습니다.
@@ -42,10 +59,13 @@ assets/styles.css       크림·버터옐로·소프트블루 디자인, 인쇄�
 assets/app.js           상태·저장·병합·동기화·공통 도우미·아이콘(SVG)
 assets/views.js         홈·교육과정·시간표·성장기록·인쇄 화면
 assets/forms.js         대화상자·폼·동작(클릭/제출 처리)
-assets/icon-*.png       앱 아이콘(1024/512/192/32, apple-touch-icon)
+assets/icon-*.png       앱 아이콘(1024/512/192/32, apple-touch-icon) — 마음이·자람이
 assets/hero-*.webp      자람교무실·자람교실 히어로 그림(투명 배경)
+assets/char-*.webp      마음이·자람이 기본 자세(투명 배경)
+assets/pose-*.webp      연필·책·잠·손 흔들기 포즈(투명 배경)
+assets/reading-pair.webp  성장기록·독서 맥락의 책 읽는 두 캐릭터
 supabase/mj-schema.sql  테이블·함수 정의(사진 보관함 포함)
-tools/                  데이터 시드·화면 점검·기능 점검 스크립트
+tools/                  캐릭터 에셋 생성·데이터 시드·화면 점검·기능 점검 스크립트
 screenshots/            아이폰 375x812 · 아이패드 768x1024 화면 캡처와 점검 결과
 ```
 
