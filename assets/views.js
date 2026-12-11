@@ -171,6 +171,10 @@ function homeParent() {
         <span class="kid-top"><span class="avatar">${k.photo ? photoTag(k.photo, '', '아이 사진') : '🐻'}</span>
         <span><strong>${E(k.name)}</strong><small>${E(lead)}</small></span><span class="right">${n}/${all.length}</span></span>${bar(n, all.length, S.kids.indexOf(k) % 2 ? 'butter' : '')}</button>`;
     }).join('')}</div>
+    ${S.courses.length ? '' : `<section class="section"><div class="card" style="background:#FFFAE8;border-color:#F1E3B8">
+      <h3>아직 등록한 교재가 없어요</h3>
+      <p class="muted" style="margin:4px 0 10px">아이의 교재나 활동을 등록하면 학습 요일과 목표일에 맞춰 오늘 할 만큼을 자동으로 나눠 드려요.</p>
+      <div class="pills">${btn('+ 첫 교재·활동 등록', 'courseForm', '', 'primary sm')}${btn('가족 코드 공유', 'codeSheet', '', 'sm')}</div></div></section>`}
     <section class="section">${sectionHead('부모님 확인이 필요해요', queue.length ? btn('자람교실 보기', 'chooseKid', S.kids[0]?.id || '', 'sm ghost') : '')}
       <div class="card">${queue.length ? queue.map(r => `<button type="button" class="dash-row" data-a="requestDetail" data-id="${E(r.id)}">
         <span class="sym">${r.kind === '채점 요청' ? '☑' : r.kind === '어려웠어요' ? '!' : '◌'}</span>
