@@ -436,6 +436,10 @@ with sync_playwright() as p:
     ok("아이 화면에 하는 곳 배지", "학원" in st, st[:150])
     page.evaluate("ACTIONS.beParent()")
     page.wait_for_timeout(400)
+    page.evaluate("""() => { const s = document.querySelector('#modal'); if (!s || !s.open) return;
+        const b = Array.from(s.querySelectorAll('button')).find(x => x.textContent.includes('나중에'));
+        if (b) b.click(); }""")
+    page.wait_for_timeout(400)
 
     # ---------- 9. 넘침·에러 ----------
     for w, h in [(375, 812), (768, 1024)]:

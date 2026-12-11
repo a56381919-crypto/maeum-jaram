@@ -6,8 +6,8 @@ function genCode() {
   const pick = n => Array.from({ length: n }, () => CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)]).join('');
   return `MJ-${pick(4)}-${pick(4)}`;
 }
-async function hashPin(pin) {
-  const text = `${UI.code || 'local'}:${pin}`;
+async function hashPin(pin, code = UI.code || 'local') {
+  const text = `${code}:${pin}`;
   try {
     const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
     return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
@@ -32,12 +32,12 @@ function codeSheet(message = '가족 코드가 만들어졌어요') {
 function chooseStudentSheet() {
   openSheet('누구로 들어갈까요?', `<p class="muted" style="margin-bottom:8px">자람교실에서 내 이름을 골라 주세요.</p>
     <div class="pick">${S.kids.map(k => `<button type="button" data-a="beKid" data-id="${E(k.id)}">🌱 <b>${E(k.name)}</b>${k.grade ? `<span class="muted">${E(k.grade)}</span>` : ''}</button>`).join('')}</div>
-    <p class="note" style="margin-top:10px">나중에 헤더의 이름을 눌러 자람교무실로 넘어갈 수 있어요. 부모님이 PIN을 켜 두면 PIN을 알아야 해요.</p>`);
+    <p class="note" style="margin-top:10px">자람교무실은 부모님만 들어가요. 헤더의 이름을 누르면 자람교실과 교무실을 오갈 수 있어요.</p>`);
 }
 
 /* ---------- PIN ---------- */
 function pinPadSheet(opts) {
-  const { title, hint, onDone, allowCancel = true } = opts;
+  const { title, hint, onDone, allowCancel = true, cancelLabel = '취소', onCancel = null } = opts;
   let entered = '';
   const paint = d => {
     d.querySelectorAll('.pin-dots i').forEach((el, i) => el.classList.toggle('on', i < entered.length));
@@ -49,10 +49,12 @@ function pinPadSheet(opts) {
         <button type="button" data-pin="del" aria-label="지우기">⌫</button><button type="button" data-pin="0">0</button>
         <button type="button" data-pin="ok" class="primary" aria-label="확인">✓</button></div>
       <p class="form-err" role="alert"></p>
-      ${allowCancel ? '<button type="button" data-a="close" class="sm ghost">취소</button>' : ''}
+      ${allowCancel ? `<button type="button" data-a="close" class="sm ghost">${E(cancelLabel)}</button>` : ''}
     </div>`, {
     onMount: d => {
       paint(d);
+      const cancelBtn = d.querySelector('.pin-pad [data-a="close"]');
+      if (cancelBtn && onCancel) cancelBtn.onclick = () => { closeSheet(); onCancel(); };
       d.querySelectorAll('[data-pin]').forEach(b => b.onclick = async () => {
         const k = b.dataset.pin;
         const err = d.querySelector('.form-err');
@@ -79,11 +81,57 @@ function askPinForParent(then) {
       const h = await hashPin(pin);
       if (h !== S.pin.hash) throw new Error('PIN이 맞지 않아요.');
       closeSheet();
+      parentUnlocked = true;
       UI.role = 'parent'; UI.studentId = '';
       saveLocalOnly(); render({ keepScroll: false });
       if (then) then();
     }
   });
+}
+
+/* ---------- 자람교무실 잠금 (부모 PIN) ---------- */
+function enterParentRoom() {
+  closeSheet();
+  parentUnlocked = true;
+  UI.role = 'parent'; UI.studentId = '';
+  saveLocalOnly(); render({ keepScroll: false });
+}
+function setParentPinSheet(mode = 'setup', after = null, allowCancel = true) {
+  pinPadSheet({
+    title: mode === 'change' ? 'PIN 바꾸기' : '부모님 PIN 정하기',
+    hint: '부모님만 아는 숫자 네 자리를 눌러 주세요.',
+    allowCancel,
+    onDone: async pin => {
+      S.pin = { on: true, hash: await hashPin(pin) };
+      S.stamp = Date.now();
+      closeSheet();
+      toast('PIN을 정했어요. 이제 아이는 PIN을 알아야 자람교무실에 들어올 수 있어요.');
+      save();
+      if (after) after();
+    }
+  });
+}
+function pinNeededSheet() {
+  openSheet('자람교무실은 부모님만', `<p class="muted" style="font-size:13.5px">부모님 기기에서 먼저 교무실 비밀번호(PIN)를 설정해야 들어갈 수 있어요.</p>
+    <p class="note" style="margin-top:10px">부모님 기기에서 자람교무실에 들어가 <b>설정 → PIN 잠금</b>에서 숫자 네 자리를 정하면, 그 다음부터는 이 기기에서도 PIN을 눌러 교무실에 들어올 수 있어요.</p>
+    <div class="dialog-foot" style="margin-top:12px"><button type="button" class="primary" data-a="close">자람교실로 돌아가기</button></div>`);
+}
+/* 자람교실 → 자람교무실로 넘어가는 유일한 문 */
+function guardParentEntry() {
+  if (isParent()) { closeSheet(); return; }
+  if (S.pin.on) { closeSheet(); askPinForParent(); return; }
+  if (isChildDevice()) { pinNeededSheet(); return; }
+  closeSheet();
+  if (pinPromptSkipped || UI.pinAsked) { enterParentRoom(); return; }
+  setParentPinSheet('setup', enterParentRoom, false);
+  const sheet = $('#modal')?.querySelector('.pin-pad');
+  if (sheet) {
+    const skip = document.createElement('button');
+    skip.type = 'button'; skip.className = 'sm ghost';
+    skip.textContent = '나중에 정할게요';
+    skip.onclick = () => { pinPromptSkipped = true; UI.pinAsked = true; enterParentRoom(); };
+    sheet.appendChild(skip);
+  }
 }
 
 /* ---------- 폼 ---------- */
@@ -93,19 +141,42 @@ FORMS.createFamily = f => runForm(f, async (fd, form) => {
   const school = need(val(fd, 'school'), '가정학교 이름을 적어 주세요.');
   const names = String(fd.get('kids') || '').split(/[\n,]/).map(s => s.trim()).filter(Boolean);
   need(names.length, '아이 이름을 한 줄에 한 명씩 적어 주세요.');
+  const pin = String(fd.get('pin') || '').trim();
+  need(/^\d{4}$/.test(pin), '부모님 PIN은 숫자 네 자리로 정해 주세요.');
   const code = genCode();
   const st = blankState();
   st.school = school;
   st.kids = names.slice(0, 8).map(n => ({ id: UID(), u: Date.now(), name: n, grade: '', photo: '' }));
+  st.pin = { on: true, hash: await hashPin(pin, code) };
   st.stamp = Date.now();
   let res;
   try { res = await rpc('mj_create', { p_code: code, p_name: school, p_data: st }); }
   catch (e) { throw new Error(`가족 코드를 만들지 못했어요 (${e.message}). 인터넷 연결을 확인해 주세요.`); }
   if (!res || !res.ok) throw new Error('가족 코드를 만들지 못했어요. 다시 시도해 주세요.');
-  S = st; UI.code = code; UI.rev = Number(res.rev) || 1; UI.role = 'parent'; UI.localOnly = false; UI.tab = 0;
+  S = st; UI.code = code; UI.rev = Number(res.rev) || 1; UI.role = 'parent'; UI.localOnly = false; UI.device = 'parent'; UI.tab = 0;
+  parentUnlocked = true;
   saveLocalOnly(); Sync.start(); UI.sync = 'ok';
   render({ keepScroll: false });
-  codeSheet();
+  codeSheet('가족 코드가 만들어졌어요. 부모님 PIN도 함께 정했어요.');
+  Sync.pull(true, true);
+  return 'keep';
+});
+
+FORMS.makeCode = f => runForm(f, async (fd) => {
+  const school = need(val(fd, 'school'), '가정학교 이름을 적어 주세요.');
+  const pin = String(fd.get('pin') || '').trim();
+  need(/^\d{4}$/.test(pin), '부모님 PIN은 숫자 네 자리로 정해 주세요.');
+  const code = genCode();
+  const data = normalize({ ...S, school, pin: { on: true, hash: await hashPin(pin, code) }, stamp: Date.now() });
+  let res;
+  try { res = await rpc('mj_create', { p_code: code, p_name: school, p_data: data }); }
+  catch (e) { throw new Error(`가족 코드를 만들지 못했어요 (${e.message}). 인터넷 연결을 확인해 주세요.`); }
+  if (!res || !res.ok) throw new Error('가족 코드를 만들지 못했어요. 다시 시도해 주세요.');
+  S = data; UI.code = code; UI.rev = Number(res.rev) || 1; UI.localOnly = false; UI.device = 'parent';
+  parentUnlocked = true;
+  saveLocalOnly(); Sync.start(); UI.sync = 'ok';
+  render({ keepScroll: false });
+  codeSheet('가족 코드가 만들어졌어요. 지금 기록은 그대로 이어져요.');
   Sync.pull(true, true);
   return 'keep';
 });
@@ -121,8 +192,12 @@ FORMS.joinFamily = f => runForm(f, async (fd) => {
   if (!data.kids.length) throw new Error('아직 아이가 등록되지 않았어요. 부모님 기기에서 아이를 먼저 더해 주세요.');
   S = (S && UI.code === pretty) ? mergeState(S, data) : data;
   UI.code = pretty; UI.rev = Number(g.rev); UI.localOnly = false;
+  // 가족 코드로 들어간 기기는 아이 기기 — 자람교실부터 시작하고, 교무실은 PIN으로만 들어간다
+  UI.device = 'child'; UI.role = 'student'; UI.tab = 0;
+  UI.studentId = data.kids[0] ? data.kids[0].id : '';
   saveLocalOnly(); Sync.start(); render({ keepScroll: false });
   Sync.pull(true, true);
+  toast('가족 코드로 연결했어요. 자람교실에서 시작해요.');
   chooseStudentSheet(pick => { });
   return 'keep';
 });
@@ -134,7 +209,8 @@ FORMS.localStart = f => runForm(f, async (fd) => {
   st.school = school;
   st.kids = [{ id: UID(), u: Date.now(), name, grade: '', photo: '' }];
   st.stamp = Date.now();
-  S = st; UI.localOnly = true; UI.code = ''; UI.rev = 0; UI.role = 'parent'; UI.tab = 0;
+  S = st; UI.localOnly = true; UI.code = ''; UI.rev = 0; UI.role = 'parent'; UI.device = 'parent'; UI.tab = 0;
+  parentUnlocked = true;
   saveLocalOnly(); render({ keepScroll: false });
   toast('이 기기에만 저장해요. 나중에 설정에서 가족 코드로 이어갈 수 있어요.');
 });
@@ -702,8 +778,8 @@ function settingsSheet() {
       <div class="card" style="box-shadow:none">${S.kids.map(k => `<div class="row"><div><b>${E(k.name)}</b>${k.grade ? `<span class="muted"> · ${E(k.grade)}</span>` : ''}</div>
         <div class="actions">${btn('고치기', 'kidForm', k.id, 'sm')}</div></div>`).join('') || emptyBox('아직 아이가 없어요.')}</div></section>
     <section class="section">${sectionHead('PIN 잠금')}
-      <div class="card" style="box-shadow:none"><p class="muted" style="font-size:13px">${S.pin.on ? '자람교실에서 자람교무실로 넘어갈 때 PIN 네 자리를 물어요.' : 'PIN을 켜면 아이가 실수로 교무실에 들어와 기록을 지우는 일을 막을 수 있어요.'}</p>
-        <div class="pills">${S.pin.on ? btn('PIN 바꾸기', 'pinSet', 'change', 'sm soft') + btn('PIN 끄기', 'pinSet', 'off', 'sm ghost') : btn('PIN 켜기', 'pinSet', 'on', 'sm soft')}</div></div></section>
+      <div class="card" style="box-shadow:none"><p class="muted" style="font-size:13px">${S.pin.on ? '자람교실에서 자람교무실로 넘어갈 때 PIN 네 자리를 물어요. 아이가 PIN을 모르면 교무실에 들어올 수 없어요.' : '아직 PIN이 없어요. 부모님 PIN을 정하면 아이 기기에서는 PIN을 알아야 자람교무실에 들어올 수 있어요.'}</p>
+        <div class="pills">${S.pin.on ? btn('PIN 바꾸기', 'pinSet', 'change', 'sm soft') : btn('부모님 PIN 정하기', 'pinSet', 'setup', 'sm primary')}</div></div></section>
     <section class="section">${sectionHead('휴일 · 방학')}
       <div class="card" style="box-shadow:none">${S.breaks.map(b => `<div class="row"><div><b>${E((b.kind !== b.title ? b.kind + ' · ' : '') + b.title)}</b><p class="muted">${E(b.start)} ~ ${E(b.end)}</p></div>
         <div class="actions">${btn('삭제', 'deleteBreak', b.id, 'danger sm')}</div></div>`).join('') || emptyBox('등록된 휴일이 없어요.')}</div></section>` : ''}
@@ -731,7 +807,7 @@ function roleSwitchSheet() {
       <div class="row"><div><b>🏫 자람교무실</b><p class="muted">부모님 · 계획과 기록 관리</p></div>
         <div class="actions">${btn(isParent() ? '지금 여기' : '들어가기', 'beParent', '', 'sm' + (isParent() ? ' butter' : ' soft'))}</div></div>
     </div>
-    ${S.pin.on ? '<p class="note">자람교무실로 들어갈 때는 부모님 PIN 네 자리가 필요해요.</p>' : ''}`);
+    ${S.pin.on ? '<p class="note">자람교무실로 들어갈 때는 부모님 PIN 네 자리가 필요해요.</p>' : isChildDevice() ? '<p class="note">부모님 기기에서 PIN을 정하기 전에는 자람교무실에 들어갈 수 없어요.</p>' : '<p class="note">부모님 PIN을 아직 정하지 않았어요. 설정 → PIN 잠금에서 정하면 아이가 교무실에 들어오지 못해요.</p>'}`);
 }
 
 /* ---------- 백업 ---------- */
@@ -769,13 +845,10 @@ const ACTIONS = {
     else { try { await navigator.clipboard.writeText(text); toast('코드를 복사했어요. 카카오톡에 붙여 넣어 주세요.'); } catch (e) { toast(text); } }
   },
   codeSheet: () => codeSheet('우리 가족 코드'),
-  makeCode: () => formSheet('가족 코드 만들기', `<p class="muted" style="font-size:13px">지금 기록은 그대로 두고 가족 코드만 새로 만들어요.</p>` + fld('가정학교 이름', 'school', S.school, 'text', 'maxlength="40" required'), '가족 코드 만들기', 'createFamily'),
+  makeCode: () => formSheet('가족 코드 만들기', `<p class="muted" style="font-size:13px">지금 기록은 그대로 두고 가족 코드만 새로 만들어요. 아이 기기와 이어지면 부모님 PIN도 함께 정해요.</p>` + fld('가정학교 이름', 'school', S.school, 'text', 'maxlength="40" required') +
+    fld('부모님 PIN (숫자 네 자리)', 'pin', '', 'text', 'inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" required placeholder="예: 2580"'), '가족 코드 만들기', 'makeCode'),
   beKid: id => { UI.role = 'student'; UI.studentId = id; UI.tab = 0; UI.filter = ''; saveLocalOnly(); closeSheet(); render({ keepScroll: false }); toast(`${kidName(id)}의 자람교실이에요.`); },
-  beParent: () => {
-    if (isParent()) { closeSheet(); return; }
-    const go = () => { closeSheet(); UI.role = 'parent'; UI.studentId = ''; saveLocalOnly(); render({ keepScroll: false }); };
-    if (S.pin.on) { closeSheet(); askPinForParent(); } else go();
-  },
+  beParent: () => guardParentEntry(),
   chooseKid: id => { UI.filter = id; UI.tab = 2; UI.view = 'week'; UI.layout = 'calendar'; UI.day = TODAY(); saveLocalOnly(); render({ keepScroll: false }); },
   view: id => { UI.view = id; saveLocalOnly(); render(); },
   today: () => { UI.day = TODAY(); saveLocalOnly(); render(); },
@@ -839,24 +912,7 @@ const ACTIONS = {
   },
   backup: () => doBackup(),
   pinSet: mode => {
-    if (mode === 'off') {
-      pinPadSheet({
-        title: 'PIN 끄기', hint: '지금 쓰는 PIN을 눌러 주세요.',
-        onDone: async pin => {
-          if (await hashPin(pin) !== S.pin.hash) throw new Error('PIN이 맞지 않아요.');
-          S.pin = { on: false, hash: '' }; closeSheet(); toast('PIN 잠금을 껐어요.'); save();
-        }
-      });
-      return;
-    }
-    pinPadSheet({
-      title: mode === 'change' ? 'PIN 바꾸기' : 'PIN 켜기', hint: '새 PIN 네 자리를 눌러 주세요.',
-      onDone: async pin => {
-        const h = await hashPin(pin);
-        S.pin = { on: true, hash: h };
-        closeSheet(); toast('PIN 잠금을 켰어요. 아이가 교무실에 들어올 때 물어볼게요.'); save();
-      }
-    });
+    setParentPinSheet(mode === 'change' ? 'change' : 'setup');
   }
 };
 

@@ -140,7 +140,9 @@ function createFamilySheet() {
   formSheet('우리 가족 학교 시작하기',
     fld('가정학교 이름', 'school', '마음자람홈스쿨', 'text', 'maxlength="40" required') +
     areaF('아이 이름 (한 줄에 한 명)', 'kids', '') +
-    `<p class="note">아이 이름은 자람교실에서 자기 이름으로 들어올 때 쓰여요. 나중에 설정에서 더할 수 있어요.</p>`,
+    `<p class="note">아이 이름은 자람교실에서 자기 이름으로 들어올 때 쓰여요. 나중에 설정에서 더할 수 있어요.</p>` +
+    fld('부모님 PIN (숫자 네 자리)', 'pin', '', 'text', 'inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" required placeholder="예: 2580"') +
+    `<p class="note">이 PIN은 자람교무실을 여는 열쇠예요. 아이 기기에서는 PIN을 눌러야만 교무실로 넘어갈 수 있어요.</p>`,
     '가족 코드 만들기', 'createFamily');
 }
 
@@ -169,14 +171,18 @@ function homeParent() {
   const names = S.kids.map(k => k.name).join(' · ');
   const rest = S.breaks.filter(b => b.start <= TODAY() && b.end >= TODAY());
   const overdue = S.courses.filter(p => p.status === '진행 중' && tasksOf(p).some(t => t.date < TODAY() && t.status !== 'done'));
-  return `<section class="hero">
+  return `<section class="hero brand-hero">
       <div>
         <div class="tag">자람교무실 · ${E(fmtShort(TODAY()))}</div>
-        <h1>오늘의 우리 학교</h1>
+        <h1>오늘도 자라는 아이들</h1>
         <p>${names ? E(names) + '의 배움이 자라고 있어요.' : '아이를 등록하고 오늘의 배움을 시작해 보세요.'}</p>
       </div>
       <img class="hero-art" src="assets/hero-parent-alpha.webp" alt="마음이와 자람이">
     </section>
+    ${S.pin.on ? '' : `<button type="button" class="pin-banner" data-a="pinSet" data-id="setup">
+      <span class="pin-banner-ic" aria-hidden="true">🔒</span>
+      <span class="pin-banner-body"><b>자람교무실을 잠가 둘까요?</b><small>부모님 PIN 네 자리를 정하면 아이는 교무실에 들어올 수 없어요.</small></span>
+      <span class="pin-banner-go">PIN 정하기</span></button>`}
     ${rest.length ? `<p class="timebox"><img class="rest-art" src="assets/pose-rest.webp" alt="">${E(rest.map(b => (b.kind && b.kind !== b.title ? b.kind + ' · ' : '') + b.title).join(' / '))} · 오늘은 쉬어 가는 날이에요.</p>` : ''}
     <div class="dash-summary">
       <div><small>오늘 학습</small><b>${ts.length}</b></div>

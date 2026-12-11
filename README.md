@@ -19,7 +19,7 @@
 1. 같은 주소를 열고 `가족 코드로 들어가기` → 코드 입력 → 자기 이름을 고릅니다.
 2. 이후 아이가 남긴 완료 기록·인증 사진·도움 요청이 부모 기기에, 부모가 내준 계획·답변이 아이 기기에 몇 초 안에 나타납니다.
 
-**PIN 잠금**: 설정 → PIN 잠금에서 네 자리를 정하면, 자람교실에서 자람교무실로 넘어갈 때 PIN을 물어 아이가 실수로 계획을 지우는 일을 막습니다.
+**PIN 잠금(부모님 비밀번호)**: 새 가족을 만들 때 부모님 PIN 숫자 네 자리를 함께 정합니다. 아이 기기(`가족 코드로 들어가기`로 들어온 기기)는 자람교실에서 시작하고, 자람교무실로 넘어갈 때는 늘 PIN을 물어요. PIN이 아직 없는 예전 가족은 아이 기기에서 "부모님 기기에서 먼저 교무실 비밀번호(PIN)를 설정해야 들어갈 수 있어요"라고 막고, 부모 기기에서는 홈 배너·첫 진입 안내로 PIN을 정하게 합니다. 설정에서는 PIN을 끄지 않고 `PIN 바꾸기`만 둡니다.
 
 ## 캐릭터 (마음이 · 자람이)
 
@@ -55,7 +55,8 @@
 ```
 index.html              화면 뼈대
 manifest.json           홈 화면 추가용
-assets/styles.css       크림·버터옐로·소프트블루 디자인, 인쇄용 @media print
+assets/styles.css       크림·버터옐로·소프트블루 디자인, 인쇄용 @media print, 나눔스퀘어라운드 @font-face
+assets/fonts/           나눔스퀘어라운드 웹폰트(R·B·EB, woff2) — 외부 CDN 없이 앱에서 바로 불러옴
 assets/app.js           상태·저장·병합·동기화·공통 도우미·아이콘(SVG)
 assets/views.js         홈·교육과정·시간표·성장기록·인쇄 화면
 assets/forms.js         대화상자·폼·동작(클릭/제출 처리)
@@ -77,6 +78,13 @@ screenshots/            아이폰 375x812 · 아이패드 768x1024 화면 캡처
 - 5초마다 `mj_rev`만 확인하고 바뀌었을 때만 전체를 받아오며, 내 변경은 0.7초 디바운스로 올립니다. 오프라인이면 기기에 저장해 두었다가 다시 연결되면 올립니다.
 - 사진(인증 사진·표지·프로필)은 `mj_photos`에 따로 보관하고 본문에는 `p:<id>` 참조만 둡니다(`mj_photo_put / mj_photo_get`). 그래서 기록이 쌓여도 동기화 용량이 커지지 않습니다. 사진을 올리지 못하는 상황에서는 예전처럼 본문에 직접 담습니다.
 
+## 점검 기록 (2026-12-11 · 교무실 잠금 · 배너 축소 · 글씨체)
+
+- **자람교무실 잠금**: 새 가족 만들기(온보딩)에서 부모님 PIN 숫자 네 자리를 받아 바로 설정하고, `가족 코드로 들어가기`로 들어온 기기는 **아이 기기**로 기록해 `UI.device='child'`로 둔다. 아이 기기는 앱을 열 때마다 자람교실에서 시작하고, 자람교무실 전환은 PIN 네 자리를 통과해야만 된다. PIN이 아직 없는 예전 가족은 아이 기기에서 차단 문구로 막고, 부모 기기에서는 홈 배너(늘 보임)와 교무실 첫 진입 안내(기기당 한 번)로 PIN을 정하게 한다. 설정에는 `PIN 바꾸기`만 남기고 끄기 버튼은 없앴다(데이터 구조 `pin:{on,hash}`는 그대로).
+- **오늘도 자라는 아이들**: 자람교무실 홈 히어로를 `hero.brand-hero`로 바꿔 세로 높이를 절반 아래로 줄였다(아이폰 267→95px, 아이패드 220→115px). 아이별 진도가 첫 화면에 바로 들어온다.
+- **글씨체**: 나눔스퀘어라운드(OFL) R·B·EB를 `assets/fonts/`에 직접 넣고 `@font-face`로 불러온다(외부 CDN 없음 → 아이패드 사파리·오프라인에서도 같은 모양). 제목·버튼·본문 모두 이 글씨체를 쓴다.
+- 점검: `tools/qa_pin.py`(메모리 가짜 서버로 PIN·배너·글씨체·넘침) **34/34 통과**, `tools/qa_repeat.py --base local` 회귀 **65/65 통과**, 콘솔 에러 0건·페이지 에러 0건·가로 넘침 0px. 화면: `screenshots/pin-report.json`, `onboarding-pin-iphone.png`, `parent-pin-banner-iphone.png`, `kid-pin-blocked-iphone.png`, `home-iphone.png`, `home-ipad.png`
+
 ## 점검 기록 (2026-12-11 · 반복 일정·종료 시각·하는 곳)
 
 - 배포본(https://maeum-jaram.vercel.app)을 그대로 내려받아 아이폰 375×812·아이패드 768×1024에서 직접 눌러 확인: **64/64 통과**, 콘솔 에러 0건, 페이지 에러 0건, 가로 넘침 0px(모든 탭) — `screenshots/qa-report.json`
@@ -94,12 +102,12 @@ screenshots/            아이폰 375x812 · 아이패드 768x1024 화면 캡처
 - 사진 보관함 업로드·다른 기기 표시 확인 — `screenshots/photo-second-device.png`
 - 인쇄 결과 PDF — `screenshots/iphone-growth-print.pdf`, `ipad-growth-print.pdf`
 
-점검 스크립트는 `tools/verify.py`, `tools/functional.py`, `tools/join_test.py`, `tools/photo_test.py`, `tools/qa_repeat.py`, `tools/shots_repeat.py` 이며,
+점검 스크립트는 `tools/verify.py`, `tools/functional.py`, `tools/join_test.py`, `tools/photo_test.py`, `tools/qa_repeat.py`, `tools/shots_repeat.py`, `tools/qa_pin.py` 이며,
 `LD_LIBRARY_PATH=/workspace/.libs-all` 로 실행합니다.
 
 ## 알아 둘 점
 
 - 가족 코드를 아는 사람은 그 가족 기록을 볼 수 있습니다. 코드는 가족끼리만 나눠 주세요. 코드를 바꾸려면 설정 → 가족 코드에서 새로 만들 수 있습니다(기존 기록은 그대로).
-- PIN은 아이의 실수를 막는 잠금입니다(네 자리). 기기를 함께 쓰는 가족 상황을 전제로 한 보호이지, 강한 암호가 필요하면 가족 코드를 새로 만드는 편이 안전합니다.
+- PIN은 아이의 실수를 막는 잠금입니다(네 자리). 기기를 함께 쓰는 가족 상황을 전제로 한 보호이지, 강한 암호가 필요하면 가족 코드를 새로 만드는 편이 안전합니다. PIN을 잊으면 부모 기기(이미 교무실에 들어와 있는 기기)의 설정 → PIN 잠금에서 새로 정할 수 있습니다.
 - Supabase 무료 프로젝트는 오래 쓰지 않으면 일시 정지될 수 있습니다. 그때는 대시보드에서 프로젝트를 다시 켜면 데이터는 그대로 살아납니다.
 - 사진 한 장은 760px·JPEG로 줄여 저장합니다(장당 약 40~70KB, 최대 400KB).

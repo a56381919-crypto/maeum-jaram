@@ -93,12 +93,19 @@ const COLLECTIONS = ['kids', 'courses', 'tasks', 'events', 'notes', 'requests', 
 
 let S = null;
 let UI = {
-  code: '', rev: 0, role: 'parent', studentId: '', localOnly: false,
+  code: '', rev: 0, role: 'parent', studentId: '', localOnly: false, device: '',
   tab: 0, day: TODAY(), view: 'week', layout: 'calendar',
   filter: '', subject: '', place: '', phase: '진행 중', week: weekStart(TODAY()),
   sync: 'off', at: 0, busy: false
 };
 const isParent = () => UI.role === 'parent';
+/* 이 기기가 부모 기기인지 아이 기기인지 — '가족 코드로 들어간' 기기는 아이 기기로 본다.
+   예전에 저장된 값에는 device 가 없어서, 교실(학생)로 쓰던 기기는 아이 기기로 본다. */
+const deviceKind = () => UI.device || (UI.role === 'student' ? 'child' : 'parent');
+const isChildDevice = () => deviceKind() === 'child';
+/* 이번에 앱을 연 뒤 PIN을 확인했는지 — 아이 기기는 새로 열 때마다 자람교실부터 시작한다. */
+let parentUnlocked = false;
+let pinPromptSkipped = false;
 
 function loadLocal() {
   try {
@@ -117,6 +124,7 @@ function normalize(d) {
   COLLECTIONS.forEach(k => { if (!Array.isArray(out[k])) out[k] = []; });
   if (!Array.isArray(out.days) || !out.days.length) out.days = [1, 2, 3, 4, 5];
   if (!out.pin || typeof out.pin !== 'object') out.pin = { on: false, hash: '' };
+  out.pin = { on: !!out.pin.on && !!out.pin.hash, hash: String(out.pin.hash || '') };
   if (!out.tombstones || typeof out.tombstones !== 'object') out.tombstones = {};
   // 예전에 만든 기록도 새 항목(종료 시각·반복·하는 곳)과 어긋나지 않게 채워 둔다
   out.courses = out.courses.map(p => ({ ...p, endTime: p.endTime || '', places: placesOf(p) }));
@@ -435,6 +443,12 @@ function boot() {
   }
   if (!S.kids.length) { onboarding(); return; }
   if (UI.role === 'student' && !kidOf(UI.studentId)) { UI.role = 'parent'; UI.studentId = ''; }
+  // 아이 기기는 앱을 새로 열면 늘 자람교실에서 시작한다(PIN을 누르기 전에는 교무실이 열리지 않음)
+  if (!parentUnlocked && isChildDevice() && UI.role === 'parent') {
+    UI.role = 'student'; UI.tab = 0;
+    if (!kidOf(UI.studentId)) UI.studentId = S.kids[0].id;
+    saveLocalOnly();
+  }
   const grew = S.courses.map(syncRepeat).some(Boolean);
   if (grew) { saveLocalOnly(); if (UI.code) Sync.schedule(900); }
   render();
