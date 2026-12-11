@@ -302,6 +302,7 @@ function render(opts = {}) {
   const y = window.scrollY;
   document.body.classList.toggle('student', !isParent());
   header(); navBar();
+  const navEl = $('#nav'); if (navEl) navEl.style.display = '';
   const v = [homeView, coursesView, scheduleView, growthView][UI.tab] || homeView;
   $('#main').innerHTML = v();
   const foot = $('#foot');

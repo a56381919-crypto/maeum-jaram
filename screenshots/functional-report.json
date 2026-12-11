@@ -1,0 +1,110 @@
+{
+  "results": [
+    {
+      "name": "교재 추가",
+      "ok": true,
+      "detail": {
+        "id": "mximzec39n40ba",
+        "tasks": 19,
+        "total": 40
+      }
+    },
+    {
+      "name": "이날 학습 분량 조정",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "name": "남은 진도 재배정",
+      "ok": true,
+      "detail": {
+        "sched": 40,
+        "remain": 40,
+        "dates": true
+      }
+    },
+    {
+      "name": "일정 추가",
+      "ok": true,
+      "detail": {
+        "id": "mximzh9td8qz7a",
+        "time": "19:30",
+        "date": "2026-12-15"
+      }
+    },
+    {
+      "name": "일정 수정",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "일정 삭제",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "휴일 등록",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "성장기록 남기기",
+      "ok": true,
+      "detail": "mximzjzb0yfups"
+    },
+    {
+      "name": "성장기록 지우기",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "학습 완료 기록",
+      "ok": true,
+      "detail": {
+        "status": "done",
+        "actual": 4
+      }
+    },
+    {
+      "name": "도움 요청 남기기",
+      "ok": true,
+      "detail": "mximzm890fp7q0"
+    },
+    {
+      "name": "도움 요청 답변",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "PIN 켜기",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "PIN 틀리면 교무실 못 들어감",
+      "ok": true,
+      "detail": "PIN이 맞지 않아요."
+    },
+    {
+      "name": "PIN 맞으면 교무실 들어감",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "JSON 백업 내려받기",
+      "ok": true,
+      "detail": "마음자람홈스쿨-백업-2026-12-11.json"
+    },
+    {
+      "name": "서버 동기화",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "name": "콘솔 에러 없음",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "console_errors": []
+}
