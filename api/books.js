@@ -83,23 +83,31 @@ function parseGData(xml) {
   const entries = String(xml || '').match(/<entry>[\s\S]*?<\/entry>/g) || [];
   for (const e of entries) {
     const pick = re => { const m = e.match(re); return m ? clean(m[1]) : ''; };
-    const all = re => (e.match(re) || []).slice(1).map(clean);
+    const all = re => {
+      re.lastIndex = 0;
+      const found = [];
+      let m;
+      while ((m = re.exec(e)) !== null) {
+        found.push(clean(m[1]));
+        if (m.index === re.lastIndex) re.lastIndex++;
+      }
+      return found;
+    };
     const idm = e.match(/<dc:identifier>([^<]+)<\/dc:identifier>/);
     const id = idm ? clean(idm[1]) : '';
     const isbns = all(/<dc:identifier>ISBN:([^<]+)<\/dc:identifier>/g);
     const fmt = pick(/<dc:format>([^<]+)<\/dc:format>/);
     const pages = Number((fmt.match(/(\d+)\s*pages/) || [])[1]) || 0;
-    const titles = all(/<dc:title>([^<]+)<\/dc:title>/g);
-    const title = titles[0] || '';
+    const title = all(/<dc:title>([^<]+)<\/dc:title>/g)[0] || '';
     if (!title) continue;
     const authors = all(/<dc:creator>([^<]+)<\/dc:creator>/g);
     out.push({
-      title: title + (titles[1] && titles[1] !== title && titles[1].length < title.length + 40 ? ' · ' + titles[1] : ''),
+      title,
       author: authors.join(', '),
       publisher: pick(/<dc:publisher>([^<]+)<\/dc:publisher>/),
       isbn: isbns.find(x => x.length === 13 && /^97[89]/.test(x)) || isbns[0] || '',
       pages,
-      category: all(/<dc:subject>([^<]+)<\/dc:subject>/g)[0] || '',
+      category: '',
       cover: gCover(/^[A-Za-z0-9_-]{12}$/.test(id) ? id : ''),
       published: pick(/<dc:date>([^<]+)<\/dc:date>/),
       link: `https://books.google.com/books?id=${encodeURIComponent(id)}`
@@ -164,9 +172,10 @@ module.exports = async function handler(req, res) {
   let source = '';
 
   const take = (list, name) => {
-    tried.push(`${name}:${list.length}`);
-    if (!items.length && list.length) { items = list; source = name; }
-    return list.length;
+    const arr = Array.isArray(list) ? list : (list && Array.isArray(list.items) ? list.items : []);
+    tried.push(`${name}:${arr.length}`);
+    if (!items.length && arr.length) { items = arr; source = name; }
+    return arr.length;
   };
 
   take(await aladin(raw, isbn), 'aladin');
