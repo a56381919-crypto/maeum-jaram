@@ -82,6 +82,7 @@ screenshots/            아이폰 375x812 · 아이패드 768x1024 화면 캡처
 - 배포본(https://maeum-jaram.vercel.app)을 그대로 내려받아 아이폰 375×812·아이패드 768×1024에서 직접 눌러 확인: **64/64 통과**, 콘솔 에러 0건, 페이지 에러 0건, 가로 넘침 0px(모든 탭) — `screenshots/qa-report.json`
 - 확인한 것: 매주(월·수)·격주(토)·매달(31일→말일 보정) 생성, 반복 미리보기 개수, `이후 반복 일정 모두`로 요일·시각 일괄 수정(지난 일정은 그대로), `이 일정만` 수정이 이후 수정에 덮이지 않음(`detached`), `이 일정만`/`이후 반복 모두` 삭제와 tombstone, 한 번짜리 일정을 반복으로 바꾸기, 시작·종료 시각 저장과 종료<시작 거부, 종료 시각 비움 처리, 교재 `하는 곳` 저장·배지·필터, 예전 데이터(필드 없음) 호환
 - 화면: `screenshots/iphone-*`·`ipad-*`(schedule-repeat, event-repeat-form, event-delete, schedule-week, courses, courses-place-filter, course-form, home)
+- 같은 날 **캐릭터 교체**(곰돌이 → 마음이·자람이): 홈(두 캐릭터)·학습(연필 든 자람이)·독서/성장기록(책 읽는 두 캐릭터)·휴식(zZ) 화면과 로고·앱 아이콘에 적용. 배포본에서 콘솔 에러 0건, 가로 넘침 0px — `screenshots/iphone-home.png`, `iphone-student-home.png`, `iphone-courses.png`, `iphone-growth.png`, `iphone-rest-day.png`(아이패드 동일 이름)
 - 점검은 `tools/qa_repeat.py`(기능)와 `tools/shots_repeat.py`(화면)로 하며, 임시 가족은 `tools/seed_qa.py`로 만듭니다. 이 환경의 Chromium이 TLS(NSS)를 열지 못해, 배포 URL에서 내려받은 파일의 Supabase 주소만 같은 출처로 돌리고 그 요청을 서버가 실제 Supabase로 전달합니다(앱 코드는 배포본 그대로, 데이터도 실제 서버).
 
 ## 점검 기록 (2026-12-11 · 첫 배포)
