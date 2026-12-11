@@ -321,7 +321,6 @@ function live(t) {
   return !!p && (t.status === 'done' || p.status === '진행 중');
 }
 const taskTitle = t => (t && t.personal) ? (t.label || t.title || '개인 학습') : ((t && courseOf(t.course) && courseOf(t.course).title) || (t && t.label) || '학습');
-const taskMinutes = t => (t && Number(t.minutes)) || (courseOf(t && t.course)?.minutes) || 0;
 /* 화면에 보이는 시간 — 교재에 적어 둔 '예상 학습 시간'을 먼저, 없으면 기록한 학습 시간 */
 const taskMinLabel = t => {
   const p = courseOf(t && t.course);
