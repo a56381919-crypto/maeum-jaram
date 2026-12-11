@@ -299,5 +299,6 @@ footer.app{color:#9A8A75;font-size:12px;text-align:center;padding:6px 12px 14px}
   #printView .p-kid{margin-bottom:3mm}
   #printView img{max-width:38mm;max-height:28mm;border-radius:1.5mm}
   #printView .p-entry{page-break-inside:avoid}
+  #printView .p-dim{color:#6B6156;font-size:9pt}
   #printView .p-foot{margin-top:8mm;color:#7A6E60;font-size:9pt}
 }

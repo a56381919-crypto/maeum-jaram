@@ -49,24 +49,24 @@ def run():
             page.wait_for_timeout(700)
             shots = {}
             # 홈
-            page.screenshot(path=f"{OUT}/{name}-home.png", full_page=True)
+            page.screenshot(path=f"{OUT}/{name}-home.png", full_page=False)
             shots["home"] = True
             # 교육과정
             page.click('nav button[data-id="1"]')
             page.wait_for_timeout(400)
-            page.screenshot(path=f"{OUT}/{name}-courses.png", full_page=True)
+            page.screenshot(path=f"{OUT}/{name}-courses.png", full_page=False)
             # 시간표 주간
             page.click('nav button[data-id="2"]')
             page.wait_for_timeout(400)
-            page.screenshot(path=f"{OUT}/{name}-schedule-week.png", full_page=True)
+            page.screenshot(path=f"{OUT}/{name}-schedule-week.png", full_page=False)
             # 시간표 월간
             page.click('button[data-a="view"][data-id="month"]')
             page.wait_for_timeout(400)
-            page.screenshot(path=f"{OUT}/{name}-schedule-month.png", full_page=True)
+            page.screenshot(path=f"{OUT}/{name}-schedule-month.png", full_page=False)
             # 성장기록
             page.click('nav button[data-id="3"]')
             page.wait_for_timeout(400)
-            page.screenshot(path=f"{OUT}/{name}-growth.png", full_page=True)
+            page.screenshot(path=f"{OUT}/{name}-growth.png", full_page=False)
             # 인쇄 화면 (PDF)
             page.evaluate("buildPrintView()")
             page.emulate_media(media="print")
