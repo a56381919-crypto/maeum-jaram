@@ -1,0 +1,333 @@
+/* 마음자람홈스쿨 — core: 상태·저장·동기화·공통 도우미 */
+'use strict';
+
+/* ---------- 작은 도우미 ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const E = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const UID = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const pad2 = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const TODAY = () => ymd(new Date());
+const parseD = s => new Date(String(s) + 'T12:00:00');
+const addD = (s, n) => { const d = parseD(s); d.setDate(d.getDate() + n); return ymd(d); };
+const wdOf = s => parseD(s).getDay();
+const weekStart = s => addD(s, -((wdOf(s) + 6) % 7));
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+const fmtMD = s => `${Number(s.slice(5, 7))}월 ${Number(s.slice(8))}일`;
+const fmtKR = s => `${Number(s.slice(0, 4))}년 ${Number(s.slice(5, 7))}월 ${Number(s.slice(8))}일 ${WD[wdOf(s)]}요일`;
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+const sum = (xs, f = x => x) => xs.reduce((n, x) => n + (Number(f(x)) || 0), 0);
+
+const TYPES = ['페이지형', '강의형', '단원형', '시간형', '횟수형', '반복형', '자유형', '프로젝트형'];
+const UNITS = ['쪽', '강', '단원', '분', '회', '회', '회', '단계'];
+const PORTFOLIOS = ['독서', '체험학습', '프로젝트', '시험·자격증', '관찰·피드백', '기타'];
+const unitOf = p => UNITS[TYPES.indexOf(p?.type)] || '회';
+
+/* ---------- 저장 키 · 서버 ---------- */
+const LKEY = 'mj-v3-data';
+const LUI = 'mj-v3-local';
+const SB = { url: 'https://nwvnwhucpfjuplectnij.supabase.co', key: 'sb_publishable_1snNCEs1KBLpdw14axVf1A_Jt8DvC8x' };
+const FAMILY_HINT = '가족 코드는 가족끼리만 나누는 열쇠예요. 코드를 아는 사람만 우리 집 기록을 볼 수 있어요.';
+
+/* ---------- 상태 ---------- */
+function blankState() {
+  return {
+    v: 3, school: '마음자람홈스쿨', term: '', days: [1, 2, 3, 4, 5],
+    kids: [], courses: [], tasks: [], events: [], notes: [], requests: [], breaks: [],
+    pin: { on: false, hash: '' },
+    tombstones: {}, stamp: Date.now()
+  };
+}
+const COLLECTIONS = ['kids', 'courses', 'tasks', 'events', 'notes', 'requests', 'breaks'];
+
+let S = null;
+let UI = {
+  code: '', rev: 0, role: 'parent', studentId: '', localOnly: false,
+  tab: 0, day: TODAY(), view: 'week', layout: 'calendar',
+  filter: '', subject: '', phase: '진행 중', week: weekStart(TODAY()),
+  sync: 'off', at: 0, busy: false
+};
+const isParent = () => UI.role === 'parent';
+
+function loadLocal() {
+  try {
+    const u = JSON.parse(localStorage.getItem(LUI) || 'null');
+    if (u && typeof u === 'object') UI = { ...UI, ...u };
+    const d = JSON.parse(localStorage.getItem(LKEY) || 'null');
+    if (d && typeof d === 'object' && d.v === 3) S = normalize(d);
+  } catch (e) { /* 저장소를 못 읽으면 새로 시작 */ }
+  if (UI.role !== 'parent' && UI.role !== 'student') UI.role = 'parent';
+  if (!UI.code) UI.rev = 0;
+}
+function normalize(d) {
+  const b = blankState();
+  const out = { ...b, ...d };
+  out.kids = Array.isArray(out.kids) ? out.kids : [];
+  COLLECTIONS.forEach(k => { if (!Array.isArray(out[k])) out[k] = []; });
+  if (!Array.isArray(out.days) || !out.days.length) out.days = [1, 2, 3, 4, 5];
+  if (!out.pin || typeof out.pin !== 'object') out.pin = { on: false, hash: '' };
+  if (!out.tombstones || typeof out.tombstones !== 'object') out.tombstones = {};
+  return out;
+}
+function saveLocalOnly() {
+  try { localStorage.setItem(LKEY, JSON.stringify(S)); } catch (e) { toast('이 기기에 저장하지 못했어요. 사진이 너무 많으면 백업으로 정리해 주세요.'); }
+  try { localStorage.setItem(LUI, JSON.stringify({ ...UI, busy: false })); } catch (e) { }
+}
+function save(opts = {}) {
+  if (!S) return;
+  S.stamp = Date.now();
+  if (opts.kid) S.stamp = Date.now();
+  saveLocalOnly();
+  if (UI.code) schedulePush();
+  render({ keepScroll: opts.keepScroll !== false });
+}
+function touch(rec) { if (rec) rec.u = Date.now(); return rec; }
+function removeRec(coll, id) {
+  S[coll] = S[coll].filter(x => x.id !== id);
+  S.tombstones[id] = Date.now();
+}
+
+/* ---------- 병합 (기기 사이) ---------- */
+function mergeState(a, b) {
+  if (!a) return b; if (!b) return a;
+  const newer = (a.stamp || 0) >= (b.stamp || 0) ? a : b;
+  const older = newer === a ? b : a;
+  const out = { ...blankState(), ...older, ...newer };
+  const tomb = { ...(older.tombstones || {}) };
+  for (const [id, ts] of Object.entries(newer.tombstones || {})) tomb[id] = Math.max(Number(ts) || 0, tomb[id] || 0);
+  for (const k of COLLECTIONS) {
+    const map = new Map();
+    for (const r of [...(older[k] || []), ...(newer[k] || [])]) {
+      if (!r || !r.id) continue;
+      const prev = map.get(r.id);
+      if (!prev || (Number(r.u) || 0) > (Number(prev.u) || 0)) map.set(r.id, r);
+    }
+    out[k] = Array.from(map.values()).filter(r => !(tomb[r.id] && tomb[r.id] >= (Number(r.u) || 0)));
+  }
+  const cut = Date.now() - 1000 * 60 * 60 * 24 * 120;
+  for (const id of Object.keys(tomb)) if ((tomb[id] || 0) < cut) delete tomb[id];
+  out.tombstones = tomb;
+  return normalize(out);
+}
+
+/* ---------- 서버 호출 ---------- */
+async function rpc(fn, body) {
+  const res = await fetch(`${SB.url}/rest/v1/rpc/${fn}`, {
+    method: 'POST',
+    headers: { apikey: SB.key, Authorization: `Bearer ${SB.key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) {
+    let msg = `HTTP ${res.status}`;
+    try { const j = await res.json(); msg = j.message || j.hint || msg; } catch (e) { }
+    throw new Error(msg);
+  }
+  return res.json();
+}
+
+const Sync = {
+  pushTimer: null, pushing: false, dirty: false, pollTimer: null,
+  set(status) { UI.sync = status; paintSync(); },
+  schedule(delay = 700) {
+    if (!UI.code) return;
+    clearTimeout(this.pushTimer);
+    this.pushTimer = setTimeout(() => this.push(), delay);
+  },
+  async push(retry = 1) {
+    if (!UI.code || !S) return;
+    if (this.pushing) { this.dirty = true; return; }
+    this.pushing = true; this.set('busy');
+    try {
+      const res = await rpc('mj_put', { p_code: UI.code, p_data: S, p_rev: UI.rev, p_name: S.school });
+      if (res && res.ok) {
+        UI.rev = Number(res.rev); UI.at = Date.now(); UI.sync = 'ok';
+        saveLocalOnly();
+      } else if (res && res.conflict) {
+        const merged = mergeState(S, normalize(res.data || {}));
+        S = merged; UI.rev = Number(res.rev);
+        saveLocalOnly();
+        if (retry > 0) { this.pushing = false; this.set('busy'); return this.push(Math.max(0, retry - 1)); }
+      } else if (res && res.error === 'not_found') {
+        throw new Error('가족 코드를 찾을 수 없어요');
+      }
+    } catch (e) {
+      UI.sync = navigator.onLine === false ? 'offline' : 'err';
+    } finally {
+      this.pushing = false;
+      paintSync();
+      if (this.dirty) { this.dirty = false; this.schedule(400); }
+    }
+  },
+  async pull(force = false, silent = false) {
+    if (!UI.code) { this.set('off'); return; }
+    try {
+      if (!silent) this.set('busy');
+      const r = await rpc('mj_rev', { p_code: UI.code });
+      if (!r || !r.found) { UI.sync = 'err'; paintSync(); return; }
+      if (force || Number(r.rev) > Number(UI.rev)) {
+        const g = await rpc('mj_get', { p_code: UI.code });
+        if (g && g.found) {
+          const before = JSON.stringify(S);
+          S = mergeState(S, normalize(g.data || {}));
+          UI.rev = Number(g.rev); UI.at = Date.now();
+          saveLocalOnly();
+          if (JSON.stringify(S) !== before) render({ keepScroll: true });
+        }
+      }
+      UI.sync = 'ok'; UI.at = Date.now();
+    } catch (e) {
+      UI.sync = navigator.onLine === false ? 'offline' : 'err';
+    }
+    paintSync();
+  },
+  start() {
+    if (!UI.code) return;
+    clearInterval(this.pollTimer);
+    this.pollTimer = setInterval(() => {
+      if (document.visibilityState === 'visible' && !this.pushing) this.pull(false, true);
+    }, 5000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') this.pull(false, true); });
+    window.addEventListener('online', () => { this.pull(false, true); if (S) this.schedule(200); });
+  }
+};
+const schedulePush = (d) => Sync.schedule(d);
+
+/* ---------- 학습 계산 ---------- */
+const kidOf = id => S.kids.find(k => k.id === id);
+const courseOf = id => S.courses.find(c => c.id === id);
+const tasksOf = p => S.tasks.filter(t => t.course === p.id);
+const kidName = id => kidOf(id)?.name || '가족 공통';
+const doneQty = p => (Number(p.initial) || 0) + sum(tasksOf(p), t => Number(t.actual) || 0);
+const remainQty = p => Math.max(0, (Number(p.total) || 0) - doneQty(p));
+const selectedKid = () => kidOf(UI.studentId) || S.kids[0] || null;
+const mine = id => isParent() ? (!UI.filter || UI.filter === id) : UI.studentId === id;
+const typeUnit = p => unitOf(p);
+function pausedOn(d) { return S.breaks.some(b => d >= b.start && d <= b.end); }
+function openOn(p, d) { return Array.isArray(p.days) && p.days.includes(wdOf(d)) && !pausedOn(d); }
+function live(t) { const p = courseOf(t.course); return !!p && (t.status === 'done' || p.status === '진행 중'); }
+
+function planDates(p, start, end, mode = 'fit', pace = 1, skip = new Set()) {
+  const dates = []; let left = remainQty(p); const limit = addD(start, 1100);
+  for (let d = start; d <= (mode === 'pace' && p.finite ? limit : end); d = addD(d, 1)) {
+    if (openOn(p, d) && !skip.has(d)) dates.push(d);
+    if (mode === 'pace' && p.finite && dates.length * pace >= left) break;
+  }
+  if (!p.finite) return dates.map(d => ({ date: d, qty: Number(p.daily) || 1 }));
+  return dates.flatMap((date, i) => {
+    const qty = mode === 'pace' ? Math.min(left, pace) : Math.ceil(left / (dates.length - i));
+    left -= qty;
+    return qty > 0 ? [{ date, qty }] : [];
+  });
+}
+function pushTasks(p, list) {
+  S.tasks.push(...list.map(a => ({
+    id: UID(), u: Date.now(), course: p.id, child: p.child, date: a.date, qty: a.qty, actual: 0,
+    status: 'todo', time: a.time ?? p.time ?? '', order: a.order ?? p.order ?? 0, label: a.label ?? '', photo: '', started: 0, finished: ''
+  })));
+}
+function syncRepeat(p) {
+  if (!p || p.finite || p.status !== '진행 중') return;
+  const through = addD(TODAY(), 55);
+  if ((p.generated || '') >= through) return;
+  const start = p.generated ? addD(p.generated, 1) : p.start;
+  const have = new Set(tasksOf(p).map(t => t.date));
+  if (start <= through) { pushTasks(p, planDates(p, start, through, 'fit', 1, have)); p.generated = through; }
+}
+function descOf(t) {
+  const p = courseOf(t.course); if (!p) return '';
+  const i = TYPES.indexOf(p.type), unit = UNITS[i] || '회';
+  if (p.finite && i <= 2) {
+    const ordered = tasksOf(p).slice().sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+    const before = ordered.slice(0, ordered.findIndex(x => x.id === t.id)).reduce((n, x) => n + (x.status === 'done' ? x.actual : x.qty), Number(p.initial) || 0);
+    const n = t.status === 'done' ? t.actual : t.qty;
+    return n ? (n === 1 ? `${before + 1}` : `${before + 1}–${before + n}`) + unit : '분량 없음';
+  }
+  return `${t.qty}${unit}`;
+}
+function slotSort(a, b) { return (a.time || '99:99').localeCompare(b.time || '99:99') || ((a.order || 9999) - (b.order || 9999)) || String(a.id).localeCompare(String(b.id)); }
+function kidClass(child) { const i = S.kids.findIndex(k => k.id === child); return i < 0 ? '' : `k${(i % 3) + 1}`; }
+
+/* ---------- 아이콘 ---------- */
+const ICON = {
+  home: `<svg viewBox="0 0 32 32" aria-hidden="true" fill="none"><path d="M5.8 14.6 16 6.2l10.2 8.4" stroke="#4A3A2C" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.3 13.4V24.7A1.6 1.6 0 0 0 9.9 26.3h4.3v-4.9a1.9 1.9 0 0 1 3.6 0v4.9h4.3a1.6 1.6 0 0 0 1.6-1.6V13.4" fill="#FFE08A" fill-opacity=".5" stroke="#4A3A2C" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 11.1c.85-1.15 2.75-.66 2.75.95 0 1.35-2.75 2.85-2.75 2.85s-2.75-1.5-2.75-2.85c0-1.61 1.9-2.1 2.75-.95Z" fill="#F3A9B8" stroke="#4A3A2C" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
+  book: `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6.4" y="7.6" width="19.2" height="5.6" rx="2" fill="#DCEAF9" stroke="#4A3A2C" stroke-width="1.8"/><rect x="6.4" y="13.9" width="19.2" height="5.6" rx="2" fill="#FFF2C4" stroke="#4A3A2C" stroke-width="1.8"/><rect x="6.4" y="20.2" width="19.2" height="5.6" rx="2" fill="#E4EDE0" stroke="#4A3A2C" stroke-width="1.8"/><path d="M10 10.4h4.2M10 16.7h4.2M10 23h4.2" stroke="#4A3A2C" stroke-width="1.2" stroke-linecap="round"/></svg>`,
+  cal: `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5.4" y="8" width="21.2" height="18" rx="4.2" fill="#FFF2C4" stroke="#4A3A2C" stroke-width="1.8"/><path d="M5.4 13.2h21.2" stroke="#4A3A2C" stroke-width="1.8"/><path d="M11 6.1v3.6M21 6.1v3.6" stroke="#4A3A2C" stroke-width="1.9" stroke-linecap="round"/><circle cx="11" cy="17.9" r="1.45" fill="#4A3A2C"/><circle cx="16" cy="17.9" r="1.45" fill="#EFA7B7"/><circle cx="21" cy="17.9" r="1.45" fill="#4A3A2C"/><circle cx="11" cy="22.4" r="1.45" fill="#4A3A2C"/><circle cx="16" cy="22.4" r="1.45" fill="#4A3A2C"/></svg>`,
+  grow: `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="17.6" width="5.2" height="8.4" rx="1.7" fill="#DCEAF9" stroke="#4A3A2C" stroke-width="1.7"/><rect x="13.4" y="12.8" width="5.2" height="13.2" rx="1.7" fill="#FFE08A" stroke="#4A3A2C" stroke-width="1.7"/><rect x="20.8" y="8.4" width="5.2" height="17.6" rx="1.7" fill="#E4EDE0" stroke="#4A3A2C" stroke-width="1.7"/><path d="M5 26.4h22" stroke="#4A3A2C" stroke-width="1.9" stroke-linecap="round"/></svg>`,
+  gear: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#4A3A2C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 14.5a1.7 1.7 0 0 0 .35 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.35 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.11a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.35l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .35-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.11A1.7 1.7 0 0 0 4.67 8.8a1.7 1.7 0 0 0-.35-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.35H9a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.11a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.35l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.35 1.87V9a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.11a1.7 1.7 0 0 0-1.49 1.47Z"/></svg>`,
+  plus: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`,
+  print: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#4A3A2C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9V4.5h11V9"/><rect x="3.5" y="9" width="17" height="7.5" rx="2"/><path d="M6.5 14.5h11V20h-11z"/></svg>`,
+  chev: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>`
+};
+
+/* ---------- 공통 조각 ---------- */
+function toast(msg) {
+  const el = $('#toast'); if (!el) return;
+  el.textContent = msg; el.hidden = false;
+  clearTimeout(toast.tm); toast.tm = setTimeout(() => { el.hidden = true; }, 3200);
+}
+function chip(text, cls = '') { return `<span class="chip ${cls}">${E(text)}</span>`; }
+function bar(n, d, cls = '') {
+  const pct = d ? clamp(Math.round(n / d * 100), 0, 100) : 0;
+  return `<div class="progress ${cls}" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>`;
+}
+const btn = (label, action, id = '', cls = '', attrs = '') => `<button type="button" class="${cls}" data-a="${action}" data-id="${E(id)}" ${attrs}>${label}</button>`;
+function sectionHead(title, right = '') { return `<div class="section-head"><h2>${E(title)}</h2><div class="pills">${right}</div></div>`; }
+const emptyBox = msg => `<p class="empty">${E(msg)}</p>`;
+
+/* ---------- 헤더 · 내비게이션 · 라우터 ---------- */
+function paintSync() {
+  const dot = $('#syncDot');
+  if (dot) dot.className = 'sync-dot ' + ({ ok: 'ok', busy: 'busy', err: 'err', offline: 'err' }[UI.sync] || '');
+}
+function header() {
+  const k = selectedKid();
+  const roleLabel = isParent() ? '자람교무실' : (k ? `${k.name} · 자람교실` : '자람교실');
+  $('#head').innerHTML = `<div class="bar">
+    <div class="brand"><img src="assets/icon-192.png" alt="마음자람홈스쿨"><span class="wordmark"><b>마음자람홈스쿨</b><small>배움이 자라고, 마음이 자라는 우리 집 학교</small></span></div>
+    <div class="tools">
+      <button type="button" class="role-chip" data-a="switch">${E(roleLabel)}<span id="syncDot" class="sync-dot ${({ ok: 'ok', busy: 'busy', err: 'err' }[UI.sync] || '')}" aria-hidden="true"></span></button>
+      <button type="button" class="icon-btn" data-a="settings" aria-label="설정">${ICON.gear}</button>
+    </div>
+  </div>`;
+}
+function navBar() {
+  const labels = isParent() ? ['홈', '교육과정', '시간표', '성장기록'] : ['오늘', '나의 공부', '시간표', '나의 성장'];
+  const icons = [ICON.home, ICON.book, ICON.cal, ICON.grow];
+  $('#nav').innerHTML = labels.map((s, i) => `<button type="button" data-a="goto" data-id="${i}" class="${i === UI.tab ? 'on' : ''}" ${i === UI.tab ? 'aria-current="page"' : ''}>${icons[i]}<span>${s}</span></button>`).join('');
+}
+function render(opts = {}) {
+  if (!S) return;
+  const y = window.scrollY;
+  document.body.classList.toggle('student', !isParent());
+  header(); navBar();
+  const v = [homeView, coursesView, scheduleView, growthView][UI.tab] || homeView;
+  $('#main').innerHTML = v();
+  const foot = $('#foot');
+  if (foot) foot.innerHTML = isParent()
+    ? `마음자람홈스쿨 · ${E(S.school)}${UI.code ? ' · 가족 코드 ' + E(UI.code) : ' · 이 기기에만 저장 중'}`
+    : `자람교실 · ${E(S.school)} · 마음이와 자람이가 응원해요`;
+  if (opts.keepScroll === false) window.scrollTo(0, 0); else window.scrollTo(0, y);
+  paintSync();
+  if (typeof afterRender === 'function') afterRender();
+}
+function goTab(n) { UI.tab = clamp(Number(n) || 0, 0, 3); saveLocalOnly(); render({ keepScroll: false }); }
+
+/* ---------- 시작 ---------- */
+function boot() {
+  loadLocal();
+  if (!S || (!UI.code && !UI.localOnly)) {
+    header();
+    navBar();
+    $('#nav').style.display = 'none';
+    onboarding();
+    return;
+  }
+  if (!S.kids.length) { onboarding(); return; }
+  if (UI.role === 'student' && !kidOf(UI.studentId)) { UI.role = 'parent'; UI.studentId = ''; }
+  S.courses.forEach(syncRepeat);
+  render();
+  Sync.start();
+  if (UI.code) Sync.pull(false, true);
+  if (!UI.code) UI.sync = 'off';
+}

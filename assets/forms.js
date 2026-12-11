@@ -1,0 +1,755 @@
+/* 마음자람홈스쿨 — 대화상자·폼·동작 */
+
+/* ---------- 가족 코드 ---------- */
+const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function genCode() {
+  const pick = n => Array.from({ length: n }, () => CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)]).join('');
+  return `MJ-${pick(4)}-${pick(4)}`;
+}
+async function hashPin(pin) {
+  const text = `${UI.code || 'local'}:${pin}`;
+  try {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  } catch (e) {
+    let h = 5381;
+    for (const c of text) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0;
+    return 'd' + h.toString(16);
+  }
+}
+function codeSheet(message = '가족 코드가 만들어졌어요') {
+  const code = UI.code;
+  openSheet(message, `
+    <p class="muted" style="margin-bottom:10px">이 코드를 아이 기기의 <b>가족 코드로 들어가기</b>에 적으면, 같은 우리 집 학교로 이어져요.</p>
+    <div class="code-show">${E(code)}</div>
+    <div class="pills" style="margin-top:12px">
+      <button type="button" class="primary" data-a="copyCode">코드 복사</button>
+      <button type="button" data-a="shareCode">카카오톡으로 보내기</button>
+    </div>
+    <p class="note" style="margin-top:10px">${E(FAMILY_HINT)}</p>
+    <div class="dialog-foot" style="margin-top:12px"><button type="button" class="primary" data-a="close">확인</button></div>`);
+}
+function chooseStudentSheet() {
+  openSheet('누구로 들어갈까요?', `<p class="muted" style="margin-bottom:8px">자람교실에서 내 이름을 골라 주세요.</p>
+    <div class="pick">${S.kids.map(k => `<button type="button" data-a="beKid" data-id="${E(k.id)}">🐻 <b>${E(k.name)}</b>${k.grade ? `<span class="muted">${E(k.grade)}</span>` : ''}</button>`).join('')}</div>
+    <p class="note" style="margin-top:10px">나중에 헤더의 이름을 눌러 자람교무실로 넘어갈 수 있어요. 부모님이 PIN을 켜 두면 PIN을 알아야 해요.</p>`);
+}
+
+/* ---------- PIN ---------- */
+function pinPadSheet(opts) {
+  const { title, hint, onDone, allowCancel = true } = opts;
+  let entered = '';
+  const paint = d => {
+    d.querySelectorAll('.pin-dots i').forEach((el, i) => el.classList.toggle('on', i < entered.length));
+  };
+  openSheet(title, `<div class="pin-pad">
+      <p class="muted" style="font-size:13px;text-align:center">${E(hint || '')}</p>
+      <div class="pin-dots"><i></i><i></i><i></i><i></i></div>
+      <div class="pin-keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-pin="${n}">${n}</button>`).join('')}
+        <button type="button" data-pin="del" aria-label="지우기">⌫</button><button type="button" data-pin="0">0</button>
+        <button type="button" data-pin="ok" class="primary" aria-label="확인">✓</button></div>
+      <p class="form-err" role="alert"></p>
+      ${allowCancel ? '<button type="button" data-a="close" class="sm ghost">취소</button>' : ''}
+    </div>`, {
+    onMount: d => {
+      paint(d);
+      d.querySelectorAll('[data-pin]').forEach(b => b.onclick = async () => {
+        const k = b.dataset.pin;
+        const err = d.querySelector('.form-err');
+        err.textContent = '';
+        if (k === 'del') { entered = entered.slice(0, -1); paint(d); return; }
+        if (k === 'ok') { if (entered.length < 4) { err.textContent = '네 자리를 모두 눌러 주세요.'; return; } return submit(d); }
+        if (entered.length >= 4) return;
+        entered += k; paint(d);
+        if (entered.length === 4) setTimeout(() => submit(d), 120);
+      });
+      const submit = async d => {
+        const btn = d.querySelector('[data-pin="ok"]');
+        if (btn) btn.disabled = true;
+        try { await onDone(entered); }
+        catch (e) { d.querySelector('.form-err').textContent = e.message || '확인하지 못했어요.'; entered = ''; paint(d); if (btn) btn.disabled = false; }
+      };
+    }
+  });
+}
+function askPinForParent(then) {
+  pinPadSheet({
+    title: '자람교무실 들어가기', hint: '부모님 PIN 네 자리를 눌러 주세요.',
+    onDone: async pin => {
+      const h = await hashPin(pin);
+      if (h !== S.pin.hash) throw new Error('PIN이 맞지 않아요.');
+      closeSheet();
+      UI.role = 'parent'; UI.studentId = '';
+      saveLocalOnly(); render({ keepScroll: false });
+      if (then) then();
+    }
+  });
+}
+
+/* ---------- 폼 ---------- */
+const FORMS = {};
+
+FORMS.createFamily = f => runForm(f, async (fd, form) => {
+  const school = need(val(fd, 'school'), '가정학교 이름을 적어 주세요.');
+  const names = String(fd.get('kids') || '').split(/[\n,]/).map(s => s.trim()).filter(Boolean);
+  need(names.length, '아이 이름을 한 줄에 한 명씩 적어 주세요.');
+  const code = genCode();
+  const st = blankState();
+  st.school = school;
+  st.kids = names.slice(0, 8).map(n => ({ id: UID(), u: Date.now(), name: n, grade: '', photo: '' }));
+  st.stamp = Date.now();
+  let res;
+  try { res = await rpc('mj_create', { p_code: code, p_name: school, p_data: st }); }
+  catch (e) { throw new Error(`가족 코드를 만들지 못했어요 (${e.message}). 인터넷 연결을 확인해 주세요.`); }
+  if (!res || !res.ok) throw new Error('가족 코드를 만들지 못했어요. 다시 시도해 주세요.');
+  S = st; UI.code = code; UI.rev = Number(res.rev) || 1; UI.role = 'parent'; UI.localOnly = false; UI.tab = 0;
+  saveLocalOnly(); Sync.start();
+  render({ keepScroll: false });
+  codeSheet();
+  return 'keep';
+});
+
+FORMS.joinFamily = f => runForm(f, async (fd) => {
+  const code = val(fd, 'code').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^MJ/, '');
+  const pretty = code.length === 8 ? `MJ-${code.slice(0, 4)}-${code.slice(4)}` : val(fd, 'code').toUpperCase();
+  let g;
+  try { g = await rpc('mj_get', { p_code: pretty }); }
+  catch (e) { throw new Error(`가족을 찾지 못했어요 (${e.message}). 인터넷 연결을 확인해 주세요.`); }
+  if (!g || !g.found) throw new Error('그 코드의 가족을 찾지 못했어요. 코드를 다시 확인해 주세요.');
+  const data = normalize(g.data || {});
+  if (!data.kids.length) throw new Error('아직 아이가 등록되지 않았어요. 부모님 기기에서 아이를 먼저 더해 주세요.');
+  S = mergeState(S && S.kids.length ? S : null, data) || data;
+  UI.code = pretty; UI.rev = Number(g.rev); UI.localOnly = false;
+  saveLocalOnly(); Sync.start(); render({ keepScroll: false });
+  chooseStudentSheet(pick => { });
+  return 'keep';
+});
+
+FORMS.localStart = f => runForm(f, async (fd) => {
+  const school = need(val(fd, 'school'), '가정학교 이름을 적어 주세요.');
+  const name = need(val(fd, 'name'), '아이 이름을 적어 주세요.');
+  const st = blankState();
+  st.school = school;
+  st.kids = [{ id: UID(), u: Date.now(), name, grade: '', photo: '' }];
+  st.stamp = Date.now();
+  S = st; UI.localOnly = true; UI.code = ''; UI.rev = 0; UI.role = 'parent'; UI.tab = 0;
+  saveLocalOnly(); render({ keepScroll: false });
+  toast('이 기기에만 저장해요. 나중에 설정에서 가족 코드로 이어갈 수 있어요.');
+});
+
+FORMS.course = f => runForm(f, async (fd) => {
+  const editing = !!f.dataset.id;
+  const old = editing ? courseOf(f.dataset.id) : null;
+  const o = readCourse(fd, old);
+  const file = fd.get('photo');
+  const cover = (await compressPhoto(file)) || (old ? old.cover : '');
+  if (editing) {
+    Object.assign(old, o, { cover, u: Date.now() });
+    tasksOf(old).forEach(t => { t.child = o.child; t.u = Date.now(); });
+    if (old.status === '진행 중') syncRepeat(old);
+    toast('교재를 고쳤어요.');
+  } else {
+    const list = planDates(o, o.start, o.finite ? o.end : addD(o.start, 55));
+    if (o.finite && o.total > o.initial) need(list.length, '이 기간에는 배정할 수 있는 학습일이 없어요. 요일이나 기간을 넓혀 주세요.');
+    if (o.finite && o.total === o.initial) o.status = '완료';
+    S.courses.push(o); pushTasks(o, list);
+    if (!o.finite) o.generated = addD(o.start, 55);
+    UI.subject = ''; UI.phase = '진행 중';
+    toast(`${list.length}일치 학습을 배정했어요.`);
+  }
+  save();
+});
+
+FORMS.task = f => runForm(f, async (fd) => {
+  const t = S.tasks.find(x => x.id === f.dataset.id); need(t, '학습을 찾지 못했어요.');
+  const p = courseOf(t.course), d = val(fd, 'date'), qty = num(fd, 'qty'), slot = readSlot(fd);
+  need(!tasksOf(p).some(x => x.id !== t.id && x.date === d), '같은 교재의 학습이 이미 그날 있어요. 다른 날로 골라 주세요.');
+  if (d !== t.date) {
+    need(!pausedOn(d), '휴일·방학으로 등록한 날이에요.');
+    need(t.status !== 'done' && !t.actual, '완료했거나 일부라도 한 날은 기록을 지키려고 옮기지 않아요.');
+  }
+  need(qty >= (t.actual || 0), '이미 한 분량보다 적게 줄 수 없어요.');
+  if (t.status === 'done') need(qty === t.qty, '완료한 날의 분량은 아이의 기록 고치기에서 바꿔 주세요.');
+  Object.assign(t, { date: d, qty, label: val(fd, 'label'), ...slot, u: Date.now() });
+  UI.day = d;
+  toast(d !== t.date ? '이 학습만 옮겼어요.' : '이날 학습을 조정했어요.');
+  save();
+});
+
+FORMS.record = f => runForm(f, async (fd) => {
+  const t = S.tasks.find(x => x.id === f.dataset.id); need(t, '학습을 찾지 못했어요.');
+  const p = courseOf(t.course), unit = typeUnit(p);
+  const max = p.finite ? Math.min(10000, (Number(p.total) || 0) - doneQty(p) + (t.actual || 0)) : 10000;
+  const status = val(fd, 'status');
+  const n = status === 'todo' ? 0 : num(fd, 'actual');
+  if (status !== 'todo') need(n > 0 && n <= max, `실제로 한 분량을 1~${max}${unit} 사이로 적어 주세요.`);
+  if (status === 'partial') need(n < t.qty, '계획한 만큼 다 했으면 완료를 골라 주세요.');
+  const photo = (await compressPhoto(fd.get('photo'))) || '';
+  Object.assign(t, { actual: n, status, finished: n ? TODAY() : '', photo: n ? photo || t.photo : '', started: t.started || 0, u: Date.now() });
+  if (p.finite) p.status = doneQty(p) >= p.total ? '완료' : (p.status === '완료' ? '진행 중' : p.status);
+  toast(n ? '오늘의 배움을 기록했어요. 수고했어요!' : '미완료로 되돌렸어요.');
+  save();
+});
+
+FORMS.request = f => runForm(f, async (fd) => {
+  const t = S.tasks.find(x => x.id === f.dataset.id); need(t, '학습을 찾지 못했어요.');
+  S.requests.push({ id: UID(), u: Date.now(), child: t.child, title: taskName(t), kind: val(fd, 'kind'), text: need(val(fd, 'text'), '부모님께 남길 내용을 적어 주세요.'), date: TODAY(), closed: false, reply: '' });
+  toast('자람교무실에 도움을 요청했어요.');
+  save();
+});
+
+FORMS.reply = f => runForm(f, async (fd) => {
+  const r = S.requests.find(x => x.id === f.dataset.id); need(r, '요청을 찾지 못했어요.');
+  r.reply = need(val(fd, 'reply'), '아이에게 남길 답을 적어 주세요.');
+  r.closed = true; r.u = Date.now();
+  toast('자람교실에 답을 남겼어요.');
+  save();
+});
+
+FORMS.event = f => runForm(f, async (fd) => {
+  const id = f.dataset.id;
+  const old = id ? S.events.find(x => x.id === id) : null;
+  const o = {
+    id: old ? old.id : UID(), u: Date.now(), child: val(fd, 'child'), kind: val(fd, 'kind'),
+    title: need(val(fd, 'title'), '일정 이름을 적어 주세요.'), date: need(val(fd, 'date'), '날짜를 골라 주세요.'),
+    note: val(fd, 'note'), ...readSlot(fd)
+  };
+  if (old) Object.assign(old, o); else S.events.push(o);
+  UI.day = o.date;
+  toast('일정을 저장했어요.');
+  save();
+});
+
+FORMS.break = f => runForm(f, async (fd) => {
+  const start = need(val(fd, 'start'), '시작일을 골라 주세요.'), end = need(val(fd, 'end'), '마지막 날을 골라 주세요.');
+  need(end >= start, '마지막 날은 시작일과 같거나 그 뒤여야 해요.');
+  S.breaks.push({ id: UID(), u: Date.now(), kind: val(fd, 'kind'), title: val(fd, 'name') || val(fd, 'kind'), start, end });
+  UI.day = start;
+  toast('휴식 기간을 저장했어요. 새 배정에서 이 기간은 빠져요.');
+  save();
+});
+
+FORMS.note = f => runForm(f, async (fd) => {
+  const id = f.dataset.id;
+  const old = id ? S.notes.find(x => x.id === id) : null;
+  const child = isParent() ? val(fd, 'child') : UI.studentId;
+  const photo = (await compressPhoto(fd.get('photo'))) || (old ? old.photo : '');
+  const o = {
+    id: old ? old.id : UID(), u: Date.now(), child, kind: val(fd, 'kind'),
+    title: need(val(fd, 'title'), '제목을 적어 주세요.'), date: need(val(fd, 'date'), '날짜를 골라 주세요.'),
+    text: val(fd, 'text'), photo, author: old ? old.author : (isParent() ? 'parent' : 'student')
+  };
+  if (old) Object.assign(old, o); else S.notes.push(o);
+  toast('성장기록에 남겼어요.');
+  save();
+});
+
+FORMS.kid = f => runForm(f, async (fd) => {
+  const id = f.dataset.id, old = id ? kidOf(id) : null;
+  const v = {
+    name: need(val(fd, 'name'), '이름이나 별명을 적어 주세요.'), grade: val(fd, 'grade'),
+    photo: (await compressPhoto(fd.get('photo'))) || (old ? old.photo : ''), u: Date.now()
+  };
+  if (old) Object.assign(old, v);
+  else S.kids.push({ id: UID(), ...v });
+  toast('아이 정보를 저장했어요.');
+  save();
+});
+
+FORMS.school = f => runForm(f, async (fd) => {
+  const ds = fd.getAll('days').map(Number);
+  need(ds.length, '학습 요일을 하나 이상 골라 주세요.');
+  S.school = need(val(fd, 'school'), '가정학교 이름을 적어 주세요.');
+  S.term = val(fd, 'term');
+  S.stamp = Date.now();
+  save();
+  toast('학교 설정을 저장했어요.');
+});
+
+/* ---------- 교재 읽기/미리보기 ---------- */
+function readCourse(fd, old) {
+  const type = val(fd, 'type');
+  const o = {
+    id: old ? old.id : UID(), u: Date.now(),
+    child: val(fd, 'child'), type, subject: need(val(fd, 'subject'), '과목을 적어 주세요.'),
+    title: need(val(fd, 'title'), '교재 이름이나 활동 이름을 적어 주세요.'),
+    status: old ? old.status : '진행 중', finite: val(fd, 'finite') === '1',
+    start: need(val(fd, 'start'), '시작일을 골라 주세요.'), end: val(fd, 'end'),
+    initial: num(fd, 'initial'), total: num(fd, 'total'), daily: Math.max(1, num(fd, 'daily')),
+    days: fd.getAll('days').map(Number), link: val(fd, 'link'),
+    generated: old ? old.generated : '', ...readSlot(fd)
+  };
+  need(o.days.length, '학습 요일을 하나 이상 골라 주세요.');
+  if (o.finite) {
+    need(o.end >= o.start && o.end <= addD(o.start, 1100), '목표일은 시작일 이후 3년 안으로 골라 주세요.');
+    need(o.total >= 1 && o.initial <= o.total, '전체 분량과 이미 마친 분량을 확인해 주세요.');
+    if (old) need(o.initial + sum(tasksOf(old), t => t.actual) <= o.total, '전체 분량은 이미 마친 분량보다 적을 수 없어요.');
+  } else { o.total = 0; o.initial = 0; o.end = ''; }
+  if (o.link) need(/^https?:\/\//.test(o.link), '링크는 http:// 또는 https://로 시작해야 해요.');
+  return o;
+}
+function coursePreviewText(o) {
+  const list = planDates(o, o.start, o.finite ? o.end : addD(o.start, 55));
+  if (!list.length) return '이 기간에는 배정할 수 있는 학습일이 없어요. 요일이나 기간을 넓혀 주세요.';
+  const hi = Math.max(...list.map(t => t.qty)), lo = Math.min(...list.map(t => t.qty));
+  const unit = UNITS[TYPES.indexOf(o.type)] || '회';
+  return `${list.length}일 배정 · 하루 ${hi === lo ? hi : lo + '–' + hi}${unit} · 마지막 ${fmtMD(list[list.length - 1].date)}` +
+    (o.finite && o.daily && hi > o.daily ? ' · 평소보다 많은 날이 있어요.' : '');
+}
+
+function courseForm(id, copy = false) {
+  const old = id ? courseOf(id) : null;
+  const editing = !!old && !copy;
+  const p = old || {
+    child: UI.filter || S.kids[0]?.id || '', type: TYPES[0], subject: '', title: '', status: '진행 중',
+    finite: true, start: TODAY(), end: addD(TODAY(), 27), initial: 0, total: 30, daily: 1,
+    days: S.days, link: '', cover: '', time: '', order: 0
+  };
+  const fields = selF('아이', 'child', people(), p.child) +
+    `<div class="cols">${fld('과목', 'subject', p.subject, 'text', 'maxlength="40" required placeholder="예: 국어, 수학"')}${selF('학습 유형', 'type', TYPES, p.type)}</div>` +
+    fld('교재명 또는 활동 이름', 'title', p.title, 'text', 'maxlength="100" required') +
+    selF('배정 방식', 'finite', [['1', '목표일까지 전체 분량 나누기'], ['0', '목표일 없이 반복하기']], p.finite ? '1' : '0') +
+    `<div class="cols">${fld('시작일', 'start', copy ? TODAY() : p.start, 'date', 'required')}${fld('목표일', 'end', copy ? addD(TODAY(), 27) : p.end, 'date')}</div>` +
+    `<div class="cols">${fld('전체 분량', 'total', p.total, 'number', 'min="1" max="10000" step="1"')}${fld('등록 전에 마친 분량', 'initial', copy ? 0 : p.initial, 'number', 'min="0" max="9999" step="1"')}</div>` +
+    fld('하루 반복 분량', 'daily', p.daily, 'number', 'min="1" max="1000" step="1"') +
+    weekdaysF(p.days) + slotF(p) +
+    fld('교재·강의 링크 (선택)', 'link', p.link, 'url', 'placeholder="https://"') +
+    picF('교재 표지 사진 (선택)') +
+    `<div class="note" id="courseCalc" aria-live="polite">입력한 값으로 배정 결과를 보여 드려요.</div>`;
+  formSheet(editing ? '교재·활동 고치기' : copy ? '교재·계획 복제' : '교재·활동 더하기', fields, editing ? '저장' : '계획 등록', 'course', {
+    onMount: d => {
+      const f = d.querySelector('form');
+      if (editing) f.dataset.id = p.id;
+      const calc = f.querySelector('#courseCalc');
+      const show = () => {
+        const finite = f.elements.finite.value === '1';
+        ['end', 'total', 'initial'].forEach(n => { const el = f.elements[n]; el.disabled = !finite; el.closest('label').style.display = finite ? '' : 'none'; });
+        f.elements.daily.disabled = finite; f.elements.daily.closest('label').style.display = finite ? 'none' : '';
+        if (editing && calc) { calc.textContent = '기존 일정과 기록은 그대로 둬요. 남은 분량은 교재 관리 → 남은 진도 재배정에서 다시 나눌 수 있어요.'; return; }
+        try { calc.textContent = coursePreviewText(readCourse(new FormData(f), null)); }
+        catch (e) { calc.textContent = e.message; }
+      };
+      f.addEventListener('input', show); f.addEventListener('change', show); show();
+    }
+  });
+}
+
+function taskEditSheet(t) {
+  const p = courseOf(t.course), unit = typeUnit(p);
+  formSheet('이날 학습 조정', `<p class="muted" style="font-size:13px">${E(p.title)} · ${E(fmtMD(t.date))}</p>` +
+    fld('옮길 날짜', 'date', t.date, 'date', 'required') + slotF(t) +
+    fld(`이날 학습 분량 (${unit})`, 'qty', t.qty, 'number', 'min="1" max="10000" required') +
+    fld('메모', 'label', t.label, 'text', 'maxlength="100"') +
+    `<p class="note">고른 하루만 바꿔요. 다른 날과 완료 기록은 그대로예요.</p>`, '저장', 'task', {
+    onMount: d => { const f = d.querySelector('form'); f.dataset.id = t.id; wireSlot(d); }
+  });
+}
+function recordSheet(t) {
+  const p = courseOf(t.course), unit = typeUnit(p);
+  formSheet('학습 기록 남기기', `<p class="muted" style="font-size:13px">${E(p.title)} · 계획 ${E(descOf(t))}</p>` +
+    selF('학습 상태', 'status', [['done', '완료'], ['partial', '일부 완료'], ['todo', '미완료로 되돌리기']], t.status === 'todo' ? 'done' : t.status) +
+    fld(`실제로 한 분량 (${unit})`, 'actual', t.actual || Math.min(t.qty, (Number(p.total) || t.qty) - doneQty(p) + (t.actual || 0)), 'number', 'min="1" max="10000" step="1"') +
+    picF('인증 사진 (선택)') +
+    (t.started ? `<small class="muted">시작 ${new Date(t.started).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })} · ${Math.max(0, Math.floor((Date.now() - t.started) / 60000))}분 지남</small>` : '') +
+    `<p class="note">일부만 했다면 실제로 끝낸 만큼만 적어 주세요.</p>`, '기록 저장', 'record', {
+    onMount: d => {
+      const f = d.querySelector('form'); f.dataset.id = t.id;
+      const show = () => { f.elements.actual.disabled = f.elements.status.value === 'todo'; };
+      f.addEventListener('change', show); show();
+    }
+  });
+}
+function requestSheet(t) {
+  formSheet('부모님께 도움 요청', `<p class="muted" style="font-size:13px">${E(taskName(t))}</p>` +
+    selF('무엇을 도와드릴까요?', 'kind', ['질문', '채점 요청', '어려웠어요'], '질문') +
+    areaF('질문이나 확인받고 싶은 부분', 'text'), '요청 남기기', 'request', {
+    onMount: d => { d.querySelector('form').dataset.id = t.id; }
+  });
+}
+function replySheet(r) {
+  formSheet('아이에게 답하기', `<p class="muted" style="font-size:13px">${E(kidName(r.child))} · ${E(r.title)} · ${E(r.kind)}</p>
+    <p style="margin:6px 0 2px">${E(r.text)}</p>` + areaF('답', 'reply'), '답 보내기', 'reply', {
+    onMount: d => { d.querySelector('form').dataset.id = r.id; }
+  });
+}
+function eventSheet(id) {
+  const v = (id && S.events.find(x => x.id === id)) || { child: '', kind: '가족 수업', title: '', date: UI.tab === 2 ? UI.day : TODAY(), time: '', order: 0, note: '' };
+  formSheet(id ? '일정 고치기' : '가족·외부 일정 더하기',
+    selF('대상', 'child', people(true), v.child) + selF('종류', 'kind', ['가족 수업', '학원', '운동', '여행', '체험학습', '기타'], v.kind) +
+    fld('일정 이름', 'title', v.title, 'text', 'maxlength="100" required') + fld('날짜', 'date', v.date, 'date', 'required') +
+    slotF(v) + areaF('메모', 'note', v.note) +
+    (id ? `<div class="dialog-foot" style="justify-content:flex-start"><button type="button" class="danger sm" data-a="deleteEvent" data-id="${E(id)}">이 일정 삭제</button></div>` : ''),
+    '저장', 'event', { onMount: d => { const f = d.querySelector('form'); if (id) f.dataset.id = id; } });
+}
+function breakSheet() {
+  formSheet('휴일 · 방학 · 여행 등록',
+    selF('종류', 'kind', ['휴일', '방학', '여행'], '휴일') + fld('이름 (선택)', 'name', '', 'text', 'maxlength="60" placeholder="예: 겨울방학"') +
+    `<div class="cols">${fld('시작일', 'start', UI.tab === 2 ? UI.day : TODAY(), 'date', 'required')}${fld('마지막 날', 'end', UI.tab === 2 ? UI.day : TODAY(), 'date', 'required')}</div>
+     <p class="note" id="breakCalc"></p>`, '저장', 'break', {
+    onMount: d => {
+      const f = d.querySelector('form'), calc = d.querySelector('#breakCalc');
+      const upd = () => {
+        const a = f.elements.start.value, b = f.elements.end.value;
+        if (!a || !b) { calc.textContent = '기간을 고르면 알려 드려요.'; return; }
+        const n = S.tasks.filter(t => t.date >= a && t.date <= b && live(t) && t.status !== 'done').length;
+        calc.textContent = `이 기간은 새 자동 배정에서 빠져요. ${n ? `이미 잡힌 학습 ${n}건은 그대로 있고, 시간표에서 옮기거나 재배정할 수 있어요.` : '지금 옮겨야 할 학습은 없어요.'}`;
+      };
+      f.addEventListener('input', upd); upd();
+    }
+  });
+}
+function noteSheet(id) {
+  const n = (id && S.notes.find(x => x.id === id)) || { child: isParent() ? (UI.filter || S.kids[0]?.id || '') : UI.studentId, kind: PORTFOLIOS[0], title: '', date: TODAY(), text: '', photo: '' };
+  formSheet(id ? '성장기록 고치기' : '성장기록 남기기',
+    (isParent() ? selF('아이', 'child', people(), n.child) : '') +
+    selF('종류', 'kind', isParent() ? PORTFOLIOS : PORTFOLIOS.filter(x => x !== '관찰·피드백'), n.kind) +
+    fld('제목', 'title', n.title, 'text', 'maxlength="100" required') + fld('날짜', 'date', n.date, 'date', 'required') +
+    areaF('기록', 'text', n.text) + picF('사진 (선택)') +
+    (id ? `<div class="dialog-foot" style="justify-content:flex-start"><button type="button" class="danger sm" data-a="deleteNote" data-id="${E(id)}">이 기록 삭제</button></div>` : ''),
+    '저장', 'note', { onMount: d => { const f = d.querySelector('form'); if (id) f.dataset.id = id; } });
+}
+function kidSheet(id) {
+  const k = (id && kidOf(id)) || { name: '', grade: '', photo: '' };
+  formSheet(id ? '아이 정보 고치기' : '아이 더하기',
+    fld('이름이나 별명', 'name', k.name, 'text', 'maxlength="24" required') +
+    fld('학년 또는 소개 (선택)', 'grade', k.grade, 'text', 'maxlength="24"') + picF('프로필 사진 (선택)'),
+    '저장', 'kid', { onMount: d => { const f = d.querySelector('form'); if (id) f.dataset.id = id; } });
+}
+function schoolSheet() {
+  formSheet('우리 집 학교 설정',
+    fld('가정학교 이름', 'school', S.school, 'text', 'maxlength="40" required') +
+    fld('학기 이름 (선택)', 'term', S.term, 'text', 'maxlength="40" placeholder="예: 2026 2학기"') +
+    weekdaysF(S.days) + `<p class="note">기본 학습 요일이에요. 교재마다 따로 정할 수도 있어요.</p>`,
+    '저장', 'school');
+}
+
+/* ---------- 재배정 ---------- */
+function replanSheet(p) {
+  const pending = tasksOf(p).filter(t => t.status !== 'done');
+  const unstarted = t => t.status === 'todo' && !t.actual;
+  const keep = new Set(tasksOf(p).filter(t => !unstarted(t)).map(t => t.date));
+  const qtys = pending.map(t => t.qty).filter(n => n > 0).sort((a, b) => a - b);
+  const pace = p.finite ? Math.max(1, qtys[Math.floor(qtys.length / 2)] || 1) : p.daily;
+  const unit = typeUnit(p), rest = p.finite ? remainQty(p) : 0;
+  const late = pending.filter(t => t.date < TODAY()).length;
+  const optionsOf = fd => {
+    const from = val(fd, 'from');
+    if (!from || from < TODAY()) throw new Error('오늘 이후의 다시 시작할 날을 골라 주세요.');
+    const sumQ = xs => sum(xs, x => x.qty);
+    if (!p.finite) return { repeat: { list: planDates(p, from, addD(from, 55), 'fit', 1, keep), goal: addD(from, 55) } };
+    const fit = () => {
+      if (!p.end || p.end < from) return { error: '목표일이 이미 지나 이 방식으로는 배정할 수 없어요.' };
+      const list = planDates(p, from, p.end, 'fit', 1, keep);
+      return sumQ(list) === rest ? { list, goal: p.end } : { error: '목표일까지 배정할 학습일이 모자라요.' };
+    };
+    const byPace = () => {
+      const list = planDates(p, from, p.end, 'pace', pace, keep);
+      const last = list.length ? list[list.length - 1].date : p.end;
+      return sumQ(list) === rest ? { list, goal: last > p.end ? last : p.end } : { error: '지금 하루 분량으로는 날짜가 모자라요.' };
+    };
+    const manual = () => {
+      const end = val(fd, 'end'), n = num(fd, 'pace');
+      if (!end || end < from || end > addD(from, 1100) || n < 1) return { error: '목표일과 하루 분량을 골라 주세요.' };
+      const list = planDates(p, from, end, 'pace', n, keep).filter(x => x.date <= end);
+      return sumQ(list) === rest ? { list, goal: end } : { error: '이 하루 분량으로는 목표일까지 끝낼 수 없어요.' };
+    };
+    return { fit: fit(), pace: byPace(), manual: manual() };
+  };
+  const describe = r => r.error || `${r.list.length}일 · 하루 ${Math.min(...r.list.map(x => x.qty)) === Math.max(...r.list.map(x => x.qty)) ? r.list[0]?.qty : Math.min(...r.list.map(x => x.qty)) + '~' + Math.max(...r.list.map(x => x.qty))}${unit} · 마지막 ${fmtMD(r.list[r.list.length - 1].date)}`;
+  openSheet('남은 진도 재배정', `<p class="muted" style="font-size:13px">${E(p.title)} · ${p.finite ? `남은 분량 ${rest}${unit} · 지금 하루 약 ${pace}${unit}` : '목표일 없이 반복하는 학습'}${late ? ` · 지나간 미완료 ${late}건` : ''}</p>
+    <form data-form="replan" novalidate style="margin-top:10px">
+      ${fld('다시 시작하는 날', 'from', TODAY(), 'date', 'required')}
+      ${p.finite ? `<div class="compare" style="display:grid;gap:8px">
+        <label style="border:1px solid var(--line);border-radius:12px;padding:10px"><span><input type="radio" name="mode" value="fit" checked> 목표일 유지</span><small class="muted" id="pv-fit"></small></label>
+        <label style="border:1px solid var(--line);border-radius:12px;padding:10px"><span><input type="radio" name="mode" value="pace"> 하루 분량 유지</span><small class="muted" id="pv-pace"></small></label>
+        <label style="border:1px solid var(--line);border-radius:12px;padding:10px"><span><input type="radio" name="mode" value="manual"> 직접 정하기</span><small class="muted" id="pv-manual"></small></label>
+      </div>
+      <div class="cols" id="manualFields">${fld('새 목표일', 'end', p.end, 'date')}${fld('하루 분량', 'pace', pace, 'number', 'min="1" max="10000"')}</div>` : ''}
+      <p class="note" id="replanCalc" aria-live="polite"></p>
+      <p class="form-err" role="alert"></p>
+      <div class="dialog-foot"><button type="button" data-a="close">취소</button><button type="submit" class="primary">이 계획으로 적용</button></div>
+    </form>`, {
+    onMount: d => {
+      const f = d.querySelector('form');
+      f.dataset.id = p.id;
+      const calc = d.querySelector('#replanCalc');
+      const refresh = () => {
+        const fd = new FormData(f);
+        const mode = p.finite ? val(fd, 'mode') || 'fit' : 'repeat';
+        const manual = d.querySelector('#manualFields');
+        if (manual) manual.style.display = mode === 'manual' ? '' : 'none';
+        try {
+          const r = optionsOf(fd);
+          if (p.finite) ['fit', 'pace', 'manual'].forEach(k => { const el = d.querySelector('#pv-' + k); if (el) el.textContent = describe(r[k]); });
+          const pick = r[mode];
+          calc.textContent = pick.error || `${describe(pick)}. 완료한 기록은 남기고 휴일은 건너뛰어요.`;
+          f.querySelector('[type=submit]').disabled = !!pick.error || !pick.list.length;
+        } catch (e) { calc.textContent = e.message; f.querySelector('[type=submit]').disabled = true; }
+      };
+      f.addEventListener('input', refresh); f.addEventListener('change', refresh); refresh();
+    }
+  });
+}
+FORMS.replan = f => runForm(f, async (fd) => {
+  const p = courseOf(f.dataset.id); need(p, '교재를 찾지 못했어요.');
+  const pending = tasksOf(p).filter(t => t.status !== 'done');
+  const unstarted = t => t.status === 'todo' && !t.actual;
+  const keep = new Set(tasksOf(p).filter(t => !unstarted(t)).map(t => t.date));
+  const qtys = pending.map(t => t.qty).filter(n => n > 0).sort((a, b) => a - b);
+  const pace = p.finite ? Math.max(1, qtys[Math.floor(qtys.length / 2)] || 1) : p.daily;
+  const rest = p.finite ? remainQty(p) : 0;
+  const from = val(fd, 'from');
+  need(from >= TODAY(), '오늘 이후의 날을 골라 주세요.');
+  const sumQ = xs => sum(xs, x => x.qty);
+  let pick;
+  if (!p.finite) pick = { list: planDates(p, from, addD(from, 55), 'fit', 1, keep), goal: addD(from, 55) };
+  else {
+    const mode = val(fd, 'mode') || 'fit';
+    if (mode === 'fit') {
+      const list = planDates(p, from, p.end, 'fit', 1, keep);
+      pick = { list, goal: p.end };
+    } else if (mode === 'pace') {
+      const list = planDates(p, from, p.end, 'pace', pace, keep);
+      const last = list.length ? list[list.length - 1].date : p.end;
+      pick = { list, goal: last > p.end ? last : p.end };
+    } else {
+      const end = need(val(fd, 'end'), '새 목표일을 골라 주세요.'), n = num(fd, 'pace');
+      pick = { list: planDates(p, from, end, 'pace', n, keep).filter(x => x.date <= end), goal: end };
+    }
+    need(sumQ(pick.list) === rest, '이 계획으로는 남은 분량을 다 배정하지 못해요. 다른 방식을 골라 주세요.');
+  }
+  const meta = new Map(tasksOf(p).filter(unstarted).map(t => [t.date, t]));
+  S.tasks = S.tasks.filter(t => t.course !== p.id || !unstarted(t));
+  tasksOf(p).filter(t => t.status === 'partial').forEach(t => { t.qty = t.actual; t.u = Date.now(); });
+  pushTasks(p, pick.list.map(x => { const o = meta.get(x.date); return o ? { ...x, time: o.time, order: o.order, label: o.label } : x; }));
+  if (p.finite) p.end = pick.goal; else p.generated = pick.goal;
+  p.u = Date.now();
+  toast('완료한 기록은 남기고 남은 분량을 다시 나눴어요.');
+  save();
+});
+
+/* ---------- 관리 메뉴·설정 ---------- */
+function courseMenuSheet(p) {
+  const pending = tasksOf(p).filter(t => t.status !== 'done').length;
+  openSheet(p.title, `<p class="muted" style="font-size:13px">${E(kidName(p.child))} · ${E(p.subject)} · ${E(p.type)} · ${p.finite ? `남은 ${remainQty(p)}${typeUnit(p)}` : '반복 학습'} · 예정 ${pending}건</p>
+    <div class="pills" style="margin-top:14px">
+      ${btn('고치기', 'courseForm', p.id, 'soft')}${btn('계획 복제', 'copyCourse', p.id)}
+      ${btn('남은 진도 재배정', 'replan', p.id)}${btn(p.status === '일시중단' ? '다시 진행' : '일시중단', 'pause', p.id)}
+      ${btn(p.status === '완료' ? '진행 중으로' : '완료로 보관', 'archive', p.id)}
+    </div>
+    <div class="pills" style="margin-top:16px">${btn('이 교재 삭제', 'removeCourse', p.id, 'danger sm')}</div>
+    <p class="note" style="margin-top:12px">삭제하면 이 교재의 일정과 학습 기록도 함께 지워져요.</p>`);
+}
+
+function settingsSheet() {
+  const last = UI.at ? new Date(UI.at) : null;
+  const syncLabel = { ok: '동기화됨', busy: '동기화 중', err: '연결 문제', offline: '오프라인' }[UI.sync] || '가족 코드 없음';
+  const parent = isParent();
+  openSheet('설정', `
+    <p class="muted" style="font-size:13.5px">${E(S.school)}${S.term ? ' · ' + E(S.term) : ''}</p>
+    <div class="pills" style="margin-top:12px">
+      ${parent ? btn('학교 이름·학기', 'schoolForm', '', 'soft sm') : ''}
+      ${parent ? btn('+ 아이', 'kidForm', '', 'sm') : ''}
+      ${parent ? btn('+ 휴일·방학', 'breakForm', '', 'sm') : ''}
+    </div>
+    <section class="section">${sectionHead('가족 코드 · 기기 연결')}
+      <div class="card" style="box-shadow:none">
+        ${UI.code ? `<div class="row"><div><b>${E(UI.code)}</b><p class="muted">${E(syncLabel)}${last ? ' · ' + last.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) : ''}</p></div>
+          <div class="actions">${btn('공유', 'codeSheet', '', 'sm')}${btn('지금 동기화', 'syncNow', '', 'sm soft')}</div></div>`
+        : `<p class="muted" style="font-size:13px">이 기기에만 저장하고 있어요. 가족 코드로 이으면 아이 기기와 함께 써요.</p>
+           <div class="pills">${btn('가족 코드 만들기', 'makeCode', 'soft sm')}${btn('가족 코드로 연결', 'joinFamily', 'sm')}</div>`}
+      </div></section>
+    ${parent ? `<section class="section">${sectionHead('아이')}
+      <div class="card" style="box-shadow:none">${S.kids.map(k => `<div class="row"><div><b>${E(k.name)}</b>${k.grade ? `<span class="muted"> · ${E(k.grade)}</span>` : ''}</div>
+        <div class="actions">${btn('고치기', 'kidForm', k.id, 'sm')}</div></div>`).join('') || emptyBox('아직 아이가 없어요.')}</div></section>
+    <section class="section">${sectionHead('PIN 잠금')}
+      <div class="card" style="box-shadow:none"><p class="muted" style="font-size:13px">${S.pin.on ? '자람교실에서 자람교무실로 넘어갈 때 PIN 네 자리를 물어요.' : 'PIN을 켜면 아이가 실수로 교무실에 들어와 기록을 지우는 일을 막을 수 있어요.'}</p>
+        <div class="pills">${S.pin.on ? btn('PIN 바꾸기', 'pinSet', 'change', 'sm soft') + btn('PIN 끄기', 'pinSet', 'off', 'sm ghost') : btn('PIN 켜기', 'pinSet', 'on', 'sm soft')}</div></div></section>
+    <section class="section">${sectionHead('휴일 · 방학')}
+      <div class="card" style="box-shadow:none">${S.breaks.map(b => `<div class="row"><div><b>${E((b.kind !== b.title ? b.kind + ' · ' : '') + b.title)}</b><p class="muted">${E(b.start)} ~ ${E(b.end)}</p></div>
+        <div class="actions">${btn('삭제', 'deleteBreak', b.id, 'danger sm')}</div></div>`).join('') || emptyBox('등록된 휴일이 없어요.')}</div></section>` : ''}
+    <section class="section">${sectionHead('백업 · 복원')}
+      <div class="card" style="box-shadow:none"><p class="muted" style="font-size:13px">사진까지 담아 JSON 파일로 내려받아요. 기기를 바꿀 때 이 파일로 되살릴 수 있어요.</p>
+        <div class="pills">${btn('백업 저장', 'backup', '', 'sm')}${parent ? `<label class="sm" style="font-size:13px;font-weight:700">백업 파일로 되살리기<input id="restoreFile" type="file" accept=".json,application/json"></label>` : ''}</div></div></section>
+    <p class="note" style="margin-top:12px">마음자람홈스쿨 · 가족만 쓰는 우리 집 학교 앱이에요.${UI.code ? '' : ' 지금은 이 브라우저에만 저장돼요.'}</p>`);
+}
+
+function syncInfoSheet() {
+  const t = UI.at ? new Date(UI.at).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '아직 없음';
+  const label = { ok: '잘 연결돼 있어요', busy: '동기화하는 중', err: '연결에 문제가 있어요', offline: '오프라인 — 이 기기에 저장해 두고 있어요', off: '가족 코드가 없어 이 기기에만 저장해요' }[UI.sync] || '';
+  openSheet('기기 연결', `<p class="muted" style="font-size:13px">${E(label)}</p>
+    ${UI.code ? `<div class="card" style="box-shadow:none;margin-top:10px"><div class="row"><div><small class="muted">가족 코드</small><b>${E(UI.code)}</b></div></div>
+      <div class="row"><div><small class="muted">마지막 동기화</small><b style="font-size:14px">${E(t)}</b></div></div>
+      <div class="row"><div><small class="muted">서버 버전</small><b style="font-size:14px">${UI.rev}</b></div></div></div>
+      <div class="pills" style="margin-top:12px">${btn('지금 동기화', 'syncNow', '', 'primary sm')}${btn('코드 공유', 'codeSheet', '', 'sm')}</div>` : `<div class="pills" style="margin-top:12px">${btn('가족 코드 만들기', 'makeCode', 'soft sm')}</div>`}
+    <p class="note" style="margin-top:12px">바뀐 내용은 몇 초 안에 다른 기기로 넘어가요. 잠깐 인터넷이 끊겨도 이 기기에 저장해 두었다가 다시 이어요.</p>`);
+}
+
+function roleSwitchSheet() {
+  openSheet('어디로 들어갈까요?', `<div class="card" style="box-shadow:none">
+      ${S.kids.map(k => `<div class="row"><div><b>🐻 ${E(k.name)}</b><p class="muted">자람교실 · ${E(k.grade || '내 학습')}</p></div>
+        <div class="actions">${btn(UI.role === 'student' && UI.studentId === k.id ? '지금 여기' : '들어가기', 'beKid', k.id, 'sm' + (UI.role === 'student' && UI.studentId === k.id ? ' butter' : ''))}</div></div>`).join('')}
+      <div class="row"><div><b>🏫 자람교무실</b><p class="muted">부모님 · 계획과 기록 관리</p></div>
+        <div class="actions">${btn(isParent() ? '지금 여기' : '들어가기', 'beParent', '', 'sm' + (isParent() ? ' butter' : ' soft'))}</div></div>
+    </div>
+    ${S.pin.on ? '<p class="note">자람교무실로 들어갈 때는 부모님 PIN 네 자리가 필요해요.</p>' : ''}`);
+}
+
+/* ---------- 백업 ---------- */
+function doBackup() {
+  const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `마음자람홈스쿨-백업-${TODAY()}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+  toast('백업 파일을 내려받았어요.');
+}
+function validBackup(o) {
+  return !!o && typeof o === 'object' && Array.isArray(o.kids) && Array.isArray(o.courses) && Array.isArray(o.tasks) &&
+    o.kids.every(k => k && typeof k.id === 'string' && typeof k.name === 'string');
+}
+
+/* ---------- 동작 ---------- */
+const ACTIONS = {
+  close: () => closeSheet(),
+  goto: id => goTab(id),
+  switch: () => roleSwitchSheet(),
+  settings: () => settingsSheet(),
+  syncInfo: () => syncInfoSheet(),
+  syncNow: async () => { closeSheet(); await Sync.pull(true); toast(UI.sync === 'ok' ? '동기화했어요.' : '동기화하지 못했어요. 연결을 확인해 주세요.'); },
+  createFamily: () => createFamilySheet(),
+  joinFamily: () => joinFamilySheet(),
+  localOnly: () => formSheet('이 기기에만 쓰기', fld('가정학교 이름', 'school', '마음자람홈스쿨', 'text', 'maxlength="40" required') + fld('아이 이름', 'name', '', 'text', 'maxlength="24" required'), '시작하기', 'localStart'),
+  copyCode: async () => {
+    try { await navigator.clipboard.writeText(UI.code); toast('가족 코드를 복사했어요.'); }
+    catch (e) { toast('복사가 안 되면 코드를 길게 눌러 복사해 주세요.'); }
+  },
+  shareCode: async () => {
+    const text = `마음자람홈스쿨 가족 코드: ${UI.code}\n아이 기기에서 앱을 열고 '가족 코드로 들어가기'에 적어 주세요.`;
+    if (navigator.share) { try { await navigator.share({ text }); } catch (e) { } }
+    else { try { await navigator.clipboard.writeText(text); toast('코드를 복사했어요. 카카오톡에 붙여 넣어 주세요.'); } catch (e) { toast(text); } }
+  },
+  codeSheet: () => codeSheet('우리 가족 코드'),
+  makeCode: () => formSheet('가족 코드 만들기', `<p class="muted" style="font-size:13px">지금 기록은 그대로 두고 가족 코드만 새로 만들어요.</p>` + fld('가정학교 이름', 'school', S.school, 'text', 'maxlength="40" required'), '가족 코드 만들기', 'createFamily'),
+  beKid: id => { UI.role = 'student'; UI.studentId = id; UI.tab = 0; UI.filter = ''; saveLocalOnly(); closeSheet(); render({ keepScroll: false }); toast(`${kidName(id)}의 자람교실이에요.`); },
+  beParent: () => {
+    if (isParent()) { closeSheet(); return; }
+    const go = () => { closeSheet(); UI.role = 'parent'; UI.studentId = ''; saveLocalOnly(); render({ keepScroll: false }); };
+    if (S.pin.on) { closeSheet(); askPinForParent(); } else go();
+  },
+  chooseKid: id => { UI.filter = id; UI.tab = 2; UI.view = 'week'; UI.layout = 'calendar'; UI.day = TODAY(); saveLocalOnly(); render({ keepScroll: false }); },
+  view: id => { UI.view = id; saveLocalOnly(); render(); },
+  today: () => { UI.day = TODAY(); saveLocalOnly(); render(); },
+  shift: n => {
+    n = Number(n);
+    if (UI.view === 'month') { const d = new Date(Number(UI.day.slice(0, 4)), Number(UI.day.slice(5, 7)) - 1 + n, 1); UI.day = ymd(d); }
+    else UI.day = addD(UI.day, n * (UI.view === 'week' ? 7 : 1));
+    saveLocalOnly(); render();
+  },
+  pickDay: id => { UI.day = id; saveLocalOnly(); render(); },
+  week: n => { UI.week = addD(UI.week, 7 * Number(n)); saveLocalOnly(); render(); },
+  print: () => doPrint(),
+  courseForm: id => courseForm(id),
+  courseMenu: id => courseMenuSheet(courseOf(id)),
+  copyCourse: id => courseForm(id, true),
+  replan: id => replanSheet(courseOf(id)),
+  pause: id => { const p = courseOf(id); p.status = p.status === '일시중단' ? '진행 중' : '일시중단'; p.u = Date.now(); if (p.status === '진행 중') syncRepeat(p); closeSheet(); toast(p.status === '일시중단' ? '잠시 멈췄어요.' : '다시 진행해요.'); save(); },
+  archive: id => { const p = courseOf(id); p.status = p.status === '완료' ? '진행 중' : '완료'; p.u = Date.now(); closeSheet(); toast(p.status === '완료' ? '완료로 보관했어요.' : '진행 중으로 되돌렸어요.'); save(); },
+  removeCourse: id => { const p = courseOf(id); confirmDialog('교재를 지울까요?', `「${p.title}」의 일정과 학습 기록이 함께 지워져요. 되돌릴 수 없어요.`, '지우기', () => { removeRec('courses', id); S.tasks = S.tasks.filter(t => t.course !== id); toast('교재를 지웠어요.'); save(); }, true); },
+  taskEdit: id => taskEditSheet(S.tasks.find(t => t.id === id)),
+  record: id => recordSheet(S.tasks.find(t => t.id === id)),
+  request: id => requestSheet(S.tasks.find(t => t.id === id)),
+  start: id => { const t = S.tasks.find(x => x.id === id); t.started = Date.now(); t.u = Date.now(); toast('학습 시작! 화이팅이에요.'); save({ keepScroll: true }); },
+  requestDetail: id => {
+    const r = S.requests.find(x => x.id === id); if (!r) return;
+    openSheet(`${kidName(r.child)} · ${r.kind}`, `<h3>${E(r.title)}</h3><p style="margin:8px 0 4px">${E(r.text)}</p><small class="muted">${E(r.date)}</small>
+      <div class="pills" style="margin-top:14px">${btn('답 남기기', 'replyReq', r.id, 'primary sm')}${btn('확인 완료', 'closeReq', r.id, 'sm')}</div>`);
+  },
+  replyReq: id => { const r = S.requests.find(x => x.id === id); if (r) replySheet(r); },
+  closeReq: id => { const r = S.requests.find(x => x.id === id); if (r) { r.closed = true; r.u = Date.now(); closeSheet(); toast('확인했어요.'); save(); } },
+  agendaDetail: key => {
+    const [type, id] = key.split(':');
+    if (type === 'task') { const t = S.tasks.find(x => x.id === id); if (t) openSheet('학습 자세히', `<article class="task">${`<div class="task-title">${E(taskName(t))}</div><div class="task-meta">${E([kidName(t.child), t.time, descOf(t), t.status === 'done' ? '완료' : '예정'].filter(Boolean).join(' · '))}</div>`}</article><div class="pills" style="margin-top:12px">${isParent() ? btn('이날 학습 조정', 'taskEdit', t.id, 'sm') : btn('학습 기록', 'record', t.id, 'primary sm')}${btn('기록 보기', 'goto', 3, 'sm ghost')}</div>`); }
+    else { const e = S.events.find(x => x.id === id); if (e) openSheet('일정 자세히', `<h3>${E(e.title)}</h3><p class="muted">${E([fmtKR(e.date), e.time, e.child ? kidName(e.child) : e.kind, e.note].filter(Boolean).join(' · '))}</p><div class="pills" style="margin-top:12px">${isParent() ? btn('고치기', 'eventForm', e.id, 'sm') : ''}</div>`); }
+  },
+  eventForm: id => eventSheet(id),
+  deleteEvent: id => confirmDialog('일정을 지울까요?', '고른 일정만 지워져요.', '지우기', () => { removeRec('events', id); toast('일정을 지웠어요.'); save(); }, true),
+  breakForm: () => breakSheet(),
+  deleteBreak: id => { removeRec('breaks', id); toast('휴일을 지웠어요.'); save(); },
+  noteForm: id => noteSheet(id),
+  deleteNote: id => confirmDialog('기록을 지울까요?', '고른 기록만 지워져요.', '지우기', () => { removeRec('notes', id); toast('기록을 지웠어요.'); save(); }, true),
+  kidForm: id => kidSheet(id),
+  schoolForm: () => schoolSheet(),
+  checkin: id => {
+    const n = S.notes.find(x => x.child === id && x.date === TODAY() && x.kind === '하루 인사');
+    if (n) { n.title = n.title === '등교' ? '하교' : '등교'; n.u = Date.now(); }
+    else S.notes.push({ id: UID(), u: Date.now(), child: id, date: TODAY(), kind: '하루 인사', title: '등교', text: '', photo: '', author: 'student' });
+    save({ keepScroll: true });
+  },
+  backup: () => doBackup(),
+  pinSet: mode => {
+    if (mode === 'off') {
+      pinPadSheet({
+        title: 'PIN 끄기', hint: '지금 쓰는 PIN을 눌러 주세요.',
+        onDone: async pin => {
+          if (await hashPin(pin) !== S.pin.hash) throw new Error('PIN이 맞지 않아요.');
+          S.pin = { on: false, hash: '' }; closeSheet(); toast('PIN 잠금을 껐어요.'); save();
+        }
+      });
+      return;
+    }
+    pinPadSheet({
+      title: mode === 'change' ? 'PIN 바꾸기' : 'PIN 켜기', hint: '새 PIN 네 자리를 눌러 주세요.',
+      onDone: async pin => {
+        const h = await hashPin(pin);
+        S.pin = { on: true, hash: h };
+        closeSheet(); toast('PIN 잠금을 켰어요. 아이가 교무실에 들어올 때 물어볼게요.'); save();
+      }
+    });
+  }
+};
+
+/* ---------- 이벤트 연결 ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]');
+  if (!b) return;
+  const a = b.dataset.a;
+  if (!ACTIONS[a]) return;
+  e.preventDefault();
+  try { ACTIONS[a](b.dataset.id || '', b, e); }
+  catch (err) { toast(err.message || '처리하지 못했어요.'); }
+});
+document.addEventListener('submit', e => {
+  const f = e.target;
+  if (!(f instanceof HTMLFormElement)) return;
+  const handler = FORMS[f.dataset.form];
+  if (!handler) return;
+  e.preventDefault();
+  handler(f);
+});
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.dataset.u) {
+    if (t.dataset.u === 'filter') { UI.filter = t.value; UI.subject = ''; }
+    else UI[t.dataset.u] = t.value;
+    saveLocalOnly(); render({ keepScroll: true });
+    return;
+  }
+  if (t.id === 'restoreFile' && t.files && t.files[0]) {
+    try {
+      need(t.files[0].size <= 20 * 1024 * 1024, '백업 파일이 너무 커요.');
+      const o = JSON.parse(await t.files[0].text());
+      need(validBackup(o), '마음자람홈스쿨 백업 파일인지 확인해 주세요.');
+      confirmDialog('백업으로 되살릴까요?', '지금 이 기기의 기록이 백업 내용으로 바뀌어요. 가족 코드로 연결돼 있으면 다른 기기에도 이어져요.', '되살리기', () => {
+        S = normalize(o); S.stamp = Date.now(); closeSheet(); toast('백업 내용을 되살렸어요.'); save();
+      });
+    } catch (err) { toast(err instanceof SyntaxError ? 'JSON 백업 파일을 열 수 없어요.' : err.message); }
+    t.value = '';
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && isSheetOpen()) closeSheet(); });
+window.addEventListener('DOMContentLoaded', () => {
+  const modal = $('#modal');
+  if (modal) modal.addEventListener('click', e => { if (e.target === modal) closeSheet(); });
+  boot();
+});
