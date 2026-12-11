@@ -103,7 +103,7 @@ function onboarding() {
   document.body.classList.add('student');
   $('#main').innerHTML = `<div class="onboard">
     <div class="hero-on"><div><div class="tag">우리 집 학교</div><h1>마음자람홈스쿨</h1><p>배움이 자라고, 마음이 자라는 곳</p></div>
-      <img src="assets/hero-student.png" alt="노트와 연필을 든 자람이"></div>
+      <img src="assets/hero-student-alpha.webp" alt="노트와 연필을 든 자람이"></div>
     <div class="card">
       <h2>어떻게 시작할까요?</h2>
       <p class="muted" style="margin-top:6px">부모님 기기에서 가족 코드를 만들고, 아이 기기에서 같은 코드로 들어오면 서로의 기록이 바로 보여요.</p>
@@ -157,7 +157,7 @@ function homeParent() {
         <h1>오늘의 우리 학교</h1>
         <p>${names ? E(names) + '의 배움이 자라고 있어요.' : '아이를 등록하고 오늘의 배움을 시작해 보세요.'}</p>
       </div>
-      <img class="hero-art" src="assets/hero-parent.png" alt="책을 함께 읽는 자람이와 마음이">
+      <img class="hero-art" src="assets/hero-parent-alpha.webp" alt="책을 함께 읽는 자람이와 마음이">
     </section>
     ${rest.length ? `<p class="timebox">${E(rest.map(b => (b.kind && b.kind !== b.title ? b.kind + ' · ' : '') + b.title).join(' / '))} · 오늘은 쉬어 가는 날이에요.</p>` : ''}
     <div class="dash-summary">
@@ -206,7 +206,7 @@ function homeStudent() {
       <h1>${E(k.name)}의 오늘</h1>
       <p>작은 한 걸음도 배움이에요. 차근차근 해볼까요?</p>
       <p class="heartnote">마음이와 자람이가 응원해요.</p></div>
-      <img class="hero-art" src="assets/hero-student.png" alt="노트와 노란 연필을 든 자람이">
+      <img class="hero-art" src="assets/hero-student-alpha.webp" alt="노트와 노란 연필을 든 자람이">
     </section>
     <div class="dash-summary">
       <div><small>오늘 학습</small><b>${ts.length}</b></div>
