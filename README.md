@@ -48,6 +48,7 @@
 - **자람교실(아이)**: 오늘의 학습 카드에서 `시작 → 학습 기록(완료/일부 완료) → 인증 사진`, `도움 요청`, 부모님 답변 확인, 하루 인사.
 - **시간표**: 일간·주간·월간. 월간 달력은 월~일 요일 머리글과 날짜 칸·일정 점 표시, 휴식일 표시. 주간은 7일 보드(요일을 누르면 그날 자세히).
 - **성장기록**: 주간 배움 리포트, 배움 이야기(독서·체험·프로젝트 기록), 교재별 배움 기록 자동 집계. `인쇄 · PDF`로 A4 문서(아이별 요약 · 교재별 표 · 배움 이야기 표)를 만들 수 있습니다.
+- **자람책장**: 표지 중심 책장 화면에 `읽는 중 / 읽을 예정 / 완독` 세 칸과 아이별·가족 공용 책장. 제목·저자·출판사·ISBN·전체 쪽수·분야·표지(파일 또는 검색 결과 표지 URL)를 담고, `도서·ISBN 검색`으로 등록 정보를 자동으로 채웁니다. 독서 방식은 `목표일까지 나누기 / 하루 쪽수 / 하루 시간(분) / 하루 장(챕터) / 자유독서` — 계획을 세우면 교육과정에 `독서` 교재 하나(`course.bookId`)와 시간표 학습이 함께 생기고, `읽은 데까지 기록`(마지막 쪽·장)이 진도와 오늘 학습에 바로 이어집니다. 완독·독후활동은 성장기록에 자동으로 남되 책마다 한 번만 남습니다(중복 방지). 부모·아이 홈에 `자람책장` 바로가기 카드가 있습니다.
 - **백업**: 설정에서 사진까지 담은 JSON 백업을 내려받고 되살릴 수 있습니다. 기기에도 항상 저장돼 인터넷이 끊겨도 이어 씁니다.
 
 ## 구조
@@ -58,14 +59,15 @@ manifest.json           홈 화면 추가용
 assets/styles.css       크림·버터옐로·소프트블루 디자인, 인쇄용 @media print, 나눔스퀘어라운드 @font-face
 assets/fonts/           나눔스퀘어라운드 웹폰트(R·B·EB, woff2) — 외부 CDN 없이 앱에서 바로 불러옴
 assets/app.js           상태·저장·병합·동기화·공통 도우미·아이콘(SVG)
-assets/views.js         홈·교육과정·시간표·성장기록·인쇄 화면
-assets/forms.js         대화상자·폼·동작(클릭/제출 처리)
+assets/views.js         홈·교육과정·시간표·성장기록·자람책장·인쇄 화면
+assets/forms.js         대화상자·폼·동작(클릭/제출 처리), 자람책장 폼·검색·기록
 assets/icon-*.png       앱 아이콘(1024/512/192/32, apple-touch-icon) — 마음이·자람이
 assets/hero-*.webp      자람교무실·자람교실 히어로 그림(투명 배경)
 assets/char-*.webp      마음이·자람이 기본 자세(투명 배경)
 assets/pose-*.webp      연필·책·잠·손 흔들기 포즈(투명 배경)
 assets/reading-pair.webp  성장기록·독서 맥락의 책 읽는 두 캐릭터
 supabase/mj-schema.sql  테이블·함수 정의(사진 보관함 포함)
+api/books.js            도서 검색 프록시(Vercel 서버리스) — Google Books v1 → GData 피드 → Open Library 순서
 tools/                  캐릭터 에셋 생성·데이터 시드·화면 점검·기능 점검 스크립트
 screenshots/            아이폰 375x812 · 아이패드 768x1024 화면 캡처와 점검 결과
 ```
@@ -77,6 +79,29 @@ screenshots/            아이폰 375x812 · 아이패드 768x1024 화면 캡처
 - 저장은 `rev`(버전) 검사를 거칩니다. 두 기기가 동시에 고치면 서버가 충돌을 알려 주고, 앱이 레코드 단위(`u` 타임스탬프)로 합친 뒤 다시 저장합니다. 삭제는 tombstone으로 남겨 다른 기기에서 되살아나지 않습니다.
 - 5초마다 `mj_rev`만 확인하고 바뀌었을 때만 전체를 받아오며, 내 변경은 0.7초 디바운스로 올립니다. 오프라인이면 기기에 저장해 두었다가 다시 연결되면 올립니다.
 - 사진(인증 사진·표지·프로필)은 `mj_photos`에 따로 보관하고 본문에는 `p:<id>` 참조만 둡니다(`mj_photo_put / mj_photo_get`). 그래서 기록이 쌓여도 동기화 용량이 커지지 않습니다. 사진을 올리지 못하는 상황에서는 예전처럼 본문에 직접 담습니다.
+
+## 점검 기록 (2026-12-11 · 1순위 자람책장)
+
+**도서·ISBN 검색 API 검토(실제 호출로 확인)**
+
+| API | 키 필요 | CORS(브라우저 직접) | 한국 도서 | 결과 |
+| --- | --- | --- | --- | --- |
+| Google Books API v1 (`googleapis.com/books/v1`) | 없음(키 있으면 한도↑) | 허용 | 좋음 | 키 없이 쓰면 익명 프로젝트 하루 한도에 걸려 `429`가 잦다(개발 환경·배포 서버 모두 경험). `GOOGLE_BOOKS_API_KEY`를 넣으면 안정. |
+| Google Books GData 피드 (`books.google.com/books/feeds`) | 없음 | **없음** → 서버 프록시 필요 | 좋음(몽실언니 18~20건, ISBN 정확) | **키 없이 지금 바로 동작하는 주 경로.** 구형이지만 제목·저자·출판사·쪽수·ISBN·volume id(표지)를 준다. |
+| Open Library (`openlibrary.org`) | 없음 | 허용 | 거의 없음(몽실언니·한국 ISBN 0건) | 영문·해외 도서 보조용 마지막 단계. |
+| 알라딘 TTB / 카카오 책 / 국립중앙도서관 | **키 필요** | 알라딘·카카오는 서버 호출 | 최상 | 키가 없어 이번 단계에서는 연결하지 않음. `ALADIN_TTB_KEY` 환경변수만 넣으면 코드가 자동으로 알라딘을 먼저 쓴다. |
+
+- 그래서 `api/books.js`(Vercel Serverless)를 두고 클라이언트는 `api/books?q=` 한 곳만 부른다. 서버는 알라딘(키 있을 때) → Google v1 → GData → Open Library 순서로 시도하고, 표지가 구글의 `image not available` 자리 그림(1~2KB)이면 지운다(1x 128×170·2x 575×750도 화면에서 걸러 냄). 브라우저가 프록시를 못 쓰는 환경(정적 호스팅 등)에서는 Google v1·Open Library를 직접 부르는 길로 넘어간다.
+- 실제 배포본 검색: `몽실언니` 18건·`9788936401092`(ISBN) 1건·`정글북` 20건·`초등 국어` 20건, 표지 이미지 로딩 확인(`screenshots/deploy-books-report.json`).
+
+**구현·검증**
+
+- 데이터: `S.books`(아이 id 또는 `''` 가족 공용) — `normalize()`가 `books` 없는 예전 데이터를 빈 배열로 채우고, 병합(`COLLECTIONS`)에 포함돼 기기 사이에서도 책이 보존된다.
+- 연동: 책 하나에 교육과정 하나(`course.bookId`)만 연결하고, `initial = 마지막 쪽 − 이미 기록한 쪽`으로 계산해 학습 기록과 책 진도가 겹쳐 세어지지 않는다. 하루 분량/쪽수 기록은 시간표·오늘의 학습에 그대로 보인다.
+- 완독: `finishBookRecord()`가 성장기록(`notes`, 종류 `독서`)에 책마다 한 번만 남긴다(`book.finishNote`). 독후활동도 책마다 한 건(`book.reviewNote`)으로 고쳐 쓰기만 된다.
+- 점검: `tools/qa_books.py` **57/57 통과** (부모·아이 홈 바로가기, 책장 3칸·아이별·가족 공용 필터, 검색/ISBN 자동 채우기, 목표일·하루 쪽수 계획 → 교육과정·시간표, 마지막 쪽 기록 → 오늘 학습, 완독·독후활동 성장기록과 중복 방지, 예전 데이터 호환, 병합 보존, 기존 교재·반복 일정·백업 회귀, 아이패드·아이폰 넘침 0). `tools/qa_deploy_books.py` **20/20 통과**(배포본, 실제 검색·표지·완독, 서버에는 쓰지 않음). 회귀: `tools/qa_pin.py` 34/34, `tools/qa_repeat.py` 65/65.
+- 화면(375×812·768×1024): `books-shelf-many-iphone.png`·`books-shelf-many-ipad.png`(책 9권 책장), `books-home-parent-iphone.png`·`books-home-parent-ipad.png`, `books-detail-iphone.png`·`books-detail-ipad.png`, `books-search-iphone.png`·`books-search-ipad.png`, `books-plan-iphone.png`, `books-form-iphone.png`, `books-growth-iphone.png`, `deploy-books-*`(배포본 실사용).
+- 이번 단계에서는 2~6순위(학습 사용성, 목표 중심 교육과정, 평가·복습, AI 자람교무실, 성장기록 리포트)를 구현하지 않았다. 키가 필요한 한국 도서 API(알라딘·카카오·국립중앙도서관)도 연결하지 않았다.
 
 ## 점검 기록 (2026-12-11 · 교무실 잠금 · 배너 축소 · 글씨체)
 
@@ -104,8 +129,8 @@ screenshots/            아이폰 375x812 · 아이패드 768x1024 화면 캡처
 - 사진 보관함 업로드·다른 기기 표시 확인 — `screenshots/photo-second-device.png`
 - 인쇄 결과 PDF — `screenshots/iphone-growth-print.pdf`, `ipad-growth-print.pdf`
 
-점검 스크립트는 `tools/verify.py`, `tools/functional.py`, `tools/join_test.py`, `tools/photo_test.py`, `tools/qa_repeat.py`, `tools/shots_repeat.py`, `tools/qa_pin.py`, `tools/qa_deploy.py`, `tools/shots_deploy.py`, `tools/font_check.py`, `tools/measure_hero.py` 이며,
-`LD_LIBRARY_PATH=/workspace/.libs-all` 로 실행합니다.
+점검 스크립트는 `tools/verify.py`, `tools/functional.py`, `tools/join_test.py`, `tools/photo_test.py`, `tools/qa_repeat.py`, `tools/shots_repeat.py`, `tools/qa_pin.py`, `tools/qa_books.py`, `tools/shots_books.py`, `tools/qa_deploy.py`, `tools/qa_deploy_books.py`, `tools/shots_deploy.py`, `tools/font_check.py`, `tools/measure_hero.py` 이며,
+`LD_LIBRARY_PATH=/workspace/.libs-all` 로 실행합니다(이번에는 Chromium 의존 라이브러리를 `/workspace/.libs` 에 받아 같은 방식으로 실행).
 
 ## 알아 둘 점
 

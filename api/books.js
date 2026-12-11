@@ -224,7 +224,10 @@ module.exports = async function handler(req, res) {
     if (!k || seen.has(k)) return false;
     seen.add(k);
     return true;
-  }).slice(0, 20);
+  });
+  // 정보가 고스란한 책(저자·출판사·쪽수·ISBN)을 앞으로 — 구글 순서는 그 안에서 유지
+  const score = x => (x.author ? 2 : 0) + (Number(x.pages) > 0 ? 2 : 0) + (x.publisher ? 1 : 0) + (x.isbn ? 1 : 0);
+  items = items.map((x, i) => ({ x, i })).sort((a, b) => score(b.x) - score(a.x) || a.i - b.i).map(o => o.x).slice(0, 20);
 
   await verifyCovers(items);
 
