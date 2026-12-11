@@ -8,6 +8,19 @@ from playwright.sync_api import sync_playwright
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = os.environ.get("MJ_BASE", "https://maeum-jaram.vercel.app/")
+if os.environ.get("MJ_DEPLOY"):         # 배포본을 그대로 내려받아 찍을 때(이 환경은 배포 URL 직접 접속이 막힘)
+    import functools, http.server, socketserver, subprocess, threading
+    subprocess.run(["python3", os.path.join(HERE, "tools", "deploy_copy.py")], check=True)
+    _root = os.path.join(HERE, ".tmp", "deploy")
+
+    class _Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+    _srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), functools.partial(_Quiet, directory=_root))
+    _srv.allow_reuse_address = True
+    threading.Thread(target=_srv.serve_forever, daemon=True).start()
+    BASE = f"http://127.0.0.1:{_srv.server_address[1]}/"
 if os.environ.get("MJ_LOCAL"):          # 로컬에서 미리 볼 때
     import http.server, socketserver, threading
     _PORT = 0

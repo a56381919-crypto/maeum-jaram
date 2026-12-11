@@ -1,0 +1,100 @@
+{
+ "step": [
+  {
+   "name": "배포본 파일이 저장소와 같음(내려받아 확인)",
+   "ok": true,
+   "extra": "https://maeum-jaram.vercel.app/"
+  },
+  {
+   "name": "배포본이 이번 단계 코드를 불러옴",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "부모 홈에 새 자람책장 카드",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "카드에 부제와 두 캐릭터",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 교재 폼에 6가지 배정 방식",
+   "ok": true,
+   "extra": "{'opts': ['goal', 'daily', 'weekly', 'unit', 'repeat', 'free'], 'adv': True, 'order': True}"
+  },
+  {
+   "name": "배포본 교재 폼에 접힌 고급 설정",
+   "ok": true,
+   "extra": "{'opts': ['goal', 'daily', 'weekly', 'unit', 'repeat', 'free'], 'adv': True, 'order': True}"
+  },
+  {
+   "name": "배포본 주간 목표 미리보기",
+   "ok": true,
+   "extra": "7일 배정 · 하루 1–3쪽 · 마지막 12월 18일"
+  },
+  {
+   "name": "배포본에서 주간 목표 교재 배정",
+   "ok": true,
+   "extra": "{'assign': 'weekly', 'n': 7, 'sum': 10}"
+  },
+  {
+   "name": "배포본 오늘의 학습에 체크·진행률",
+   "ok": true,
+   "extra": "{'ticks': 1, 'rows': 1, 'count': '0/1 완료', 'personal': True}"
+  },
+  {
+   "name": "배포본 개인 학습 추가 버튼",
+   "ok": true,
+   "extra": "{'ticks': 1, 'rows': 1, 'count': '0/1 완료', 'personal': True}"
+  },
+  {
+   "name": "배포본 원터치 완료",
+   "ok": true,
+   "extra": "{'status': 'done', 'actual': 3, 'badge': '완료'}"
+  },
+  {
+   "name": "배포본 완료 취소",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 상세 기록 시트",
+   "ok": true,
+   "extra": "상세 학습 기록\n✕\n\n영어 강의 · 계획 1–3쪽\n\n학습 상태\n완료\n일부 완료\n미완료로 되돌리기\n실제로 한 분량 (쪽)\n학습 시간 (분, 선택)\n인증 사진 (선택)\n질문 · 도움 요청\n시작 오전 12:59\n\n체크 한 번으로도 완료할 수 있어요. 일부만 했거나 인증 사진·학습 시간을 남기"
+  },
+  {
+   "name": "배포본 교육과정 검색칸",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 교재 검색 동작",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "name": "배포본 아이패드 가로 넘침 0",
+   "ok": true,
+   "extra": "{'overflow': 0}"
+  }
+ ],
+ "console": [],
+ "page_errors": [],
+ "shots": [
+  "screenshots/deploy-learn-home-iphone.png",
+  "screenshots/deploy-learn-courses-iphone.png",
+  "screenshots/deploy-learn-today-iphone.png",
+  "screenshots/deploy-learn-detail-iphone.png",
+  "screenshots/deploy-learn-search-iphone.png",
+  "screenshots/deploy-learn-home-ipad.png"
+ ],
+ "console_errors": [],
+ "summary": {
+  "pass": 16,
+  "fail": 0,
+  "page_errors": []
+ }
+}

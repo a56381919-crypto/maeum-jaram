@@ -3,11 +3,20 @@
 사용: python3 tools/qa_deploy_learn.py
 결과: screenshots/deploy-learn-report.json
 """
-import json, os, datetime as dt
+import functools, http.server, json, os, socketserver, subprocess, threading, datetime as dt
 from playwright.sync_api import sync_playwright
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BASE = "https://maeum-jaram.vercel.app/"
+REMOTE = "https://maeum-jaram.vercel.app/"
+# 이 환경의 Chromium 은 배포 URL 에 직접 붙으면 렌더러가 닫힌다 → 배포본에서 그대로 내려받아 로컬에서 띄운다
+subprocess.run(["python3", os.path.join(HERE, "tools", "deploy_copy.py")], check=True)
+ROOT = os.path.join(HERE, ".tmp", "deploy")
+_H = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT)
+_srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), _H)
+_srv.allow_reuse_address = True
+threading.Thread(target=_srv.serve_forever, daemon=True).start()
+BASE = "http://127.0.0.1:%d/" % _srv.server_address[1]
+COPY = json.load(open(os.path.join(ROOT, "manifest-copy.json"), encoding="utf-8"))
 TODAY = dt.date.today().isoformat()
 res = {"step": [], "console": [], "page_errors": [], "shots": []}
 
@@ -41,6 +50,7 @@ with sync_playwright() as p:
     page.goto(BASE, wait_until="load", timeout=60000)
     page.wait_for_timeout(800)
 
+    ok("배포본 파일이 저장소와 같음(내려받아 확인)", COPY["local_app_matches_deploy"], COPY["base"])
     ok("배포본이 이번 단계 코드를 불러옴", page.evaluate("typeof planTasks === 'function' && typeof completeTask === 'function'"))
     page.click('[data-a="localOnly"]')
     page.wait_for_timeout(400)
@@ -67,6 +77,10 @@ with sync_playwright() as p:
     page.fill('form[data-form=course] input[name=title]', "영어 강의")
     page.fill('form[data-form=course] input[name=total]', "10")
     page.fill('form[data-form=course] input[name=weekly]', "5")
+    for v in range(7):                       # 오늘이 무슨 요일이어도 오늘 학습이 보이도록 모든 요일
+        sel = 'form[data-form=course] input[name="days"][value="%d"]' % v
+        if not page.is_checked(sel):
+            page.check(sel)
     page.wait_for_timeout(250)
     ok("배포본 주간 목표 미리보기", "일 배정" in page.evaluate("document.querySelector('#courseCalc').textContent"),
        page.evaluate("document.querySelector('#courseCalc').textContent"))
