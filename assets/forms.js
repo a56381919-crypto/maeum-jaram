@@ -121,6 +121,7 @@ FORMS.joinFamily = f => runForm(f, async (fd) => {
   S = (S && UI.code === pretty) ? mergeState(S, data) : data;
   UI.code = pretty; UI.rev = Number(g.rev); UI.localOnly = false;
   saveLocalOnly(); Sync.start(); render({ keepScroll: false });
+  Sync.pull(true, true);
   chooseStudentSheet(pick => { });
   return 'keep';
 });
