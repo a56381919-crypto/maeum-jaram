@@ -33,12 +33,14 @@ def run():
     os.makedirs(OUT, exist_ok=True)
     report = {"viewports": {}, "console_errors": [], "page_errors": [], "overflow": []}
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browsers = {"chromium": p.chromium.launch(), "webkit": p.webkit.launch()}
         devices = [
             ("iphone", {"viewport": {"width": 375, "height": 812}, "device_scale_factor": 2, "is_mobile": True, "has_touch": True}),
             ("ipad", {"viewport": {"width": 768, "height": 1024}, "device_scale_factor": 2, "is_mobile": True, "has_touch": True}),
         ]
-        for name, view in devices:
+        for engine, browser in browsers.items():
+          for dname, view in devices:
+            name = dname if engine == "chromium" else f"{dname}-{engine}"
             ctx = browser.new_context(**view)
             ls = local_storage()
             ctx.add_init_script("(ls => { for (const k in ls) localStorage.setItem(k, ls[k]); })(%s)" % json.dumps(ls))
@@ -96,7 +98,8 @@ def run():
             # 콘솔 무결성: 제목/메뉴 확인
             report["viewports"][name] = {"title": page.title(), "overflow": len(overflow)}
             ctx.close()
-        browser.close()
+        for br in browsers.values():
+            br.close()
     with open(f"{OUT}/verify-report.json", "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=2)
     print(json.dumps({"console_errors": report["console_errors"], "page_errors": report["page_errors"],

@@ -14,7 +14,7 @@ html{-webkit-text-size-adjust:100%}
 body{
   margin:0;background:var(--cream);color:var(--ink);
   font:15px/1.6 Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
-  -webkit-font-smoothing:antialiased;
+  -webkit-font-smoothing:antialiased;word-break:keep-all;
   padding-bottom:calc(74px + env(safe-area-inset-bottom));
 }
 body.student{--cream:#FFFBF2}
@@ -171,7 +171,7 @@ main{padding:18px 0 26px}
 .wk-head b{font-size:13px}
 .wk-head small{color:var(--muted);font-size:11.5px}
 .wk-body{padding:7px;display:grid;gap:5px}
-.wk-item{display:block;width:100%;text-align:left;padding:7px 8px;border:0;border-radius:9px;background:#EAF3FC;font-size:12.5px;line-height:1.35;min-width:0}
+.wk-item{display:block;width:100%;text-align:left;padding:7px 8px;border:0;border-radius:9px;background:#EAF3FC;font-size:12.5px;line-height:1.35;min-width:0;word-break:keep-all}
 .wk-item.k1{background:#FFF3C8}.wk-item.k2{background:#E9F1E3}.wk-item.k3{background:#FBE7EC}.wk-item.ev{background:#EEEBF8}
 .wk-item b{display:block;font-size:12.5px;overflow-wrap:anywhere}
 .wk-item small{display:block;font-size:11px;color:#6E6357}
