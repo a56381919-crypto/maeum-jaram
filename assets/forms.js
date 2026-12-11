@@ -143,7 +143,7 @@ FORMS.course = f => runForm(f, async (fd) => {
   const old = editing ? courseOf(f.dataset.id) : null;
   const o = readCourse(fd, old);
   const file = fd.get('photo');
-  const cover = (await compressPhoto(file)) || (old ? old.cover : '');
+  const cover = (file && file.size) ? await storePhoto(await compressPhoto(file)) : (old ? old.cover : '');
   if (editing) {
     Object.assign(old, o, { cover, u: Date.now() });
     tasksOf(old).forEach(t => { t.child = o.child; t.u = Date.now(); });
@@ -185,7 +185,8 @@ FORMS.record = f => runForm(f, async (fd) => {
   const n = status === 'todo' ? 0 : num(fd, 'actual');
   if (status !== 'todo') need(n > 0 && n <= max, `실제로 한 분량을 1~${max}${unit} 사이로 적어 주세요.`);
   if (status === 'partial') need(n < t.qty, '계획한 만큼 다 했으면 완료를 골라 주세요.');
-  const photo = (await compressPhoto(fd.get('photo'))) || '';
+  const picked = fd.get('photo');
+  const photo = (picked && picked.size) ? await storePhoto(await compressPhoto(picked)) : '';
   Object.assign(t, { actual: n, status, finished: n ? TODAY() : '', photo: n ? photo || t.photo : '', started: t.started || 0, u: Date.now() });
   if (p.finite) p.status = doneQty(p) >= p.total ? '완료' : (p.status === '완료' ? '진행 중' : p.status);
   toast(n ? '오늘의 배움을 기록했어요. 수고했어요!' : '미완료로 되돌렸어요.');
@@ -234,7 +235,8 @@ FORMS.note = f => runForm(f, async (fd) => {
   const id = f.dataset.id;
   const old = id ? S.notes.find(x => x.id === id) : null;
   const child = isParent() ? val(fd, 'child') : UI.studentId;
-  const photo = (await compressPhoto(fd.get('photo'))) || (old ? old.photo : '');
+  const picked = fd.get('photo');
+  const photo = (picked && picked.size) ? await storePhoto(await compressPhoto(picked)) : (old ? old.photo : '');
   const o = {
     id: old ? old.id : UID(), u: Date.now(), child, kind: val(fd, 'kind'),
     title: need(val(fd, 'title'), '제목을 적어 주세요.'), date: need(val(fd, 'date'), '날짜를 골라 주세요.'),
@@ -249,7 +251,7 @@ FORMS.kid = f => runForm(f, async (fd) => {
   const id = f.dataset.id, old = id ? kidOf(id) : null;
   const v = {
     name: need(val(fd, 'name'), '이름이나 별명을 적어 주세요.'), grade: val(fd, 'grade'),
-    photo: (await compressPhoto(fd.get('photo'))) || (old ? old.photo : ''), u: Date.now()
+    photo: (fd.get('photo') && fd.get('photo').size ? await storePhoto(await compressPhoto(fd.get('photo'))) : (old ? old.photo : '')), u: Date.now()
   };
   if (old) Object.assign(old, v);
   else S.kids.push({ id: UID(), ...v });

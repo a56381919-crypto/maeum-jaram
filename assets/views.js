@@ -169,7 +169,7 @@ function homeParent() {
       const all = ts.filter(t => t.child === k.id), n = all.filter(t => t.status === 'done').length;
       const lead = !all.length ? '오늘 학습 없음' : n === all.length ? '오늘 학습 완료' : all.some(t => t.started && t.status !== 'done') ? '지금 학습 중' : '아직 시작 전';
       return `<button type="button" class="kid-progress" data-a="chooseKid" data-id="${E(k.id)}">
-        <span class="kid-top"><span class="avatar">${imgSrc(k.photo) ? `<img src="${imgSrc(k.photo)}" alt="">` : '🐻'}</span>
+        <span class="kid-top"><span class="avatar">${k.photo ? photoTag(k.photo, '', '아이 사진') : '🐻'}</span>
         <span><strong>${E(k.name)}</strong><small>${E(lead)}</small></span><span class="right">${n}/${all.length}</span></span>${bar(n, all.length, S.kids.indexOf(k) % 2 ? 'butter' : '')}</button>`;
     }).join('')}</div>
     <section class="section">${sectionHead('부모님 확인이 필요해요', queue.length ? btn('자람교실 보기', 'chooseKid', S.kids[0]?.id || '', 'sm ghost') : '')}
@@ -232,7 +232,7 @@ function studentTaskCard(t) {
       <div class="task-title">${E(p.title)}</div>
       <div class="task-meta">${E([t.time || (t.order ? t.order + '번째' : ''), p.subject, descOf(t), t.label].filter(Boolean).join(' · '))}</div>
       ${t.actual && t.status !== 'done' ? `<small class="muted">실제로 한 만큼 ${t.actual}${typeUnit(p)}</small>` : ''}
-      ${imgSrc(t.photo) ? `<img class="shot" src="${imgSrc(t.photo)}" alt="학습 인증 사진">` : ''}</div></div>
+      ${photoTag(t.photo, 'shot', '학습 인증 사진')}</div></div>
     <div class="task-actions">
       ${t.status === 'todo' && !t.started ? btn('시작', 'start', t.id, 'soft sm') : ''}
       ${btn(t.status === 'done' ? '기록 고치기' : '학습 기록', 'record', t.id, 'primary sm')}
@@ -253,7 +253,7 @@ function coursesView() {
     <div class="section">${list.length ? list.map(p => {
       const n = doneQty(p), pending = tasksOf(p).filter(t => live(t) && t.status !== 'done').sort((a, b) => a.date.localeCompare(b.date))[0];
       return `<article class="row"><div style="flex:1">
-        ${imgSrc(p.cover) ? `<img class="cover" src="${imgSrc(p.cover)}" alt="">` : ''}
+        ${photoTag(p.cover, 'cover', '교재 표지')}
         ${chip(kidName(p.child), 'line')}${chip(p.subject, 'butter')}${chip(p.status, p.status === '완료' ? 'sage' : p.status === '일시중단' ? 'pink' : '')}
         <h3 style="margin-top:3px">${E(p.title)}</h3>
         <p class="muted">${E(p.type)} · ${p.finite ? `${n} / ${p.total}${typeUnit(p)} · 목표 ${p.end || '-'}` : `목표일 없는 학습 · 누적 ${n}${typeUnit(p)}`}</p>
@@ -383,7 +383,7 @@ function growthView() {
         ${chip(kidName(n.child), 'line')}${chip(n.kind, 'butter')}
         <h3>${E(n.title)}</h3><p>${E(n.text || '')}</p>
         <small class="muted">${E(n.date)}</small>
-        ${imgSrc(n.photo) ? `<img class="shot" src="${imgSrc(n.photo)}" alt="기록 사진">` : ''}
+        ${photoTag(n.photo, 'shot', '기록 사진')}
         ${(isParent() || n.author === 'student') ? `<div class="pills">${btn('수정', 'noteForm', n.id, 'sm ghost')}${btn('삭제', 'deleteNote', n.id, 'sm ghost')}</div>` : ''}
       </article>`).join('') : `<div class="card">${emptyBox('독서나 체험, 관찰한 것을 여기에 남겨 보세요.')}</div>`}</section>
     <section class="section">${sectionHead('배움 기록', `<span class="muted" style="font-size:12.5px">학습 기록은 자동으로 쌓여요</span>`)}
@@ -413,7 +413,7 @@ function buildPrintView() {
     <td>${g.items.length}일</td><td>${g.total}${E(typeUnit(g.p))}</td>
     <td>${g.p.finite ? `${doneQty(g.p)} / ${g.p.total}${E(typeUnit(g.p))}` : '반복'}</td></tr>`).join('');
   const storyRows = stories.map(n => `<tr class="p-entry"><td>${E(n.date)}</td><td>${E(kidName(n.child))}</td><td>${E(n.kind)}</td>
-    <td><b>${E(n.title)}</b><br>${E(n.text || '')}${imgSrc(n.photo) ? `<br><img src="${imgSrc(n.photo)}" alt="">` : ''}</td></tr>`).join('');
+    <td><b>${E(n.title)}</b><br>${E(n.text || '')}${photoRef(n.photo) ? `<br><img src="${photoRef(n.photo)}" alt="">` : ''}</td></tr>`).join('');
   $('#printView').innerHTML = `<h1>${E(S.school)} 성장기록</h1>
     <p class="p-sub">${kids.map(k => E(k.name)).join(' · ')} · 인쇄일 ${E(fmtKR(TODAY()))}${S.term ? ' · ' + E(S.term) : ''}</p>
     <h2>아이별 요약</h2>
@@ -424,4 +424,4 @@ function buildPrintView() {
     <table><tr><th style="width:22mm">날짜</th><th style="width:20mm">아이</th><th style="width:24mm">종류</th><th>기록</th></tr>${storyRows || '<tr><td colspan="4">아직 남긴 이야기가 없어요.</td></tr>'}</table>
     <p class="p-foot">${E(S.school)} · 마음자람홈스쿨 성장기록</p>`;
 }
-function doPrint() { buildPrintView(); window.print(); }
+async function doPrint() { if (UI.code) await prefetchPhotos(); buildPrintView(); window.print(); }

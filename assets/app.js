@@ -249,6 +249,57 @@ function descOf(t) {
 function slotSort(a, b) { return (a.time || '99:99').localeCompare(b.time || '99:99') || ((a.order || 9999) - (b.order || 9999)) || String(a.id).localeCompare(String(b.id)); }
 function kidClass(child) { const i = S.kids.findIndex(k => k.id === child); return i < 0 ? '' : `k${(i % 3) + 1}`; }
 
+/* ---------- 사진 ---------- */
+const PHOTO_MEM = new Map();
+const imgSrc = s => /^data:image\/(?:png|jpe?g|webp);base64,[A-Za-z0-9+/=]+$/.test(s || '') ? s : '';
+const photoRef = p => !p ? '' : (p.startsWith('p:') ? (PHOTO_MEM.get(p.slice(2)) || '') : imgSrc(p));
+function photoTag(p, cls = 'shot', alt = '사진') {
+  if (!p) return '';
+  const url = photoRef(p);
+  if (url) return `<img class="${cls}" src="${url}" alt="${E(alt)}">`;
+  if (p.startsWith('p:')) return `<img class="${cls}" data-photo="${E(p.slice(2))}" alt="${E(alt)}" style="background:#F4EEE3">`;
+  return '';
+}
+async function loadPhotos() {
+  if (!UI.code) return;
+  const els = $$('img[data-photo]').filter(el => !el.dataset.busy);
+  const ids = Array.from(new Set(els.map(el => el.dataset.photo))).filter(id => id && !PHOTO_MEM.has(id));
+  if (!ids.length) return;
+  els.forEach(el => { el.dataset.busy = '1'; });
+  try {
+    const rows = await rpc('mj_photo_get', { p_code: UI.code, p_ids: ids });
+    (rows || []).forEach(r => PHOTO_MEM.set(r.id, r.data));
+    els.forEach(el => {
+      const d = PHOTO_MEM.get(el.dataset.photo);
+      if (d) { el.src = d; el.style.background = ''; }
+      delete el.dataset.busy;
+    });
+  } catch (e) { els.forEach(el => { delete el.dataset.busy; }); }
+}
+async function storePhoto(dataUrl) {
+  if (!dataUrl) return '';
+  if (!UI.code) return dataUrl;
+  const id = UID();
+  try {
+    const r = await rpc('mj_photo_put', { p_code: UI.code, p_id: id, p_data: dataUrl });
+    if (r && r.ok) { PHOTO_MEM.set(id, dataUrl); return 'p:' + id; }
+  } catch (e) { }
+  return dataUrl;
+}
+async function prefetchPhotos() {
+  if (!UI.code || !S) return;
+  const refs = [];
+  const add = p => { if (typeof p === 'string' && p.startsWith('p:') && !PHOTO_MEM.has(p.slice(2))) refs.push(p.slice(2)); };
+  S.kids.forEach(k => add(k.photo)); S.tasks.forEach(t => add(t.photo));
+  S.courses.forEach(c => add(c.cover)); S.notes.forEach(n => add(n.photo));
+  if (!refs.length) return;
+  try {
+    const rows = await rpc('mj_photo_get', { p_code: UI.code, p_ids: Array.from(new Set(refs)) });
+    (rows || []).forEach(r => PHOTO_MEM.set(r.id, r.data));
+  } catch (e) { }
+}
+function afterRender() { loadPhotos(); }
+
 /* ---------- 아이콘 ---------- */
 const ICON = {
   home: `<svg viewBox="0 0 32 32" aria-hidden="true" fill="none"><path d="M5.8 14.6 16 6.2l10.2 8.4" stroke="#4A3A2C" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.3 13.4V24.7A1.6 1.6 0 0 0 9.9 26.3h4.3v-4.9a1.9 1.9 0 0 1 3.6 0v4.9h4.3a1.6 1.6 0 0 0 1.6-1.6V13.4" fill="#FFE08A" fill-opacity=".5" stroke="#4A3A2C" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 11.1c.85-1.15 2.75-.66 2.75.95 0 1.35-2.75 2.85-2.75 2.85s-2.75-1.5-2.75-2.85c0-1.61 1.9-2.1 2.75-.95Z" fill="#F3A9B8" stroke="#4A3A2C" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
