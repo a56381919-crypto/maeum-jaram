@@ -103,9 +103,10 @@ FORMS.createFamily = f => runForm(f, async (fd, form) => {
   catch (e) { throw new Error(`가족 코드를 만들지 못했어요 (${e.message}). 인터넷 연결을 확인해 주세요.`); }
   if (!res || !res.ok) throw new Error('가족 코드를 만들지 못했어요. 다시 시도해 주세요.');
   S = st; UI.code = code; UI.rev = Number(res.rev) || 1; UI.role = 'parent'; UI.localOnly = false; UI.tab = 0;
-  saveLocalOnly(); Sync.start();
+  saveLocalOnly(); Sync.start(); UI.sync = 'ok';
   render({ keepScroll: false });
   codeSheet();
+  Sync.pull(true, true);
   return 'keep';
 });
 
