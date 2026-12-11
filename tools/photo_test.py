@@ -47,6 +47,16 @@ with sync_playwright() as p:
     pid = photo[2:] if isinstance(photo, str) and photo.startswith("p:") else ""
     rows = rpc("mj_photo_get", {"p_code": CODE, "p_ids": [pid]}) if pid else []
     check("서버에 사진 있음", bool(rows) and rows[0]["data"].startswith("data:image/jpeg"), rows)
+    # 성장기록 사진으로 한 번 더 (부모 화면에서 바로 보임)
+    page.evaluate("ACTIONS.noteForm('')")
+    page.wait_for_timeout(300)
+    page.fill('form[data-form="note"] [name="title"]', "사진 확인용 기록")
+    page.set_input_files('form[data-form="note"] [name="photo"]', "assets/icon-192.png")
+    page.click('#modal form [type="submit"]')
+    page.wait_for_timeout(2500)
+    nphoto = page.evaluate("(()=>{const n=S.notes.find(n=>n.title==='사진 확인용 기록');return n?n.photo:''})()")
+    check("기록 사진도 보관함 참조", isinstance(nphoto, str) and nphoto.startswith("p:"), str(nphoto)[:30])
+    page.wait_for_timeout(1500)
     # 새 기기에서 보이기
     ctx2 = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
     g2 = rpc("mj_get", {"p_code": CODE})
@@ -54,9 +64,10 @@ with sync_playwright() as p:
     ctx2.add_init_script("(ls=>{for(const k in ls)localStorage.setItem(k,ls[k])})(%s)" % json.dumps(ls2))
     page2 = ctx2.new_page()
     page2.goto(BASE, wait_until="networkidle")
-    page2.evaluate("UI.tab=0; render({keepScroll:false})")
+    page2.evaluate("UI.tab=3; render({keepScroll:false})")
     page2.wait_for_timeout(2500)
     src = page2.evaluate("(()=>{const el=document.querySelector('img[data-photo]');return el?el.getAttribute('src'):'none'})()")
+    page2.screenshot(path="screenshots/photo-second-device.png", full_page=False)
     check("다른 기기에서 사진이 보임", isinstance(src, str) and src.startswith("data:image"), str(src)[:40])
     b.close()
 check("페이지 에러 없음", not errors, errors[:3])

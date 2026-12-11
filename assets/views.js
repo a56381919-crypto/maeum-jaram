@@ -152,7 +152,7 @@ function homeParent() {
   const overdue = S.courses.filter(p => p.status === '진행 중' && tasksOf(p).some(t => t.date < TODAY() && t.status !== 'done'));
   return `<section class="hero">
       <div>
-        <div class="tag">자람교무실 · ${E(fmtKR(TODAY()))}</div>
+        <div class="tag">자람교무실 · ${E(fmtShort(TODAY()))}</div>
         <h1>오늘의 우리 학교</h1>
         <p>${names ? E(names) + '의 배움이 자라고 있어요.' : '아이를 등록하고 오늘의 배움을 시작해 보세요.'}</p>
       </div>
@@ -201,7 +201,7 @@ function homeStudent() {
   const answers = S.requests.filter(r => r.child === k.id && r.closed && r.reply).slice(-3).reverse();
   const greeting = S.notes.find(n => n.child === k.id && n.date === TODAY() && n.kind === '하루 인사');
   return `<section class="hero student-hero">
-      <div><div class="tag">자람교실 · ${E(fmtKR(TODAY()))}</div>
+      <div><div class="tag">자람교실 · ${E(fmtShort(TODAY()))}</div>
       <h1>${E(k.name)}의 오늘</h1>
       <p>작은 한 걸음도 배움이에요. 차근차근 해볼까요?</p>
       <p class="heartnote">마음이와 자람이가 응원해요.</p></div>

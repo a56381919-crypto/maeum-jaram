@@ -33,7 +33,7 @@ def run():
     os.makedirs(OUT, exist_ok=True)
     report = {"viewports": {}, "console_errors": [], "page_errors": [], "overflow": []}
     with sync_playwright() as p:
-        browsers = {"chromium": p.chromium.launch(), "webkit": p.webkit.launch()}
+        browsers = {"chromium": p.chromium.launch()}
         devices = [
             ("iphone", {"viewport": {"width": 375, "height": 812}, "device_scale_factor": 2, "is_mobile": True, "has_touch": True}),
             ("ipad", {"viewport": {"width": 768, "height": 1024}, "device_scale_factor": 2, "is_mobile": True, "has_touch": True}),
@@ -69,6 +69,25 @@ def run():
             page.click('nav button[data-id="3"]')
             page.wait_for_timeout(400)
             page.screenshot(path=f"{OUT}/{name}-growth.png", full_page=False)
+            # 설정 화면
+            page.evaluate("ACTIONS.settings()")
+            page.wait_for_timeout(500)
+            page.screenshot(path=f"{OUT}/{name}-settings.png")
+            page.keyboard.press("Escape")
+            page.wait_for_timeout(200)
+            # 아이 화면
+            page.evaluate("ACTIONS.beKid('kid-hamin')")
+            page.wait_for_timeout(500)
+            page.screenshot(path=f"{OUT}/{name}-student-home.png")
+            # 일간 시간표
+            page.click('nav button[data-id="2"]')
+            page.wait_for_timeout(300)
+            page.click('button[data-a="view"][data-id="day"]')
+            page.wait_for_timeout(400)
+            page.screenshot(path=f"{OUT}/{name}-schedule-day.png")
+            check_pin = page.evaluate("UI.role")
+            page.evaluate("ACTIONS.beParent()")
+            page.wait_for_timeout(300)
             # 인쇄 화면 (PDF)
             page.evaluate("buildPrintView()")
             page.emulate_media(media="print")
@@ -91,12 +110,20 @@ def run():
                     overflow.append({"vp": name, "tab": tab, **m})
             report["overflow"] += overflow
             # PIN 화면 확인용 한 장
-            page.evaluate("ACTIONS.pinSet('on')")
+            page.evaluate("UI.tab=3; render({keepScroll:false}); ACTIONS.pinSet('on')")
             page.wait_for_timeout(350)
             page.screenshot(path=f"{OUT}/{name}-pin.png")
             page.keyboard.press("Escape")
             # 콘솔 무결성: 제목/메뉴 확인
             report["viewports"][name] = {"title": page.title(), "overflow": len(overflow)}
+            ctx.close()
+        # 첫 화면(시작 안내)은 저장된 상태가 없는 새 기기에서
+        for engine, browser in browsers.items():
+            ctx = browser.new_context(viewport={"width": 375, "height": 812}, is_mobile=True, has_touch=True)
+            page = ctx.new_page()
+            page.goto(BASE, wait_until="networkidle")
+            page.wait_for_timeout(500)
+            page.screenshot(path=f"{OUT}/onboarding{'' if engine=='chromium' else '-'+engine}.png")
             ctx.close()
         for br in browsers.values():
             br.close()

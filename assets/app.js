@@ -15,6 +15,7 @@ const wdOf = s => parseD(s).getDay();
 const weekStart = s => addD(s, -((wdOf(s) + 6) % 7));
 const WD = ['일', '월', '화', '수', '목', '금', '토'];
 const fmtMD = s => `${Number(s.slice(5, 7))}월 ${Number(s.slice(8))}일`;
+const fmtShort = s => `${Number(s.slice(5, 7))}월 ${Number(s.slice(8))}일 (${WD[wdOf(s)]})`;
 const fmtKR = s => `${Number(s.slice(0, 4))}년 ${Number(s.slice(5, 7))}월 ${Number(s.slice(8))}일 ${WD[wdOf(s)]}요일`;
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 const sum = (xs, f = x => x) => xs.reduce((n, x) => n + (Number(f(x)) || 0), 0);
