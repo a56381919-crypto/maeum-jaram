@@ -234,6 +234,52 @@ main{padding:18px 0 26px}
 .portfolio h3{font-size:15.5px;margin-top:2px}
 .portfolio p{font-size:14px;margin-top:4px;overflow-wrap:anywhere;white-space:pre-wrap}
 
+/* ---------- 자람책장 ---------- */
+.shelf-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px;box-shadow:var(--shadow)}
+.shelf-card:hover{border-color:#D9C6AB;background:#FFFDF7}
+.shelf-card-art{width:62px;flex:none}
+.shelf-card-art img{width:100%;display:block}
+.shelf-card-body{min-width:0;flex:1}
+.shelf-card-body b{display:block;font-size:14.5px;letter-spacing:-.02em}
+.shelf-card-body small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.chips-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.chips-row .chip{margin:0}
+.shelf-card-covers{display:flex;gap:4px;flex:none;align-items:flex-end}
+.mini-cover,.bk-hit-cover,.bk-cover,.bk-detail-cover,.bk-cover-preview{position:relative;display:block;overflow:hidden;background:linear-gradient(150deg,#F7EFE0,#EADCC4);border:1px solid #E0D2BC}
+.mini-cover{width:34px;height:46px;border-radius:5px;box-shadow:0 2px 5px rgba(74,58,44,.14)}
+.bk-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bk-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:6px;text-align:center;font-size:11px;font-weight:800;color:#8A7863;line-height:1.25;word-break:keep-all;overflow:hidden}
+.mini-cover .bk-ph{font-size:7px;padding:2px}
+.shelf{padding-bottom:6px}
+.shelf-none{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 0;font-size:13px;color:var(--muted)}
+.shelf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:16px 13px;padding:2px 4px 13px}
+.shelf-board{display:block;height:9px;border-radius:3px;background:linear-gradient(#EBD9BE,#D3BB98);box-shadow:0 4px 9px rgba(74,58,44,.14)}
+.bk{display:grid;gap:3px;width:100%;background:transparent;border:0;border-radius:12px;padding:0;text-align:left}
+.bk:hover{background:transparent;border:0;transform:translateY(-2px)}
+.bk-cover{aspect-ratio:2/3;border-radius:7px;box-shadow:0 4px 10px rgba(74,58,44,.16)}
+.bk-badge{position:absolute;left:4px;top:4px;font-style:normal;font-size:10px;font-weight:800;background:#4C6247;color:#FFF9EE;border-radius:999px;padding:2px 7px}
+.bk-badge.common{left:auto;right:4px;top:auto;bottom:4px;background:rgba(255,253,246,.92);color:#6E6357;border:1px solid #E0D2BC}
+.bk-title{font-size:12.5px;font-weight:800;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px}
+.bk-meta{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-page{font-size:10.5px;color:#8A7863}
+.bk .progress{height:5px;margin:3px 0 0}
+.bk-find{display:flex;align-items:center}
+.bk-find input[type=search]{width:150px;padding:6px 10px;font-size:13px;min-height:36px}
+.bk-search{display:flex;gap:7px;align-items:flex-end}
+.bk-search label{flex:1;min-width:0}
+.bk-search button{height:42px;flex:none}
+.bk-results{display:grid;gap:6px}
+.bk-hit{display:grid;grid-template-columns:38px minmax(0,1fr);gap:9px;align-items:center;width:100%;text-align:left;background:#FBF7EF;border:1px solid var(--line);padding:8px 10px;border-radius:11px}
+.bk-hit:hover{border-color:#D9C6AB;background:#FFFDF6}
+.bk-hit-cover{width:38px;height:52px;border-radius:5px}
+.bk-hit-cover .bk-ph{font-size:8px;padding:2px}
+.bk-hit b{display:block;font-size:13.5px;line-height:1.3;font-weight:800}
+.bk-hit small{display:flex;font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-cover-preview{width:92px;height:132px;border-radius:7px;border-style:dashed;margin:2px auto}
+.bk-detail{display:grid;grid-template-columns:100px minmax(0,1fr);gap:14px;align-items:start}
+.bk-detail-cover{aspect-ratio:2/3;border-radius:8px}
+.bk-detail-body{min-width:0}
+
 /* ---------- forms & dialog ---------- */
 dialog{border:0;padding:0;background:transparent;max-width:100%;max-height:100%}
 dialog::backdrop{background:rgba(38,29,22,.42);backdrop-filter:blur(2px)}
@@ -315,6 +361,14 @@ footer.app{color:#9A8A75;font-size:12px;text-align:center;padding:6px 12px 14px}
   .cal-cell .mini{display:none}
   .cal-cell .num{font-size:12.5px}
   .report-row .who{width:74px}
+  .shelf-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:13px 10px}
+  .bk-title{font-size:12px}
+  .bk-meta{font-size:10.5px}
+  .shelf-card-covers{display:none}
+  .bk-detail{grid-template-columns:86px minmax(0,1fr);gap:11px}
+  .bk-search{flex-wrap:wrap}
+  .bk-search button{width:100%}
+  .bk-find input[type=search]{width:120px}
 }
 @media (max-width:480px){
   .onboard .hero-on{grid-template-columns:1fr 124px;padding:16px 15px;gap:8px}

@@ -266,7 +266,17 @@ FORMS.record = f => runForm(f, async (fd) => {
   const photo = (picked && picked.size) ? await storePhoto(await compressPhoto(picked)) : '';
   Object.assign(t, { actual: n, status, finished: n ? TODAY() : '', photo: n ? photo || t.photo : '', started: t.started || 0, u: Date.now() });
   if (p.finite) p.status = doneQty(p) >= p.total ? '완료' : (p.status === '완료' ? '진행 중' : p.status);
-  toast(n ? '오늘의 배움을 기록했어요. 수고했어요!' : '미완료로 되돌렸어요.');
+  // 자람책장 책과 이어진 학습이면 책 진도도 함께 따라간다(쪽 단위만)
+  const bk = p.bookId ? bookOf(p.bookId) : null;
+  let bookDone = false;
+  if (bk && typeUnit(p) === '쪽') {
+    const q = doneQty(p);
+    if (q > (Number(bk.lastPage) || 0)) bk.lastPage = Math.min(q, Number(bk.pages) || q);
+    if (bk.status === '읽을 예정' && q > 0) bk.status = '읽는 중';
+    if (Number(bk.pages) > 0 && bk.lastPage >= Number(bk.pages) && bk.status !== '완독') { finishBookRecord(bk, { text: '' }); bookDone = true; }
+    bk.u = Date.now();
+  }
+  toast(bookDone ? `『${bk.title}』 완독! 성장기록에 남겼어요.` : n ? '오늘의 배움을 기록했어요. 수고했어요!' : '미완료로 되돌렸어요.');
   save();
 });
 
@@ -743,6 +753,395 @@ FORMS.replan = f => runForm(f, async (fd) => {
   save();
 });
 
+/* ---------- 자람책장: 도서 검색 ---------- */
+function normGoogle(r) {
+  const v = (r && (r.volumeInfo || r)) || {};
+  const ids = Array.isArray(v.industryIdentifiers) ? v.industryIdentifiers : [];
+  const isbn13 = (ids.find(x => x.type === 'ISBN_13') || {}).identifier || '';
+  const isbn10 = (ids.find(x => x.type === 'ISBN_10') || {}).identifier || '';
+  const img = (v.imageLinks && (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail)) || '';
+  return {
+    title: String(v.title || '') + (v.subtitle ? ' ' + v.subtitle : ''),
+    author: (v.authors || []).join(', '), publisher: v.publisher || '',
+    isbn: isbn13 || isbn10, pages: Number(v.pageCount) || 0,
+    category: (v.categories || [])[0] || '',
+    cover: String(img).replace(/^http:\/\//, 'https://').replace(/&edge=curl/, ''),
+    link: v.infoLink || ''
+  };
+}
+function normOpen(d) {
+  const isbns = d.isbn || [];
+  return {
+    title: d.title || '', author: (d.author_name || []).slice(0, 3).join(', '), publisher: (d.publisher || [])[0] || '',
+    isbn: isbns.find(x => String(x).length === 13) || isbns[0] || '',
+    pages: Number(d.number_of_pages_median) || 0, category: '',
+    cover: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg` : '',
+    link: d.key ? `https://openlibrary.org${d.key}` : ''
+  };
+}
+const isbnLike = q => /^(97[89]\d{10}|\d{9}[\dXx])$/.test(String(q || '').replace(/[\s-]/g, ''));
+async function searchBooks(q) {
+  const term = String(q || '').trim();
+  if (!term) return [];
+  const isbn = term.replace(/[^0-9Xx]/g, '');
+  try {
+    const r = await fetch(`api/books?q=${encodeURIComponent(isbnLike(isbn) ? isbn : term)}`, { headers: { accept: 'application/json' } });
+    if (r.ok) {
+      const j = await r.json();
+      if (j && Array.isArray(j.items) && j.items.length) return j.items;
+    }
+  } catch (e) { /* 이 기기에서 프록시를 못 쓰면 아래 직접 호출로 */ }
+  return searchBooksDirect(isbnLike(isbn) ? isbn : term);
+}
+async function searchBooksDirect(term) {
+  const t = String(term).replace(/[\s-]/g, '');
+  const gq = isbnLike(t) ? 'isbn:' + t : term;
+  const out = [];
+  try {
+    const r = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(gq)}&maxResults=12&printType=books&country=KR`);
+    if (r.ok) { const j = await r.json(); (j.items || []).forEach(it => out.push(normGoogle(it))); }
+  } catch (e) { }
+  if (!out.length) {
+    try {
+      const r = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(term)}&limit=12&fields=title,author_name,publisher,number_of_pages_median,isbn,cover_i,key`);
+      if (r.ok) { const j = await r.json(); (j.docs || []).forEach(d => out.push(normOpen(d))); }
+    } catch (e) { }
+  }
+  return out.filter(x => x && x.title);
+}
+
+/* ---------- 자람책장: 독서 계획 ---------- */
+function bookPlanLine(b) {
+  const c = bookCourseOf(b), plan = b.plan;
+  if (!plan || !plan.mode || plan.mode === 'none') return '독서 계획이 아직 없어요. 계획을 세우면 시간표와 오늘의 학습에 함께 담겨요.';
+  if (plan.mode === 'free') return '자유독서 · 정해진 분량 없이 읽어요.';
+  const days = (plan.days || []).slice().sort((x, y) => wdOrder(x) - wdOrder(y)).map(d => WD[d]).join('·');
+  const unit = bookUnit(b);
+  const head = plan.mode === 'goal'
+    ? `목표일 ${fmtMD(plan.goal)}까지`
+    : `하루 ${plan.perDay}${unit}`;
+  const next = c ? tasksOf(c).filter(t => t.status !== 'done' && t.date >= TODAY()).sort((a, b2) => a.date.localeCompare(b2.date))[0] : null;
+  return [head, days + '요일', c && c.status === '완료' ? '계획 마침' : '', next ? `다음 ${fmtMD(next.date)} ${descOf(next)}` : ''].filter(Boolean).join(' · ');
+}
+function bookPlanSpec(b, plan) {
+  const mode = plan.mode;
+  const clean = {
+    mode, start: plan.start || TODAY(), goal: plan.goal || '',
+    perDay: Math.max(1, Number(plan.perDay) || 1),
+    days: (Array.isArray(plan.days) && plan.days.length ? plan.days : S.days.slice()).map(Number)
+  };
+  if (mode === 'none' || mode === 'free') return { plan: { ...clean, mode: 'free' }, course: null, list: [] };
+  const chapterMode = mode === 'chapters';
+  if (chapterMode && !(Number(b.chapters) > 0)) throw new Error('전체 장(챕터) 수를 먼저 책 정보에 적어 주세요.');
+  if (!chapterMode && !(Number(b.pages) > 0)) throw new Error('전체 쪽수를 먼저 책 정보에 적어 주세요.');
+  if (!clean.days.length) throw new Error('읽는 요일을 하나 이상 골라 주세요.');
+  if (mode === 'goal' && !(clean.goal >= clean.start)) throw new Error('목표일은 시작일과 같거나 그 뒤로 골라 주세요.');
+  const total = chapterMode ? Number(b.chapters) : Number(b.pages);
+  const prev = bookCourseOf(b);
+  const pastActual = prev ? sum(tasksOf(prev), t => Number(t.actual) || 0) : 0;
+  const readNow = chapterMode ? Number(b.lastChapter) || 0 : Number(b.lastPage) || 0;
+  const initial = clamp(readNow - pastActual, 0, total);
+  const course = {
+    id: prev ? prev.id : UID(), u: Date.now(), child: b.child, bookId: b.id,
+    type: chapterMode ? '단원형' : mode === 'minutes' ? '시간형' : '페이지형',
+    subject: '독서', title: `${b.title} 읽기`, status: '진행 중',
+    finite: mode === 'goal', start: clean.start, end: mode === 'goal' ? clean.goal : '',
+    initial, total: mode === 'goal' ? total : 0, daily: clean.perDay, days: clean.days,
+    link: '', cover: '', places: ['가정'], generated: '', time: '', endTime: '', order: 0
+  };
+  let list = [];
+  if (course.finite) {
+    if (total - initial <= 0) course.status = '완료';
+    else {
+      list = planDates(course, course.start, course.end);
+      if (!list.length) throw new Error('목표일까지 배정할 읽는 날이 없어요. 요일이나 목표일을 넓혀 주세요.');
+    }
+  } else {
+    list = planDates(course, course.start, addD(course.start, 55));
+    course.generated = addD(course.start, 55);
+  }
+  clean.goal = course.end || clean.goal;
+  return { plan: clean, course, list };
+}
+function applyBookPlan(b, plan) {
+  const spec = bookPlanSpec(b, plan);
+  const existing = bookCourseOf(b);
+  const unstarted = t => t.status === 'todo' && !t.actual;
+  if (existing) {
+    S.tasks = S.tasks.filter(t => t.course !== existing.id || !unstarted(t));
+    if (!spec.course) {
+      existing.status = '일시중단'; existing.u = Date.now();
+    } else {
+      Object.assign(existing, spec.course, { id: existing.id, u: Date.now() });
+      if (existing.status === '진행 중') pushTasks(existing, spec.list);
+    }
+    b.courseId = existing.id;
+  } else if (spec.course) {
+    S.courses.push(spec.course);
+    pushTasks(spec.course, spec.list);
+    b.courseId = spec.course.id;
+  }
+  b.plan = spec.plan;
+  b.u = Date.now();
+  if (b.status === '읽을 예정' && spec.course) b.status = '읽는 중';
+  return { course: spec.course || existing, plan: spec.plan, list: spec.list };
+}
+
+/* ---------- 자람책장: 등록 · 계획 · 기록 시트 ---------- */
+function bookForm(id) {
+  const b = id ? bookOf(id) : null;
+  const v = b || {
+    child: isParent() ? (UI.bkChild && UI.bkChild !== 'common' ? UI.bkChild : (S.kids[0]?.id || '')) : UI.studentId,
+    title: '', author: '', publisher: '', isbn: '', pages: '', chapters: '', category: '', cover: '', status: '읽을 예정'
+  };
+  const plan = b && b.plan ? b.plan : { mode: 'none', start: TODAY(), goal: addD(TODAY(), 20), perDay: 5, days: S.days.slice() };
+  const fields = `
+    <div class="bk-search">
+      <label>도서·ISBN 검색<input type="search" id="bkQ" placeholder="예: 몽실언니 또는 9788936401092" autocomplete="off"></label>
+      <button type="button" class="soft" id="bkGo">찾기</button>
+    </div>
+    <div id="bkResults"></div>
+    <p class="note" id="bkHint">제목이나 ISBN으로 찾으면 저자·출판사·쪽수·표지가 저절로 채워져요. 못 찾으면 직접 적어 주세요.</p>
+    <div class="cols">${selF('아이', 'child', people(true), v.child)}<label>분야<input type="text" name="category" list="bkCats" value="${E(v.category)}" maxlength="20" placeholder="예: 동화"></label></div>
+    <datalist id="bkCats">${BOOK_CATEGORIES.map(c => `<option value="${E(c)}">`).join('')}</datalist>
+    ${fld('제목', 'title', v.title, 'text', 'maxlength="120" required')}
+    <div class="cols">${fld('저자', 'author', v.author, 'text', 'maxlength="80"')}${fld('출판사', 'publisher', v.publisher, 'text', 'maxlength="60"')}</div>
+    <div class="cols">${fld('ISBN', 'isbn', v.isbn, 'text', 'maxlength="20" inputmode="numeric"')}${fld('전체 쪽수', 'pages', v.pages || '', 'number', 'min="0" max="9999" step="1"')}</div>
+    ${fld('전체 장(챕터) 수 (선택)', 'chapters', v.chapters || '', 'number', 'min="0" max="999" step="1"')}
+    ${selF('책 상태', 'status', ['읽을 예정', '읽는 중'], v.status === '완독' ? '읽는 중' : v.status)}
+    ${fld('표지 이미지 URL (선택)', 'cover', /^https?:/.test(v.cover || '') ? v.cover : '', 'url', 'placeholder="검색하거나 직접 붙여 넣어요"')}
+    <label>표지 사진 (선택, 파일 또는 촬영)<input type="file" name="photo" accept="image/*"></label>
+    <div class="bk-cover-preview" id="bkPreview">${v.cover ? coverTag(v.cover, 'bk-img') : ''}<span class="bk-ph">${E(v.title || '표지')}</span></div>
+    ${b ? '' : `<fieldset id="bkPlanBox"><legend>독서 계획 (나중에 정해도 돼요)</legend>
+      ${selF('독서 방식', 'mode', BOOK_MODES, plan.mode || 'none')}
+      <div id="bkPlanFields">
+        <div class="cols">${fld('시작일', 'start', plan.start, 'date')}<label id="bkGoalWrap">목표일<input type="date" name="goal" value="${E(plan.goal || '')}"></label></div>
+        <label id="bkPerWrap">하루 분량<input type="number" name="perDay" value="${E(plan.perDay || 1)}" min="1" max="200" step="1"> <small class="muted" id="bkPerUnit">쪽</small></label>
+        ${weekdaysF(plan.days && plan.days.length ? plan.days : S.days, '읽는 요일')}
+        <p class="note" id="bkPlanCalc" aria-live="polite"></p>
+      </div></fieldset>`}
+    ${areaF('메모 (선택)', 'memo', v.memo || '')}`;
+  formSheet(b ? '책 고치기' : '책장에 책 담기', fields, b ? '저장' : '책장에 담기', 'book', {
+    onMount: d => {
+      const f = d.querySelector('form');
+      if (b) f.dataset.id = b.id;
+      const q = d.querySelector('#bkQ'), go = d.querySelector('#bkGo'), box = d.querySelector('#bkResults');
+      const preview = d.querySelector('#bkPreview');
+      const paintPreview = () => {
+        const url = val(new FormData(f), 'cover');
+        const title = f.elements.title.value;
+        preview.innerHTML = (url ? coverTag(url, 'bk-img') : '') + `<span class="bk-ph">${E(title || '표지')}</span>`;
+      };
+      const fill = r => {
+        const set = (n, val2) => { const el = f.elements[n]; if (el && val2 != null && val2 !== '' && val2 !== 0) el.value = val2; };
+        set('title', r.title); set('author', r.author); set('publisher', r.publisher);
+        set('isbn', r.isbn); set('pages', r.pages); set('category', r.category); set('cover', /^https?:/.test(r.cover || '') ? r.cover : '');
+        paintPreview();
+        const hint = d.querySelector('#bkHint');
+        if (hint) hint.style.display = 'none';
+        box.innerHTML = `<p class="note">『${E(r.title)}』 정보를 채웠어요. 쪽수나 표지가 다르면 고쳐 주세요.</p>`;
+      };
+      const run = async () => {
+        const term = q.value.trim();
+        if (!term) { box.innerHTML = '<p class="note">책 제목이나 ISBN을 적어 주세요.</p>'; return; }
+        box.innerHTML = '<p class="muted" style="font-size:12.5px">찾는 중이에요…</p>';
+        let items = [];
+        try { items = await searchBooks(term); } catch (e) { items = []; }
+        if (!items.length) { box.innerHTML = '<p class="note">찾지 못했어요. 제목을 짧게 줄이거나 직접 적어 주세요. (ISBN은 하이픈 없이)</p>'; return; }
+        box.innerHTML = items.slice(0, 8).map((r, i) => `<button type="button" class="bk-hit" data-i="${i}">
+          <span class="bk-hit-cover"><span class="bk-ph">${E(r.title)}</span>${r.cover ? coverTag(r.cover, 'bk-img') : ''}</span>
+          <span><b>${E(r.title)}</b><small>${E([r.author, r.publisher, r.published, r.pages ? r.pages + '쪽' : ''].filter(Boolean).join(' · '))}</small>${r.isbn ? `<small class="muted">ISBN ${E(r.isbn)}</small>` : ''}</span></button>`).join('');
+        box.querySelectorAll('.bk-hit').forEach(el => { el.onclick = () => fill(items[Number(el.dataset.i)]); });
+      };
+      go.onclick = run;
+      q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); run(); } });
+      f.elements.title.addEventListener('input', paintPreview);
+      f.elements.cover.addEventListener('input', paintPreview);
+      const box2 = d.querySelector('#bkPlanBox');
+      if (box2) {
+        const modeEl = f.elements.mode, goalWrap = d.querySelector('#bkGoalWrap'), perWrap = d.querySelector('#bkPerWrap'), unitEl = d.querySelector('#bkPerUnit'), calc = d.querySelector('#bkPlanCalc');
+        const show = () => {
+          const mode = modeEl.value;
+          const off = mode === 'none' || mode === 'free';
+          d.querySelector('#bkPlanFields').style.display = off ? 'none' : '';
+          if (off) return;
+          goalWrap.style.display = mode === 'goal' ? '' : 'none';
+          perWrap.style.display = mode === 'goal' ? 'none' : '';
+          unitEl.textContent = mode === 'chapters' ? '장' : mode === 'minutes' ? '분' : '쪽';
+          const days = [...f.querySelectorAll('[name=days]:checked')].map(x => Number(x.value));
+          try {
+            const draft = Object.assign({}, b || {}, {
+              id: 'draft', title: f.elements.title.value || '책', child: f.elements.child.value,
+              pages: Number(f.elements.pages.value) || 0, chapters: Number(f.elements.chapters.value) || 0,
+              lastPage: 0, lastChapter: 0, courseId: ''
+            });
+            const spec = bookPlanSpec(draft, { mode, start: f.elements.start.value, goal: f.elements.goal.value, perDay: Number(f.elements.perDay.value) || 1, days });
+            const list = spec.list || [];
+            if (!list.length) { calc.textContent = '이 설정으로는 배정할 날이 없어요.'; return; }
+            const qs = list.map(x => x.qty), lo = Math.min(...qs), hi = Math.max(...qs);
+            calc.textContent = `${list.length}일 배정 · 하루 ${lo === hi ? hi : lo + '~' + hi}${spec.plan.mode === 'chapters' ? '장' : spec.plan.mode === 'minutes' ? '분' : '쪽'} · 마지막 ${fmtMD(list[list.length - 1].date)}`;
+          } catch (e) { calc.textContent = e.message; }
+        };
+        f.addEventListener('change', show); f.addEventListener('input', show);
+        modeEl.addEventListener('change', show);
+        show();
+      }
+    }
+  });
+}
+FORMS.book = f => runForm(f, async (fd) => {
+  const id = f.dataset.id, old = id ? bookOf(id) : null;
+  const title = need(val(fd, 'title'), '책 제목을 적어 주세요.');
+  const picked = fd.get('photo');
+  const typed = val(fd, 'cover');
+  const cover = (picked && picked.size) ? await storePhoto(await compressPhoto(picked, 900, 0.7))
+    : (typed.startsWith('p:') ? old?.cover || typed : typed) || (old ? old.cover : '');
+  const patch = {
+    child: isParent() ? val(fd, 'child') : UI.studentId,
+    title, author: val(fd, 'author'), publisher: val(fd, 'publisher'),
+    isbn: val(fd, 'isbn').replace(/[^0-9Xx]/g, ''), pages: Math.max(0, num(fd, 'pages')),
+    chapters: Math.max(0, num(fd, 'chapters')), category: val(fd, 'category'),
+    cover, memo: val(fd, 'memo'), u: Date.now()
+  };
+  if (old) Object.assign(old, patch);
+  else {
+    const b = Object.assign({
+      id: UID(), status: val(fd, 'status') === '읽는 중' ? '읽는 중' : '읽을 예정',
+      lastPage: 0, lastChapter: 0, started: '', finished: '',
+      courseId: '', finishNote: '', reviewNote: '', plan: null
+    }, patch);
+    S.books.push(b);
+    if (val(fd, 'mode') && val(fd, 'mode') !== 'none') {
+      const plan = { mode: val(fd, 'mode'), start: val(fd, 'start') || TODAY(), goal: val(fd, 'goal'), perDay: num(fd, 'perDay') || 1, days: fd.getAll('days').map(Number) };
+      const r = applyBookPlan(b, plan);
+      if (r.list.length) toast(`『${title}』 ${r.list.length}일치 독서 계획을 시간표에 담았어요.`);
+    }
+  }
+  if (old) toast('책 정보를 고쳤어요.');
+  UI.bkStatus = '전체';
+  save();
+});
+
+function bookPlanSheet(b) {
+  const plan = b.plan || { mode: 'goal', start: TODAY(), goal: addD(TODAY(), 20), perDay: 5, days: S.days.slice() };
+  const mode = plan.mode === 'none' ? 'free' : plan.mode;
+  formSheet(b.courseId ? '독서 계획 고치기' : '독서 계획 세우기',
+    `<p class="muted" style="font-size:13px">${E(b.title)} · ${bookProgress(b).total ? `전체 ${bookProgress(b).total}${bookProgress(b).unit}` : '쪽수 미입력'}</p>` +
+    selF('독서 방식', 'mode', BOOK_MODES.filter(m => m[0] !== 'none'), mode) +
+    `<div class="cols">${fld('시작일', 'start', plan.start || TODAY(), 'date')}<label id="bkGoalWrap">목표일<input type="date" name="goal" value="${E(plan.goal || addD(TODAY(), 20))}"></label></div>` +
+    `<label id="bkPerWrap">하루 분량<input type="number" name="perDay" value="${E(plan.perDay || 1)}" min="1" max="200" step="1"><small class="muted" id="bkPerUnit">쪽</small></label>` +
+    weekdaysF(plan.days && plan.days.length ? plan.days : S.days, '읽는 요일') +
+    `<p class="note" id="bkPlanCalc" aria-live="polite"></p>`, '계획 저장', 'bookPlan', {
+    onMount: d => {
+      const f = d.querySelector('form'); f.dataset.id = b.id;
+      const goalWrap = d.querySelector('#bkGoalWrap'), perWrap = d.querySelector('#bkPerWrap'), unitEl = d.querySelector('#bkPerUnit'), calc = d.querySelector('#bkPlanCalc');
+      const upd = () => {
+        const m = f.elements.mode.value;
+        if (m === 'free') { goalWrap.style.display = 'none'; perWrap.style.display = 'none'; calc.textContent = '자유독서로 두면 시간표에 따로 담지 않아요.'; return; }
+        goalWrap.style.display = m === 'goal' ? '' : 'none';
+        perWrap.style.display = m === 'goal' ? 'none' : '';
+        unitEl.textContent = m === 'chapters' ? '장' : m === 'minutes' ? '분' : '쪽';
+        try {
+          const days = [...f.querySelectorAll('[name=days]:checked')].map(x => Number(x.value));
+          const spec = bookPlanSpec(b, { mode: m, start: f.elements.start.value, goal: f.elements.goal.value, perDay: Number(f.elements.perDay.value) || 1, days });
+          if (!spec.list.length) { calc.textContent = '이 설정으로는 배정할 날이 없어요.'; return; }
+          calc.textContent = `${spec.list.length}일 배정 · 마지막 ${fmtMD(spec.list[spec.list.length - 1].date)} · 시간표와 오늘의 학습에 함께 보여요.`;
+        } catch (e) { calc.textContent = e.message; }
+      };
+      f.addEventListener('change', upd); f.addEventListener('input', upd); upd();
+    }
+  });
+}
+FORMS.bookPlan = f => runForm(f, async (fd) => {
+  const b = bookOf(f.dataset.id); need(b, '책을 찾지 못했어요.');
+  const plan = { mode: val(fd, 'mode') || 'free', start: val(fd, 'start') || TODAY(), goal: val(fd, 'goal'), perDay: num(fd, 'perDay') || 1, days: fd.getAll('days').map(Number) };
+  const r = applyBookPlan(b, plan);
+  toast(r.plan.mode === 'free' ? '자유독서로 두었어요.' : r.list.length ? `${r.list.length}일치 독서 계획을 담았어요. 완료한 기록은 그대로예요.` : '계획을 저장했어요.');
+  save();
+});
+
+function readSheet(b) {
+  const pr = bookProgress(b);
+  const chap = !!(b.plan && b.plan.mode === 'chapters' && b.chapters > 0);
+  const cap = chap ? b.chapters : (b.pages || 9999);
+  formSheet('오늘 읽은 데까지',
+    `<p class="muted" style="font-size:13px">${E(b.title)} · ${pr.total ? `지금 ${pr.done}/${pr.total}${pr.unit}` : '쪽수 미입력'}</p>` +
+    (chap
+      ? fld('마지막으로 읽은 장', 'lastChapter', b.lastChapter || '', 'number', `min="1" max="${cap}" step="1"`)
+      : fld('마지막으로 읽은 쪽', 'lastPage', b.lastPage || '', 'number', `min="1" max="${cap}" step="1"`)) +
+    fld('오늘 읽은 시간 (분, 선택)', 'minutes', '', 'number', 'min="1" max="600" step="1"') +
+    `<p class="note">${pr.total ? '마지막 쪽(장)을 적으면 오늘 읽은 만큼이 책 진도와 시간표 학습에 함께 담겨요.' : '쪽수를 등록하면 진도가 함께 계산돼요.'}</p>`,
+    '기록하기', 'bookRead', { onMount: d => { d.querySelector('form').dataset.id = b.id; } });
+}
+FORMS.bookRead = f => runForm(f, async (fd) => {
+  const b = bookOf(f.dataset.id); need(b, '책을 찾지 못했어요.');
+  const chap = !!(b.plan && b.plan.mode === 'chapters' && b.chapters > 0);
+  const n = num(fd, chap ? 'lastChapter' : 'lastPage');
+  need(n > 0, chap ? '마지막으로 읽은 장을 적어 주세요.' : '마지막으로 읽은 쪽을 적어 주세요.');
+  const r = applyReading(b, chap ? { lastChapter: n ? n : null, minutes: num(fd, 'minutes') } : { lastPage: n ? n : null, minutes: num(fd, 'minutes') });
+  if (r.finished) toast(`『${b.title}』 완독! 성장기록에 한 번만 남겼어요.`);
+  else if (r.gained > 0) toast(`${r.gained}${bookUnit(b)} 읽었어요. 수고했어요!`);
+  else toast('이미 기록한 만큼이에요. 지난번보다 뒤쪽으로 적어 주세요.');
+  save();
+});
+
+function bookDetailSheet(b) {
+  if (!b) return;
+  const pr = bookProgress(b), c = bookCourseOf(b);
+  openSheet(b.title, `<div class="bk-detail">
+      <div class="bk-detail-cover"><span class="bk-ph">${E(b.title)}</span>${b.cover ? coverTag(b.cover, 'bk-img') : ''}</div>
+      <div class="bk-detail-body">
+        <div class="chips-row">${chip(b.status, b.status === '완독' ? 'sage' : b.status === '읽는 중' ? 'butter' : '')}${chip(b.child ? kidName(b.child) : '가족 공용', 'line')}${b.category ? chip(b.category, 'place') : ''}</div>
+        <p class="muted" style="font-size:13px;margin-top:4px">${E([b.author, b.publisher, b.isbn ? 'ISBN ' + b.isbn : ''].filter(Boolean).join(' · ') || '저자·출판사 미입력')}</p>
+        <p style="margin-top:8px;font-size:13px">${pr.total ? `<b>${pr.done} / ${pr.total}${pr.unit}</b> · ${pr.pct}%` : '쪽수 미입력'}</p>
+        ${pr.total ? bar(pr.done, pr.total, b.status === '완독' ? 'sage' : 'butter') : ''}
+        <p class="muted" style="font-size:12.5px;margin-top:6px">${E(bookPlanLine(b))}</p>
+      </div></div>
+    ${b.memo ? `<p class="note" style="margin-top:10px">${E(b.memo)}</p>` : ''}
+    <div class="pills" style="margin-top:14px">
+      ${b.status !== '완독' ? btn('읽은 데까지 기록', 'bookRead', b.id, 'primary') : ''}
+      ${isParent() ? btn(c ? '독서 계획 고치기' : '독서 계획 세우기', 'bookPlan', b.id, 'soft') : ''}
+      ${b.status !== '완독' ? btn('완독으로', 'bookFinish', b.id, '') : btn('완독 취소', 'bookUnfinish', b.id, 'sm ghost')}
+      ${btn(b.reviewNote ? '독후활동 고치기' : '독후활동 남기기', 'bookReview', b.id, '')}
+    </div>
+    <div class="pills">${isParent() ? btn('책 고치기', 'bookForm', b.id, 'sm') : ''}${isParent() ? btn('책장에서 빼기', 'bookDelete', b.id, 'danger sm') : ''}</div>
+    <p class="note" style="margin-top:12px">${E(b.finishNote && S.notes.some(n => n.id === b.finishNote) ? '성장기록에 완독 기록이 함께 남아 있어요.' : '완독으로 표시하면 성장기록에 이 책의 완독이 한 번만 남아요.')}</p>`);
+}
+
+function finishBookSheet(b) {
+  const pr = bookProgress(b);
+  formSheet('완독으로 표시할까요?',
+    `<p class="muted" style="font-size:13px">${E(b.title)} · ${pr.total ? `${pr.done}/${pr.total}${pr.unit}` : '쪽수 미입력'}</p>` +
+    fld('완독한 날', 'date', TODAY(), 'date', 'required') +
+    areaF('한 줄 감상 (선택)', 'text', '') +
+    `<p class="note">성장기록에 『${E(b.title)}』 완독이 한 번만 남아요. 같은 책을 다시 완독해도 기록이 늘어나지 않아요.</p>`,
+    '완독!', 'bookFinish', { onMount: d => { d.querySelector('form').dataset.id = b.id; } });
+}
+FORMS.bookFinish = f => runForm(f, async (fd) => {
+  const b = bookOf(f.dataset.id); need(b, '책을 찾지 못했어요.');
+  const wasDone = b.status === '완독';
+  finishBookRecord(b, { date: need(val(fd, 'date'), '완독한 날을 골라 주세요.'), text: val(fd, 'text') });
+  toast(wasDone ? '완독 기록을 중복 없이 다시 정리했어요.' : `『${b.title}』 완독! 성장기록에 남겼어요.`);
+  save();
+});
+
+function bookReviewSheet(b) {
+  const note = b.reviewNote ? S.notes.find(n => n.id === b.reviewNote) : null;
+  formSheet(note ? '독후활동 고치기' : '독후활동 남기기',
+    `<p class="muted" style="font-size:13px">${E(b.title)}${b.author ? ' · ' + E(b.author) : ''}</p>` +
+    fld('날짜', 'date', note ? note.date : TODAY(), 'date', 'required') +
+    areaF('독후활동 (느낀 점, 기억나는 장면, 한 줄 평)', 'text', note ? note.text : '') +
+    `<p class="note">독후활동은 성장기록에 책마다 하나로 남아요. 고쳐 쓸 수 있어요.</p>`,
+    '성장기록에 남기기', 'bookReview', { onMount: d => { d.querySelector('form').dataset.id = b.id; } });
+}
+FORMS.bookReview = f => runForm(f, async (fd) => {
+  const b = bookOf(f.dataset.id); need(b, '책을 찾지 못했어요.');
+  const text = need(val(fd, 'text'), '독후활동 내용을 적어 주세요.');
+  saveBookReview(b, { text, date: need(val(fd, 'date'), '날짜를 골라 주세요.') });
+  toast('독후활동을 성장기록에 남겼어요.');
+  save();
+});
+
 /* ---------- 관리 메뉴·설정 ---------- */
 function courseMenuSheet(p) {
   const pending = tasksOf(p).filter(t => t.status !== 'done').length;
@@ -868,7 +1267,7 @@ const ACTIONS = {
   replan: id => replanSheet(courseOf(id)),
   pause: id => { const p = courseOf(id); p.status = p.status === '일시중단' ? '진행 중' : '일시중단'; p.u = Date.now(); if (p.status === '진행 중') syncRepeat(p); closeSheet(); toast(p.status === '일시중단' ? '잠시 멈췄어요.' : '다시 진행해요.'); save(); },
   archive: id => { const p = courseOf(id); p.status = p.status === '완료' ? '진행 중' : '완료'; p.u = Date.now(); closeSheet(); toast(p.status === '완료' ? '완료로 보관했어요.' : '진행 중으로 되돌렸어요.'); save(); },
-  removeCourse: id => { const p = courseOf(id); confirmDialog('교재를 지울까요?', `「${p.title}」의 일정과 학습 기록이 함께 지워져요. 되돌릴 수 없어요.`, '지우기', () => { removeRec('courses', id); S.tasks = S.tasks.filter(t => t.course !== id); toast('교재를 지웠어요.'); save(); }, true); },
+  removeCourse: id => { const p = courseOf(id); if (!p) return; confirmDialog('교재를 지울까요?', `「${p.title}」의 일정과 학습 기록이 함께 지워져요. 되돌릴 수 없어요.`, '지우기', () => { const bk = p.bookId ? bookOf(p.bookId) : null; removeRec('courses', id); S.tasks = S.tasks.filter(t => t.course !== id); if (bk) { bk.courseId = ''; bk.u = Date.now(); } toast('교재를 지웠어요.'); save(); }, true); },
   taskEdit: id => taskEditSheet(S.tasks.find(t => t.id === id)),
   record: id => recordSheet(S.tasks.find(t => t.id === id)),
   request: id => requestSheet(S.tasks.find(t => t.id === id)),
@@ -902,6 +1301,36 @@ const ACTIONS = {
   deleteBreak: id => { removeRec('breaks', id); toast('휴일을 지웠어요.'); save(); },
   noteForm: id => noteSheet(id),
   deleteNote: id => confirmDialog('기록을 지울까요?', '고른 기록만 지워져요.', '지우기', () => { removeRec('notes', id); toast('기록을 지웠어요.'); save(); }, true),
+  /* ---- 자람책장 ---- */
+  openBooks: () => { UI.page = 'books'; UI.bkQuery = ''; saveLocalOnly(); render({ keepScroll: false }); },
+  closeBooks: () => { UI.page = ''; saveLocalOnly(); render({ keepScroll: false }); },
+  bkStatus: id => { UI.bkStatus = BOOK_STATUS.includes(id) ? id : '전체'; saveLocalOnly(); render({ keepScroll: true }); },
+  bookForm: id => bookForm(id),
+  bookDetail: id => bookDetailSheet(bookOf(id)),
+  bookPlan: id => bookPlanSheet(bookOf(id)),
+  bookRead: id => readSheet(bookOf(id)),
+  bookFinish: id => finishBookSheet(bookOf(id)),
+  bookUnfinish: id => {
+    const b = bookOf(id); if (!b) return;
+    confirmDialog('완독을 취소할까요?', '다시 읽는 중으로 돌아가요. 이 책으로 자동 남긴 완독 기록도 성장기록에서 함께 빠져요(독후활동은 그대로 남아요).', '완독 취소', () => {
+      b.status = '읽는 중'; b.finished = ''; b.u = Date.now();
+      const note = b.finishNote ? S.notes.find(n => n.id === b.finishNote) : null;
+      if (note) { b.finishNote = ''; removeRec('notes', note.id); }
+      const c = bookCourseOf(b);
+      if (c && c.status === '완료') { c.status = '진행 중'; c.u = Date.now(); }
+      toast('다시 읽는 중으로 돌렸어요.'); save();
+    }, true);
+  },
+  bookReview: id => bookReviewSheet(bookOf(id)),
+  bookDelete: id => {
+    const b = bookOf(id); if (!b) return;
+    const c = bookCourseOf(b);
+    confirmDialog('책장에서 뺄까요?', `「${b.title}」의 독서 계획과 시간표 학습도 함께 빠져요. 성장기록에 남긴 완독·독후활동은 그대로 남아요.`, '빼기', () => {
+      if (c) { S.tasks = S.tasks.filter(t => t.course !== c.id); removeRec('courses', c.id); }
+      removeRec('books', id);
+      toast('책장에서 뺐어요.'); save();
+    }, true);
+  },
   kidForm: id => kidSheet(id),
   schoolForm: () => schoolSheet(),
   checkin: id => {
@@ -955,6 +1384,11 @@ document.addEventListener('change', async e => {
   }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && isSheetOpen()) closeSheet(); });
+/* 표지 이미지가 없거나 인터넷에서 못 받으면 제목 글씨로 대신 보여 준다 */
+document.addEventListener('error', e => {
+  const t = e.target;
+  if (t && t.tagName === 'IMG' && t.classList.contains('bk-img')) { t.remove(); }
+}, true);
 window.addEventListener('DOMContentLoaded', () => {
   const modal = $('#modal');
   if (modal) modal.addEventListener('click', e => { if (e.target === modal) closeSheet(); });

@@ -84,18 +84,19 @@ const FAMILY_HINT = '가족 코드는 가족끼리만 나누는 열쇠예요. �
 function blankState() {
   return {
     v: 3, school: '마음자람홈스쿨', term: '', days: [1, 2, 3, 4, 5],
-    kids: [], courses: [], tasks: [], events: [], notes: [], requests: [], breaks: [],
+    kids: [], courses: [], tasks: [], events: [], notes: [], requests: [], breaks: [], books: [],
     pin: { on: false, hash: '' },
     tombstones: {}, stamp: Date.now()
   };
 }
-const COLLECTIONS = ['kids', 'courses', 'tasks', 'events', 'notes', 'requests', 'breaks'];
+const COLLECTIONS = ['kids', 'courses', 'tasks', 'events', 'notes', 'requests', 'breaks', 'books'];
 
 let S = null;
 let UI = {
   code: '', rev: 0, role: 'parent', studentId: '', localOnly: false, device: '',
-  tab: 0, day: TODAY(), view: 'week', layout: 'calendar',
+  tab: 0, page: '', day: TODAY(), view: 'week', layout: 'calendar',
   filter: '', subject: '', place: '', phase: '진행 중', week: weekStart(TODAY()),
+  bkChild: '', bkStatus: '전체', bkQuery: '',
   sync: 'off', at: 0, busy: false
 };
 const isParent = () => UI.role === 'parent';
@@ -132,6 +133,21 @@ function normalize(d) {
   out.events = out.events.map(e => ({
     ...e, endTime: e.endTime || '', freq: e.freq || 'none',
     days: Array.isArray(e.days) ? e.days : [], until: e.until || '', series: e.series || ''
+  }));
+  // 자람책장 — books 가 없는 예전 데이터도 빈 책장으로 자연스럽게 이어진다
+  out.books = out.books.filter(b => b && b.id).map(b => ({
+    ...b,
+    child: b.child || '',
+    status: BOOK_STATUS.includes(b.status) ? b.status : (Number(b.lastPage) > 0 ? '읽는 중' : '읽을 예정'),
+    pages: Math.max(0, Number(b.pages) || 0), chapters: Math.max(0, Number(b.chapters) || 0),
+    lastPage: Math.max(0, Number(b.lastPage) || 0), lastChapter: Math.max(0, Number(b.lastChapter) || 0),
+    title: String(b.title || '').trim(), author: b.author || '', publisher: b.publisher || '',
+    isbn: String(b.isbn || '').replace(/[^0-9Xx-]/g, ''), category: b.category || '',
+    cover: b.cover || '', memo: b.memo || '',
+    started: b.started || '', finished: b.finished || '',
+    courseId: b.courseId || '', finishNote: b.finishNote || '', reviewNote: b.reviewNote || '',
+    plan: b.plan && typeof b.plan === 'object' ? b.plan : null,
+    u: Number(b.u) || Date.now()
   }));
   return out;
 }
@@ -314,6 +330,118 @@ function descOf(t) {
 function slotSort(a, b) { return (a.time || '99:99').localeCompare(b.time || '99:99') || ((a.order || 9999) - (b.order || 9999)) || String(a.id).localeCompare(String(b.id)); }
 function kidClass(child) { const i = S.kids.findIndex(k => k.id === child); return i < 0 ? '' : `k${(i % 3) + 1}`; }
 
+/* ---------- 자람책장 ---------- */
+const BOOK_STATUS = ['읽을 예정', '읽는 중', '완독'];
+const BOOK_CATEGORIES = ['그림책', '동화', '소설', '시', '역사·인물', '과학·수학', '사회·철학', '예술', '외국어', '교육', '기타'];
+/* 독서 방식: 계획 없이 / 목표일까지 나누기 / 하루 쪽수 / 하루 시간 / 하루 장(챕터) / 자유독서 */
+const BOOK_MODES = [['none', '계획 없이 등록'], ['goal', '목표일까지 나눠 읽기'], ['pages', '하루 쪽수만큼'], ['minutes', '하루 시간(분)만큼'], ['chapters', '하루 장(챕터)만큼'], ['free', '자유독서 (계획 없이)']];
+const MODE_LABEL = { none: '계획 없음', goal: '목표일까지', pages: '하루 쪽수', minutes: '하루 시간', chapters: '하루 장', free: '자유독서' };
+const bookOf = id => (S ? S.books.find(b => b.id === id) : null);
+const bookCourseOf = b => (b && b.courseId ? courseOf(b.courseId) : null);
+function bookVisible(b) {
+  if (!b) return false;
+  if (!b.child) return true; // 가족 공용 책은 모두의 책장에 보여요
+  if (isParent()) return true;
+  return b.child === UI.studentId;
+}
+function bookUnit(b) { return b && b.plan && b.plan.mode === 'chapters' ? '장' : '쪽'; }
+function bookProgress(b) {
+  const chap = !!(b.plan && b.plan.mode === 'chapters' && Number(b.chapters) > 0);
+  const total = chap ? Number(b.chapters) : Number(b.pages) || 0;
+  const done = chap ? Math.min(Number(b.lastChapter) || 0, total) : Math.min(Number(b.lastPage) || 0, total);
+  return { done, total, unit: chap ? '장' : '쪽', pct: total ? clamp(Math.round(done / total * 100), 0, 100) : 0 };
+}
+const coverSrc = c => (!c ? '' : (/^https?:\/\//.test(c) ? c : photoRef(c)));
+function coverTag(cover, cls = '', alt = '책 표지') {
+  if (!cover) return '';
+  if (/^https?:\/\//.test(cover)) return `<img class="${cls}" src="${E(cover)}" alt="${E(alt)}" loading="lazy" referrerpolicy="no-referrer">`;
+  return photoTag(cover, cls, alt);
+}
+function bookSort(a, b) {
+  if (a.status !== b.status) return BOOK_STATUS.indexOf(a.status) - BOOK_STATUS.indexOf(b.status);
+  if (a.status === '완독') return String(b.finished || '').localeCompare(String(a.finished || '')) || (b.u - a.u);
+  return (b.u || 0) - (a.u || 0);
+}
+/* 이 책의 계획에 붙은 교육과정(책 읽기)에서 오늘 날짜 학습을 완료로 표시 */
+function markBookTask(course, gained, date) {
+  if (!course || !gained) return null;
+  const d = date || TODAY();
+  const list = tasksOf(course).filter(t => t.date === d);
+  let t = list[0];
+  if (!t) {
+    t = { id: UID(), u: Date.now(), course: course.id, child: course.child, date: d, qty: gained, actual: 0, status: 'todo', time: course.time || '', endTime: course.endTime || '', order: course.order || 0, label: '자람책장 기록', photo: '', started: 0, finished: '' };
+    S.tasks.push(t);
+  }
+  t.actual = (Number(t.actual) || 0) + gained;
+  t.status = 'done';
+  t.finished = d;
+  t.u = Date.now();
+  return t;
+}
+/* 완독 — 성장기록에 책마다 한 번만 남긴다(중복 방지: book.finishNote) */
+function finishBookRecord(b, extra = {}) {
+  b.status = '완독';
+  b.finished = extra.date || b.finished || TODAY();
+  if (!(b.plan && b.plan.mode === 'chapters')) {
+    if (Number(b.pages) > 0) b.lastPage = Number(b.pages);
+  } else if (Number(b.chapters) > 0) {
+    b.lastChapter = Number(b.chapters);
+  }
+  if (!b.started) b.started = b.finished;
+  const course = bookCourseOf(b);
+  if (course) { course.status = '완료'; course.u = Date.now(); }
+  const title = `『${b.title}』 완독`;
+  let note = b.finishNote ? S.notes.find(n => n.id === b.finishNote) : null;
+  if (note) {
+    note.title = title; note.date = b.finished; note.u = Date.now();
+    if (extra.text) note.text = extra.text;
+  } else {
+    note = { id: UID(), u: Date.now(), child: b.child, kind: '독서', title, text: extra.text || '', date: b.finished, photo: '', author: isParent() ? 'parent' : 'student', bookId: b.id };
+    S.notes.push(note);
+    b.finishNote = note.id;
+  }
+  b.u = Date.now();
+  return note;
+}
+/* 독후활동 — 책마다 하나(book.reviewNote)로 이어서 고쳐 쓴다 */
+function saveBookReview(b, extra = {}) {
+  const title = `『${b.title}』 독후활동`;
+  let note = b.reviewNote ? S.notes.find(n => n.id === b.reviewNote) : null;
+  const text = extra.text != null ? extra.text : '';
+  if (note) {
+    note.title = title; note.text = text; note.date = extra.date || note.date; note.u = Date.now();
+  } else {
+    note = { id: UID(), u: Date.now(), child: b.child, kind: '독서', title, text, date: extra.date || TODAY(), photo: '', author: isParent() ? 'parent' : 'student', bookId: b.id };
+    S.notes.push(note);
+    b.reviewNote = note.id;
+  }
+  if (b.status === '읽을 예정') b.status = '읽는 중';
+  b.u = Date.now();
+  return note;
+}
+/* 책 진도 기록 — 화면과 점검 스크립트가 함께 쓰는 단일 경로 */
+function applyReading(b, o = {}) {
+  const prevPage = Number(b.lastPage) || 0, prevChap = Number(b.lastChapter) || 0;
+  const chapterMode = !!(b.plan && b.plan.mode === 'chapters');
+  const pageNow = o.lastPage != null ? clamp(Number(o.lastPage) || 0, 0, Number(b.pages) || 0) : prevPage;
+  const chapNow = o.lastChapter != null ? clamp(Number(o.lastChapter) || 0, 0, Number(b.chapters) || 0) : prevChap;
+  b.lastPage = Math.max(prevPage, pageNow);
+  b.lastChapter = Math.max(prevChap, chapNow);
+  const gained = chapterMode ? b.lastChapter - prevChap : b.lastPage - prevPage;
+  b.u = Date.now();
+  if (b.status === '읽을 예정') b.status = '읽는 중';
+  if (!b.started) b.started = o.date || TODAY();
+  const course = bookCourseOf(b);
+  if (course && gained > 0) {
+    const t = markBookTask(course, gained, o.date || TODAY());
+    if (o.minutes > 0 && t) t.minutes = Number(o.minutes);
+  }
+  let finished = false;
+  if (!chapterMode && Number(b.pages) > 0 && b.lastPage >= Number(b.pages) && b.status !== '완독') { finishBookRecord(b, { text: '' }); finished = true; }
+  if (chapterMode && Number(b.chapters) > 0 && b.lastChapter >= Number(b.chapters) && b.status !== '완독') { finishBookRecord(b, { text: '' }); finished = true; }
+  return { gained, finished };
+}
+
 /* ---------- 사진 ---------- */
 const PHOTO_MEM = new Map();
 const imgSrc = s => /^data:image\/(?:png|jpe?g|webp);base64,[A-Za-z0-9+/=]+$/.test(s || '') ? s : '';
@@ -357,6 +485,7 @@ async function prefetchPhotos() {
   const add = p => { if (typeof p === 'string' && p.startsWith('p:') && !PHOTO_MEM.has(p.slice(2))) refs.push(p.slice(2)); };
   S.kids.forEach(k => add(k.photo)); S.tasks.forEach(t => add(t.photo));
   S.courses.forEach(c => add(c.cover)); S.notes.forEach(n => add(n.photo));
+  S.books.forEach(b => add(b.cover));
   if (!refs.length) return;
   try {
     const rows = await rpc('mj_photo_get', { p_code: UI.code, p_ids: Array.from(new Set(refs)) });
@@ -419,7 +548,7 @@ function render(opts = {}) {
   document.body.classList.toggle('student', !isParent());
   header(); navBar();
   const navEl = $('#nav'); if (navEl) navEl.style.display = '';
-  const v = [homeView, coursesView, scheduleView, growthView][UI.tab] || homeView;
+  const v = UI.page === 'books' ? booksView : ([homeView, coursesView, scheduleView, growthView][UI.tab] || homeView);
   $('#main').innerHTML = v();
   const foot = $('#foot');
   if (foot) foot.innerHTML = isParent()
@@ -429,7 +558,7 @@ function render(opts = {}) {
   paintSync();
   if (typeof afterRender === 'function') afterRender();
 }
-function goTab(n) { UI.tab = clamp(Number(n) || 0, 0, 3); saveLocalOnly(); render({ keepScroll: false }); }
+function goTab(n) { UI.page = ''; UI.tab = clamp(Number(n) || 0, 0, 3); saveLocalOnly(); render({ keepScroll: false }); }
 
 /* ---------- 시작 ---------- */
 function boot() {

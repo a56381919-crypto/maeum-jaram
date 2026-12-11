@@ -196,6 +196,7 @@ function homeParent() {
         <span class="kid-top"><span class="avatar">${k.photo ? photoTag(k.photo, '', '아이 사진') : '🌱'}</span>
         <span><strong>${E(k.name)}</strong><small>${E(lead)}</small></span><span class="right">${n}/${all.length}</span></span>${bar(n, all.length, S.kids.indexOf(k) % 2 ? 'butter' : '')}</button>`;
     }).join('')}</div>
+    ${bookShortcut()}
     ${S.courses.length ? '' : `<section class="section"><div class="card" style="background:#FFFAE8;border-color:#F1E3B8">
       <h3>아직 등록한 교재가 없어요</h3>
       <p class="muted" style="margin:4px 0 10px">아이의 교재나 활동을 등록하면 학습 요일과 목표일에 맞춰 오늘 할 만큼을 자동으로 나눠 드려요.</p>
@@ -217,7 +218,7 @@ function homeParent() {
       <div class="card">${overdue.map(p => `<div class="row"><div><b>${E(p.title)}</b><p class="muted">${E(kidName(p.child))} · 남은 ${remainQty(p)}${typeUnit(p)}</p></div>
       <div class="actions">${btn('재배정', 'replan', p.id, 'sm soft')}</div></div>`).join('')}</div></section>` : ''}
     <section class="section">${sectionHead('바로 하기')}
-      <div class="pills">${btn('+ 교재·활동', 'courseForm', '', 'primary')}${btn('+ 성장기록', 'noteForm', '')}${btn('+ 휴일·방학', 'breakForm', '')}${btn('성장기록 인쇄', 'print', '', '')}</div></section>`;
+      <div class="pills">${btn('+ 교재·활동', 'courseForm', '', 'primary')}${btn('+ 책 등록', 'bookForm', '', '')}${btn('+ 성장기록', 'noteForm', '')}${btn('+ 휴일·방학', 'breakForm', '')}${btn('성장기록 인쇄', 'print', '', '')}</div></section>`;
 }
 
 function homeStudent() {
@@ -241,6 +242,7 @@ function homeStudent() {
       <div><small>완료</small><b>${doneN}</b></div>
       <div><small>도움 요청</small><b>${myReq}</b></div>
     </div>
+    ${bookShortcut()}
     <section class="section">${sectionHead('오늘의 학습')}
       ${rest.length ? `<p class="timebox"><img class="rest-art" src="assets/pose-rest.webp" alt="">${E(rest.map(b => b.title).join(' / '))} · 오늘은 쉬어 가는 날이에요.</p>` : ''}
       <div>${ts.length ? ts.map(studentTaskCard).join('') : `<div class="card" style="text-align:center"><img class="empty-art" src="assets/pose-write-jarami.webp" alt="">${emptyBox('오늘 계획된 공부가 없어요. 여유롭게 쉬어 가도 좋아요.')}</div>`}</div></section>
@@ -423,6 +425,78 @@ function growthView() {
         ${g.p.finite ? bar(doneQty(g.p), g.p.total) : ''}
         <p class="muted" style="font-size:12.5px;margin-top:4px">${g.items.slice(0, 4).map(t => `${fmtMD(t.date)} ${t.actual}${typeUnit(g.p)}`).join(' · ')}${g.items.length > 4 ? ' 외' : ''}</p>
       </div></div>`).join('')}</div>` : `<div class="card">${emptyBox('학습을 기록하면 교재별로 여기에 모여요.')}</div>`}</section>`;
+}
+
+/* ---------- 자람책장 ---------- */
+function bookShortcut() {
+  const mine = S.books.filter(bookVisible);
+  const reading = mine.filter(b => b.status === '읽는 중');
+  const want = mine.filter(b => b.status === '읽을 예정').length;
+  const done = mine.filter(b => b.status === '완독').length;
+  const lead = reading.length
+    ? `지금 ${reading.slice(0, 2).map(b => `『${b.title}』`).join(' · ')}${reading.length > 2 ? ` 외 ${reading.length - 2}권` : ''} 읽는 중`
+    : mine.length ? '다음에 읽을 책을 골라 담아 보세요.' : '읽을 책을 담으면 시간표와 성장기록에 함께 이어져요.';
+  const covers = (reading.length ? reading : mine).slice(0, 3);
+  return `<section class="section">${sectionHead(isParent() ? '자람책장' : '내 책장', btn('책장 열기', 'openBooks', '', 'sm soft'))}
+    <button type="button" class="shelf-card" data-a="openBooks" aria-label="자람책장 열기">
+      <span class="shelf-card-art"><img src="assets/reading-pair.webp" alt=""></span>
+      <span class="shelf-card-body">
+        <b>${E(isParent() ? lead : '내가 읽는 책')}</b>
+        <small>${E(isParent() ? '읽은 데까지 기록하면 진도와 성장기록이 따라와요.' : '오늘 읽은 데까지 남겨 보세요.')}</small>
+        <span class="chips-row"><span class="chip butter">읽는 중 ${reading.length}</span><span class="chip">읽을 예정 ${want}</span><span class="chip sage">완독 ${done}</span></span>
+      </span>
+      ${covers.length ? `<span class="shelf-card-covers">${covers.map(b => `<span class="mini-cover"><span class="bk-ph">${E(b.title)}</span>${b.cover ? coverTag(b.cover, 'bk-img') : ''}</span>`).join('')}</span>` : ''}
+    </button></section>`;
+}
+
+function booksView() {
+  const kids = isParent() ? S.kids : S.kids.filter(k => k.id === UI.studentId);
+  const list = S.books.filter(b => {
+    if (!bookVisible(b)) return false;
+    if (isParent() && UI.bkChild) {
+      if (UI.bkChild === 'common' ? !!b.child : b.child !== UI.bkChild) return false;
+    }
+    const q = UI.bkQuery.trim().toLowerCase();
+    if (q) return `${b.title} ${b.author} ${b.publisher} ${b.category}`.toLowerCase().includes(q);
+    return true;
+  });
+  const counts = { '읽는 중': 0, '읽을 예정': 0, '완독': 0 };
+  list.forEach(b => { counts[b.status] = (counts[b.status] || 0) + 1; });
+  const head = `<div class="section-head"><div class="title-row"><div><div class="tag">Bookshelf</div><h1>자람책장</h1></div>
+      <img class="title-art wide" src="assets/reading-pair.webp" alt=""></div>
+    <div class="pills">${btn('‹ ' + (isParent() ? '자람교무실' : '자람교실'), 'closeBooks', '', 'sm')}${isParent() ? btn('+ 책 등록', 'bookForm', '', 'primary sm') : ''}</div></div>`;
+  const filters = `<div class="pills">
+      <div class="view-tabs">${['전체', '읽는 중', '읽을 예정', '완독'].map(s => btn(s === '전체' ? `전체 ${list.length}` : `${s} ${counts[s] || 0}`, 'bkStatus', s, UI.bkStatus === s ? 'butter sm' : 'sm')).join('')}</div>
+      ${kids.length > 1 || isParent() ? `<label class="muted" style="font-size:12px">책장<select data-u="bkChild" style="margin-left:4px"><option value="">가족 전체</option>${isParent() ? `<option value="common"${UI.bkChild === 'common' ? ' selected' : ''}>가족 공용</option>` : ''}${kids.map(k => `<option value="${E(k.id)}"${UI.bkChild === k.id ? ' selected' : ''}>${E(k.name)}</option>`).join('')}</select></label>` : ''}
+      <label class="bk-find"><input type="search" data-u="bkQuery" value="${E(UI.bkQuery)}" placeholder="책장에서 찾기" aria-label="책장에서 찾기"></label>
+    </div>`;
+  const shelf = (status, items) => `<section class="section">${sectionHead(`${status} ${items.length}`, '')}
+      ${items.length
+        ? `<div class="shelf"><div class="shelf-grid">${items.map(bookCard).join('')}</div><i class="shelf-board" aria-hidden="true"></i></div>`
+        : `<p class="shelf-none">${status === '읽는 중' ? '지금 읽는 책이 없어요.' : status === '읽을 예정' ? '다음에 읽을 책을 담아 두면 좋아요.' : '아직 완독한 책이 없어요.'}${status === '읽을 예정' && isParent() ? ' ' + btn('+ 책 등록', 'bookForm', '', 'sm soft') : ''}</p>`}</section>`;
+  let body;
+  if (!S.books.length) {
+    body = `<section class="section"><div class="card" style="text-align:center"><img class="empty-art wide" src="assets/reading-pair.webp" alt="책을 읽는 마음이와 자람이">
+      <h3 style="margin-top:6px">아직 책장이 비어 있어요</h3>
+      <p class="muted" style="margin:4px auto 2px;max-width:26em">책을 담으면 표지가 책장에 꽂혀요. 제목이나 ISBN으로 찾아 넣으면 저자·출판사·쪽수·표지가 저절로 채워지고, 읽은 데까지 기록하면 진도와 성장기록이 함께 따라와요.</p>
+      <div class="pills" style="justify-content:center">${isParent() ? btn('+ 첫 책 등록', 'bookForm', '', 'primary') : ''}</div></div></section>`;
+  } else if (UI.bkStatus === '전체') {
+    body = ['읽는 중', '읽을 예정', '완독'].map(s => shelf(s, list.filter(b => b.status === s))).join('');
+  } else {
+    body = shelf(UI.bkStatus, list.filter(b => b.status === UI.bkStatus));
+  }
+  return `${head}${filters}${body}`;
+}
+
+function bookCard(b) {
+  const pr = bookProgress(b), child = b.child ? kidName(b.child) : '가족 공용';
+  const meta = b.author || child;
+  return `<button type="button" class="bk" data-a="bookDetail" data-id="${E(b.id)}" aria-label="${E(b.title)} 자세히 보기">
+    <span class="bk-cover"><span class="bk-ph">${E(b.title)}</span>${b.cover ? coverTag(b.cover, 'bk-img') : ''}${b.status === '완독' ? '<i class="bk-badge">완독</i>' : ''}${!b.child ? '<i class="bk-badge common">공용</i>' : ''}</span>
+    <span class="bk-title">${E(b.title)}</span>
+    <span class="bk-meta">${E(meta)}</span>
+    ${pr.total ? `<span class="bk-page">${pr.done} / ${pr.total}${pr.unit}</span>${bar(pr.done, pr.total, b.status === '완독' ? 'sage' : 'butter')}` : `<span class="bk-page">${E([b.category, b.status === '완독' ? '완독' : ''].filter(Boolean).join(' · ') || '쪽수 미입력')}</span>`}
+  </button>`;
 }
 
 /* ---------- 인쇄 ---------- */

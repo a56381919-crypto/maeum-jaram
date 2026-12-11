@@ -1,0 +1,329 @@
+{
+ "step": [
+  {
+   "name": "가족 코드 발급(회귀)",
+   "ok": true,
+   "extra": "MJ-YEBG-U49M"
+  },
+  {
+   "name": "부모 홈에 자람책장 바로가기",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "바로 하기에 + 책 등록",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "책장 화면 열림",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "빈 책장 안내",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "등록 폼에 도서·ISBN 검색칸",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "검색 결과가 뜸",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "name": "검색 API 호출됨",
+   "ok": true,
+   "extra": "['몽실언니']"
+  },
+  {
+   "name": "검색 결과로 제목·저자·출판사·ISBN·쪽수 채움",
+   "ok": true,
+   "extra": "{'title': '몽실 언니', 'author': '권정생', 'publisher': '창비', 'isbn': '9788936401092', 'pages': '300', 'category': '동화'}"
+  },
+  {
+   "name": "계획 미리보기(배정 일수)",
+   "ok": true,
+   "extra": "15일 배정 · 하루 20쪽 · 마지막 12월 31일"
+  },
+  {
+   "name": "책이 저장됨(읽는 중·계획 포함)",
+   "ok": true,
+   "extra": "{'id': 'mxis5v6btln64f', 'title': '몽실 언니', 'child': 'mxis5rfkapeq73', 'status': '읽는 중', 'pages': 300, 'courseId': 'mxis5v6bg07lgb', 'plan': {'mode': 'goal', 'start': '2026-12-11', 'goal': '2026-12-31', 'perDay': 5, 'days': [1, 2, 3, 4, 5]}}"
+  },
+  {
+   "name": "교육과정(책 읽기)이 단일 연결로 생김",
+   "ok": true,
+   "extra": "{'id': 'mxis5v6bg07lgb', 'title': '몽실 언니 읽기', 'subject': '독서', 'bookId': 'mxis5v6btln64f', 'finite': True, 'total': 300, 'initial': 0, 'tasks': 15, 'first': '2026-12-11'}"
+  },
+  {
+   "name": "책장 카드가 읽는 중에 보임",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "표지 없으면 제목으로 보여줌",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "홈 바로가기가 읽는 중 권수를 보여줌",
+   "ok": true,
+   "extra": "지금 『몽실 언니』 읽는 중\n읽은 데까지 기록하면 진도와 성장기록이 따라와요.\n읽는 중 1\n읽을 예정 0\n완독 0"
+  },
+  {
+   "name": "시간표(일간)에 책 읽기 학습",
+   "ok": true,
+   "extra": "['몽실 언니 읽기|task|1–20쪽']"
+  },
+  {
+   "name": "부모 홈 오늘 학습에 책 읽기",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "책 상세에 진도",
+   "ok": true,
+   "extra": "몽실 언니\n✕\n몽실 언니\n읽는 중\n하민\n동화\n\n권정생 · 창비 · ISBN 9788936401092\n\n0 / 300쪽 · 0%\n\n목표일 12월 31일까지 · 월·화·수·목·금요일 · 다음 12월 11일 1–20쪽\n\n"
+  },
+  {
+   "name": "마지막 쪽 기록됨",
+   "ok": true,
+   "extra": "{'lastPage': 40, 'status': '읽는 중', 'task': {'actual': 40, 'status': 'done'}, 'notes': 0}"
+  },
+  {
+   "name": "오늘 학습에 40쪽 기록",
+   "ok": true,
+   "extra": "{'actual': 40, 'status': 'done'}"
+  },
+  {
+   "name": "아직 성장기록 없음",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "상세 진도 40/300",
+   "ok": true,
+   "extra": "몽실 언니\n✕\n몽실 언니\n읽는 중\n하민\n동화\n\n권정생 · 창비 · ISBN 9788936401092\n\n40 / 300쪽 · 13%\n\n목표일 12월 31일까지 · 월·화·수·목·금요일 · 다음 12월 14일 41–60쪽\n\n읽은 데까지 기록\n독서 계획 고치기\n완독으로\n독후활동 남기기\n책 고"
+  },
+  {
+   "name": "독서 계획 시트에 방식·요일",
+   "ok": true,
+   "extra": "독서 계획 고치기\n✕\n\n몽실 언니 · 전체 300쪽\n\n독서 방식\n목표일까지 나눠 읽기\n하루 쪽수만큼\n하루 시간(분)만큼\n하루 장(챕터)만큼\n자유독서 (계획 없이)\n시작일\n목표일\n읽는 요일\n월\n화\n수\n목\n금\n토\n일\n\n15일 배정 · 마지막 12월 31일"
+  },
+  {
+   "name": "완독 처리(진도 100%)",
+   "ok": true,
+   "extra": "{'status': '완독', 'lastPage': 300, 'finished': True, 'courseStatus': '완료', 'notes': ['『몽실 언니』 완독'], 'ids': ['mxis5z8mouiem5']}"
+  },
+  {
+   "name": "연결된 계획도 완료",
+   "ok": true,
+   "extra": "완료"
+  },
+  {
+   "name": "성장기록에 완독 1건",
+   "ok": true,
+   "extra": "['『몽실 언니』 완독']"
+  },
+  {
+   "name": "완독을 다시 해도 중복 없음",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "name": "독후활동이 성장기록에 남음",
+   "ok": true,
+   "extra": "{'titles': ['『몽실 언니』 완독', '『몽실 언니』 독후활동'], 'kinds': ['독서', '독서'], 'text': '가장 기억나는 장면은 몽실이가 동생을 업고 간 길이에요.'}"
+  },
+  {
+   "name": "독후활동 고쳐 써도 한 건",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "name": "성장기록 화면에 완독·독후활동",
+   "ok": true,
+   "extra": "GROWTH JOURNAL\n성장기록\n인쇄 · PDF\n+ 기록\n주간 배움 리포트\n‹ 지난주\n다음주 ›\n12월 7일 ~ 12월 13일\n하민\n1 / 1 완료\n지우\n0 / 0 완료\n배움 이야기\n+ 기록\n하민독서\n『몽실 언니』 완독\n\n몽실이가 자라는 동안 마음이 많이 자랐어요.\n\n2026-12-"
+  },
+  {
+   "name": "가족 공용 책 등록",
+   "ok": true,
+   "extra": "{'child': '', 'status': '읽는 중', 'finite': False, 'daily': 10, 'tasks': 40, 'qty': 10}"
+  },
+  {
+   "name": "하루 쪽수 계획 = 반복 학습",
+   "ok": true,
+   "extra": "{'child': '', 'status': '읽는 중', 'finite': False, 'daily': 10, 'tasks': 40, 'qty': 10}"
+  },
+  {
+   "name": "책장에 두 권",
+   "ok": true,
+   "extra": "2"
+  },
+  {
+   "name": "가족 공용만 걸러 보기",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "완독 책만 걸러 보기",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "빈 책장은 한 줄 안내",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "ISBN 으로도 검색됨",
+   "ok": true,
+   "extra": "['몽실언니', '9788936401092']"
+  },
+  {
+   "name": "ISBN 검색이 ISBN 칸을 채움",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "기존 교재 등록 회귀",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "기존 반복 일정 회귀",
+   "ok": true,
+   "extra": "13"
+  },
+  {
+   "name": "백업에 책 포함",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "저장된 가족 데이터에도 books",
+   "ok": true,
+   "extra": "2"
+  },
+  {
+   "name": "books 없는 예전 데이터도 열림",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "예전 교재 기록 그대로",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "예전 데이터 책장은 비어 있음",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "병합에서 책이 보존됨",
+   "ok": true,
+   "extra": "{'books': 1, 'courses': 1, 'kids': 1}"
+  },
+  {
+   "name": "아이 홈에 내 책장 바로가기",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "아이 홈에 책 읽기 학습",
+   "ok": true,
+   "extra": "자람교실 · 12월 11일 (금)\n하민의 오늘\n\n작은 한 걸음도 배움이에요. 차근차근 해볼까요?\n\n마음이와 자람이가 응원해요.\n\n오늘 학습\n3\n완료\n1\n도움 요청\n0\n내 책장\n책장 열기\n내가 읽는 책\n오늘 읽은 데까지 남겨 보세요.\n읽는 중 1\n읽을 예정 0\n완독 1\n오늘의 학습\n완료가정\n몽실 언니 읽기\n독서 · 1–40쪽\n기록 고치기\n도움 요청\n가정\n정글"
+  },
+  {
+   "name": "아이 책장에 자기 책 + 가족 공용",
+   "ok": true,
+   "extra": "2"
+  },
+  {
+   "name": "아이는 책 등록 버튼 없음",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "아이도 읽은 데까지 기록 가능",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "아이 기록이 책 진도에 반영",
+   "ok": true,
+   "extra": "12"
+  },
+  {
+   "name": "아이도 교무실은 PIN 필요",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "아이패드 홈 가로 넘침 0",
+   "ok": true,
+   "extra": "{'overflow': 0, 'shortcut': True}"
+  },
+  {
+   "name": "아이패드 책장 가로 넘침 0",
+   "ok": true,
+   "extra": "{'overflow': 0, 'cards': 2, 'rows': 5}"
+  },
+  {
+   "name": "아이폰 가로 넘침 0",
+   "ok": true,
+   "extra": "{'overflow': 0}"
+  },
+  {
+   "name": "임시 가족 데이터 비움",
+   "ok": true,
+   "extra": "cleared"
+  }
+ ],
+ "console": [],
+ "page_errors": [],
+ "shots": [
+  "screenshots/books-home-parent-iphone.png",
+  "screenshots/books-empty-iphone.png",
+  "screenshots/books-search-iphone.png",
+  "screenshots/books-form-iphone.png",
+  "screenshots/books-form-top-iphone.png",
+  "screenshots/books-shelf-iphone.png",
+  "screenshots/books-schedule-iphone.png",
+  "screenshots/books-detail-iphone.png",
+  "screenshots/books-plan-iphone.png",
+  "screenshots/books-growth-iphone.png",
+  "screenshots/books-shelf-done-iphone.png",
+  "screenshots/books-home-student-iphone.png",
+  "screenshots/books-shelf-student-iphone.png",
+  "screenshots/books-home-parent-ipad.png",
+  "screenshots/books-shelf-ipad.png",
+  "screenshots/books-detail-ipad.png",
+  "screenshots/books-search-ipad.png"
+ ],
+ "measures": {
+  "ipad_shelf": {
+   "overflow": 0,
+   "cards": 2,
+   "rows": 5
+  }
+ },
+ "family": "MJ-YEBG-U49M",
+ "searches": [
+  "몽실언니",
+  "9788936401092",
+  "정글북"
+ ],
+ "console_errors": [],
+ "summary": {
+  "pass": 57,
+  "fail": 0,
+  "page_errors": []
+ }
+}
