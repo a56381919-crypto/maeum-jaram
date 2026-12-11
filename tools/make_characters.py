@@ -97,6 +97,10 @@ def save(img, name):
     print("%-26s %sx%s" % (name, img.width, img.height))
 
 
+def fit_h(img, h):
+    return img.resize((max(1, round(img.width * h / img.height)), h), Image.LANCZOS)
+
+
 def compose(items, gap=0, pad=0):
     """(이미지, x비율) 목록을 아래를 맞춰 나란히 놓는다."""
     items = sorted(items, key=lambda it: it[1])
@@ -138,8 +142,9 @@ def main():
     # 홈 히어로: 마음이 + 자람이 나란히
     pair = compose([(parts["maeumi"], 0), (parts["jarami"], 1)], gap=18 * SS)
     save(up(pair, 2.0), "hero-parent-alpha.webp")
-    # 자람교실: 연필을 든 자람이
-    save(up(parts["jarami-write"], 2.6), "hero-student-alpha.webp")
+    # 자람교실: 마음이와 함께, 연필을 든 자람이
+    mj_h = parts["maeumi"].height
+    save(up(compose([(parts["maeumi"], 0), (fit_h(parts["jarami-write"], int(mj_h * 0.86)), 1)], gap=8 * SS), 2.0), "hero-student-alpha.webp")
     # 교육과정·성장기록·휴식에서 쓰는 조합
     save(up(compose([(parts["maeumi-read"], 0), (parts["jarami-read"], 1)], gap=10 * SS), 2.0), "reading-pair.webp")
 

@@ -228,7 +228,7 @@ function homeStudent() {
       <h1>${E(k.name)}의 오늘</h1>
       <p>작은 한 걸음도 배움이에요. 차근차근 해볼까요?</p>
       <p class="heartnote">마음이와 자람이가 응원해요.</p></div>
-      <img class="hero-art" src="assets/hero-student-alpha.webp" alt="연필을 든 자람이">
+      <img class="hero-art" src="assets/hero-student-alpha.webp" alt="마음이와 연필을 든 자람이">
     </section>
     <div class="dash-summary">
       <div><small>오늘 학습</small><b>${ts.length}</b></div>

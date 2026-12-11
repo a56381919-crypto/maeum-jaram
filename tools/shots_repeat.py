@@ -19,9 +19,11 @@ a = ap.parse_args()
 ROOT = HERE if a.local else MIRROR
 if not a.local:
     os.makedirs(os.path.join(MIRROR, "assets"), exist_ok=True)
-    for f in ["index.html", "manifest.json", "assets/app.js", "assets/views.js", "assets/forms.js",
-              "assets/styles.css", "assets/icon-192.png", "assets/icon-32.png", "assets/icon-512.png",
-              "assets/apple-touch-icon.png", "assets/hero-parent-alpha.webp", "assets/hero-student-alpha.webp"]:
+    files = ["index.html", "manifest.json"] + [
+        "assets/" + f for f in sorted(os.listdir(os.path.join(HERE, "assets"))) if not f.startswith(".")
+    ]
+    for f in files:
+        os.makedirs(os.path.dirname(os.path.join(MIRROR, f)) or MIRROR, exist_ok=True)
         with urllib.request.urlopen(APEX + "/" + f, timeout=40) as r, open(os.path.join(MIRROR, f), "wb") as out:
             out.write(r.read())
     p_ = os.path.join(MIRROR, "assets/app.js")
