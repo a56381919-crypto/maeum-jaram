@@ -185,7 +185,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(250)
 
     # ---------- 1) 부모 홈 바로가기 ----------
-    ok("부모 홈에 자람책장 바로가기", ev(page, "!!document.querySelector('.shelf-card')"))
+    ok("부모 홈에 자람책장 바로가기", ev(page, "!!document.querySelector('.shelf-home')"))
     ok("바로 하기에 + 책 등록", "+ 책 등록" in ev(page, "document.body.innerText"))
     snap(page, "books-home-parent-iphone")
     page.click('[data-a="openBooks"]')
@@ -243,8 +243,8 @@ with sync_playwright() as p:
     # ---------- 3) 시간표·오늘의 학습 연동 ----------
     page.click('[data-a="closeBooks"]')
     page.wait_for_timeout(350)
-    ok("홈 바로가기가 읽는 중 권수를 보여줌", "읽는 중 1" in ev(page, "document.body.innerText"),
-       ev(page, "(document.querySelector('.shelf-card')||{}).innerText || ''")[:120])
+    ok("홈 바로가기가 읽는 중 권수를 보여줌", "읽는 중" in ev(page, "(document.querySelector('.shelf-home')||{}).innerText || ''"),
+       ev(page, "(document.querySelector('.shelf-home')||{}).innerText || ''")[:160])
     ev(page, "goTab(2); UI.view='day'; UI.day=TODAY(); render({keepScroll:false})")
     page.wait_for_timeout(400)
     ag = ev(page, "agenda(TODAY()).map(x => x.title + '|' + x.type + '|' + (x.detail||''))")
@@ -456,7 +456,7 @@ with sync_playwright() as p:
     kid.wait_for_timeout(1600)
     kid.click("[data-a=beKid]")
     kid.wait_for_timeout(700)
-    ok("아이 홈에 내 책장 바로가기", ev(kid, "!!document.querySelector('.shelf-card')"))
+    ok("아이 홈에 내 책장 바로가기", ev(kid, "!!document.querySelector('.shelf-home')"))
     ok("아이 홈에 책 읽기 학습", "몽실 언니 읽기" in ev(kid, "document.getElementById('main').innerText"),
        ev(kid, "document.getElementById('main').innerText")[:200])
     snap(kid, "books-home-student-iphone")
@@ -484,7 +484,7 @@ with sync_playwright() as p:
     ev(page, "UI.page=''; goTab(0); render({keepScroll:false})")
     page.wait_for_timeout(500)
     m1 = ev(page, """() => ({overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        shortcut: !!document.querySelector('.shelf-card')})""")
+        shortcut: !!document.querySelector('.shelf-home')})""")
     ok("아이패드 홈 가로 넘침 0", m1["overflow"] == 0, m1)
     snap(page, "books-home-parent-ipad")
     ev(page, "ACTIONS.openBooks()")

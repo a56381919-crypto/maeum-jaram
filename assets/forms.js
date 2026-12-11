@@ -222,18 +222,23 @@ FORMS.course = f => runForm(f, async (fd) => {
   const file = fd.get('photo');
   const cover = (file && file.size) ? await storePhoto(await compressPhoto(file)) : (old ? old.cover : '');
   if (editing) {
+    const prevEnd = old.end;
     Object.assign(old, o, { cover, u: Date.now() });
+    // 목표일 기준이 아닌 방식은 끝나는 날을 계산해 두므로, 고칠 때 지우지 않고 그대로 둔다
+    if (o.assign !== 'goal') old.end = prevEnd || (tasksOf(old).map(t => t.date).sort().pop() || '');
     tasksOf(old).forEach(t => { t.child = o.child; t.u = Date.now(); });
     if (old.status === '진행 중') syncRepeat(old);
     toast('교재를 고쳤어요.');
   } else {
-    const list = planDates(o, o.start, o.finite ? o.end : addD(o.start, 55));
+    const through = o.finite ? planThrough(o, o.start) : addD(o.start, 55);
+    const list = planTasks(o, o.start, through);
     if (o.finite && o.total > o.initial) need(list.length, '이 기간에는 배정할 수 있는 학습일이 없어요. 요일이나 기간을 넓혀 주세요.');
     if (o.finite && o.total === o.initial) o.status = '완료';
+    if (o.finite && list.length && assignOf(o) !== 'goal') o.end = list[list.length - 1].date;
     S.courses.push(o); pushTasks(o, list);
     if (!o.finite) o.generated = addD(o.start, 55);
     UI.subject = ''; UI.phase = '진행 중';
-    toast(`${list.length}일치 학습을 배정했어요.`);
+    toast(list.length ? `${list.length}일치 학습을 배정했어요.` : '교재를 등록했어요.');
   }
   save();
 });
@@ -257,26 +262,27 @@ FORMS.task = f => runForm(f, async (fd) => {
 FORMS.record = f => runForm(f, async (fd) => {
   const t = S.tasks.find(x => x.id === f.dataset.id); need(t, '학습을 찾지 못했어요.');
   const p = courseOf(t.course), unit = typeUnit(p);
-  const max = p.finite ? Math.min(10000, (Number(p.total) || 0) - doneQty(p) + (t.actual || 0)) : 10000;
+  const planned = Number(t.qty) || 0;
+  const max = (p && p.finite) ? Math.min(10000, (Number(p.total) || 0) - doneQty(p) + (Number(t.actual) || 0)) : 10000;
   const status = val(fd, 'status');
   const n = status === 'todo' ? 0 : num(fd, 'actual');
-  if (status !== 'todo') need(n > 0 && n <= max, `실제로 한 분량을 1~${max}${unit} 사이로 적어 주세요.`);
-  if (status === 'partial') need(n < t.qty, '계획한 만큼 다 했으면 완료를 골라 주세요.');
+  if (status !== 'todo') {
+    if (planned > 0) need(n > 0 && n <= max, `실제로 한 분량을 1~${max}${unit} 사이로 적어 주세요.`);
+    else need(n >= 0, '실제로 한 분량을 0 이상으로 적어 주세요.');
+  }
+  if (status === 'partial') need(planned > 0 && n < planned, '계획한 만큼 다 했으면 완료를 골라 주세요.');
   const picked = fd.get('photo');
   const photo = (picked && picked.size) ? await storePhoto(await compressPhoto(picked)) : '';
-  Object.assign(t, { actual: n, status, finished: n ? TODAY() : '', photo: n ? photo || t.photo : '', started: t.started || 0, u: Date.now() });
-  if (p.finite) p.status = doneQty(p) >= p.total ? '완료' : (p.status === '완료' ? '진행 중' : p.status);
-  // 자람책장 책과 이어진 학습이면 책 진도도 함께 따라간다(쪽 단위만)
-  const bk = p.bookId ? bookOf(p.bookId) : null;
-  let bookDone = false;
-  if (bk && typeUnit(p) === '쪽') {
-    const q = doneQty(p);
-    if (q > (Number(bk.lastPage) || 0)) bk.lastPage = Math.min(q, Number(bk.pages) || q);
-    if (bk.status === '읽을 예정' && q > 0) bk.status = '읽는 중';
-    if (Number(bk.pages) > 0 && bk.lastPage >= Number(bk.pages) && bk.status !== '완독') { finishBookRecord(bk, { text: '' }); bookDone = true; }
-    bk.u = Date.now();
+  Object.assign(t, {
+    actual: n, status, minutes: Math.max(0, num(fd, 'minutes')),
+    finished: status === 'done' ? TODAY() : '', photo: n ? photo || t.photo : '', started: t.started || 0, u: Date.now()
+  });
+  if (p) {
+    p.u = Date.now();
+    if (p.finite) p.status = doneQty(p) >= p.total ? '완료' : (p.status === '완료' ? '진행 중' : p.status);
   }
-  toast(bookDone ? `『${bk.title}』 완독! 성장기록에 남겼어요.` : n ? '오늘의 배움을 기록했어요. 수고했어요!' : '미완료로 되돌렸어요.');
+  const bk = syncBookFromCourse(p);
+  toast(bk && bk.status === '완독' ? `『${bk.title}』 완독! 성장기록에 남겼어요.` : n || status === 'done' ? '오늘의 배움을 기록했어요. 수고했어요!' : '미완료로 되돌렸어요.');
   save();
 });
 
@@ -423,33 +429,62 @@ FORMS.school = f => runForm(f, async (fd) => {
 /* ---------- 교재 읽기/미리보기 ---------- */
 function readCourse(fd, old) {
   const type = val(fd, 'type');
+  const assign = ASSIGN_KEYS.includes(val(fd, 'assign')) ? val(fd, 'assign') : (val(fd, 'finite') === '1' ? 'goal' : 'repeat');
+  const total = Math.max(0, num(fd, 'total')), initial = Math.max(0, num(fd, 'initial'));
   const o = {
     id: old ? old.id : UID(), u: Date.now(),
-    child: val(fd, 'child'), type, subject: need(val(fd, 'subject'), '과목을 적어 주세요.'),
+    child: val(fd, 'child'), type, assign, subject: need(val(fd, 'subject'), '과목을 적어 주세요.'),
     title: need(val(fd, 'title'), '교재 이름이나 활동 이름을 적어 주세요.'),
-    status: old ? old.status : '진행 중', finite: val(fd, 'finite') === '1',
+    status: old ? old.status : '진행 중',
     start: need(val(fd, 'start'), '시작일을 골라 주세요.'), end: val(fd, 'end'),
-    initial: num(fd, 'initial'), total: num(fd, 'total'), daily: Math.max(1, num(fd, 'daily')),
+    initial, total, daily: Math.max(1, num(fd, 'daily') || 1), weekly: Math.max(1, num(fd, 'weekly') || 1),
+    minutes: Math.max(0, num(fd, 'minutes')), memo: val(fd, 'memo'),
     days: fd.getAll('days').map(Number), link: val(fd, 'link'),
     places: (fd.getAll('places').filter(v => PLACES.includes(v))),
     generated: old ? old.generated : '', ...readSlot(fd)
   };
   if (!o.places.length) o.places = ['가정'];
   need(o.days.length, '학습 요일을 하나 이상 골라 주세요.');
-  if (o.finite) {
+  o.finite = ['goal', 'weekly', 'unit'].includes(assign) || (assign === 'daily' && o.total > 0);
+  if (!o.finite) { o.total = 0; o.initial = 0; o.end = ''; }
+  if (assign === 'goal') {
     need(o.end >= o.start && o.end <= addD(o.start, 1100), '목표일은 시작일 이후 3년 안으로 골라 주세요.');
-    need(o.total >= 1 && o.initial <= o.total, '전체 분량과 이미 마친 분량을 확인해 주세요.');
-    if (old) need(o.initial + sum(tasksOf(old), t => t.actual) <= o.total, '전체 분량은 이미 마친 분량보다 적을 수 없어요.');
-  } else { o.total = 0; o.initial = 0; o.end = ''; }
+    need(o.total >= 1, '전체 분량을 1 이상으로 적어 주세요.');
+  }
+  if (assign === 'weekly' || assign === 'unit') {
+    need(o.total >= 1, assign === 'unit' ? '전체 단원 수를 적어 주세요.' : '전체 분량을 적어 주세요.');
+    need(o.weekly >= 1, assign === 'unit' ? '매주 몇 단원씩 할지 적어 주세요.' : '일주일 목표를 1 이상으로 적어 주세요.');
+    o.end = '';
+  }
+  need(o.initial <= o.total, '전체 분량은 이미 마친 분량보다 적을 수 없어요.');
+  if (old) need(o.initial + sum(tasksOf(old), t => t.actual) <= (o.total || Infinity), '전체 분량은 이미 마친 분량보다 적을 수 없어요.');
   if (o.link) need(/^https?:\/\//.test(o.link), '링크는 http:// 또는 https://로 시작해야 해요.');
   return o;
 }
+function skipNote(p, from, to) {
+  let holiday = 0, away = 0;
+  for (let d = from; d <= to; d = addD(d, 1)) {
+    if (!Array.isArray(p.days) || !p.days.includes(wdOf(d))) continue;
+    if (pausedOn(d)) holiday++;
+    else if (awayOn(p.child, d)) away++;
+  }
+  return [holiday ? `휴일·방학 ${holiday}일 제외` : '', away ? `외부 일정 ${away}일 제외` : ''].filter(Boolean).join(' · ');
+}
 function coursePreviewText(o) {
-  const list = planDates(o, o.start, o.finite ? o.end : addD(o.start, 55));
+  const from = o.start;
+  const through = o.finite ? planThrough(o, from) : addD(from, 55);
+  const list = planTasks(o, from, through);
+  const unit = typeUnit(o);
+  if (assignOf(o) === 'free') {
+    return list.length ? `${list.length}일 동안 '자유 학습'으로 잡아 두고, 한 날 실제로 한 만큼만 기록해요.`
+      : '이 기간에는 배정할 수 있는 학습일이 없어요. 요일을 넓혀 주세요.';
+  }
   if (!list.length) return '이 기간에는 배정할 수 있는 학습일이 없어요. 요일이나 기간을 넓혀 주세요.';
-  const hi = Math.max(...list.map(t => t.qty)), lo = Math.min(...list.map(t => t.qty));
-  const unit = UNITS[TYPES.indexOf(o.type)] || '회';
-  return `${list.length}일 배정 · 하루 ${hi === lo ? hi : lo + '–' + hi}${unit} · 마지막 ${fmtMD(list[list.length - 1].date)}`;
+  const qs = list.map(t => t.qty).filter(n => n > 0);
+  const hi = qs.length ? Math.max(...qs) : 0, lo = qs.length ? Math.min(...qs) : 0;
+  const lastD = list[list.length - 1].date;
+  const skip = skipNote(o, from, lastD);
+  return `${list.length}일 배정 · ${qs.length ? `하루 ${hi === lo ? hi : lo + '–' + hi}${unit}` : '분량 없이'} · 마지막 ${fmtMD(lastD)}${skip ? ' · ' + skip : ''}`;
 }
 
 function courseForm(id, copy = false) {
@@ -457,31 +492,57 @@ function courseForm(id, copy = false) {
   const editing = !!old && !copy;
   const p = old || {
     child: UI.filter || S.kids[0]?.id || '', type: TYPES[0], subject: '', title: '', status: '진행 중',
-    finite: true, start: TODAY(), end: addD(TODAY(), 27), initial: 0, total: 30, daily: 1,
-    days: S.days, link: '', cover: '', time: '', endTime: '', order: 0, places: ['가정']
+    assign: 'goal', finite: true, start: TODAY(), end: addD(TODAY(), 27), initial: 0, total: 30, daily: 1, weekly: 5,
+    days: S.days, link: '', cover: '', time: '', endTime: '', order: 0, places: ['가정'], minutes: 0, memo: ''
   };
+  const assign = assignOf(p);
+  const unit = unitOf({ type: p.type });
   const fields = selF('아이', 'child', people(), p.child) +
     `<div class="cols">${fld('과목', 'subject', p.subject, 'text', 'maxlength="40" required placeholder="예: 국어, 수학"')}${selF('학습 유형', 'type', TYPES, p.type)}</div>` +
     fld('교재명 또는 활동 이름', 'title', p.title, 'text', 'maxlength="100" required') +
     placesF(p.places) +
-    selF('배정 방식', 'finite', [['1', '목표일까지 전체 분량 나누기'], ['0', '목표일 없이 반복하기']], p.finite ? '1' : '0') +
-    `<div class="cols">${fld('시작일', 'start', copy ? TODAY() : p.start, 'date', 'required')}${fld('목표일', 'end', copy ? addD(TODAY(), 27) : p.end, 'date')}</div>` +
-    `<div class="cols">${fld('전체 분량', 'total', p.total, 'number', 'min="1" max="10000" step="1"')}${fld('등록 전에 마친 분량', 'initial', copy ? 0 : p.initial, 'number', 'min="0" max="9999" step="1"')}</div>` +
-    fld('하루 반복 분량', 'daily', p.daily, 'number', 'min="1" max="1000" step="1"') +
-    weekdaysF(p.days) + slotF(p) +
-    fld('교재·강의 링크 (선택)', 'link', p.link, 'url', 'placeholder="https://"') +
-    picF('교재 표지 사진 (선택)') +
+    selF('배정 방식', 'assign', ASSIGNS, assign) +
+    `<p class="note" id="assignHint">${E(ASSIGN_HINT[assign] || '')}</p>` +
+    `<div class="cols">${fld('시작일', 'start', copy ? TODAY() : p.start, 'date', 'required')}<label id="fEndWrap">목표일<input type="date" name="end" value="${E(copy ? addD(TODAY(), 27) : (p.end || ''))}"></label></div>` +
+    `<div class="cols"><label id="fTotalWrap">전체 분량<span class="field-row"><input type="number" name="total" value="${E(p.total || '')}" min="0" max="10000" step="1"><small class="muted" id="fTotalUnit">${E(unit)}</small></span></label>
+      <label id="fInitWrap">등록 전에 마친 분량<input type="number" name="initial" value="${E(copy ? 0 : (p.initial || 0))}" min="0" max="9999" step="1"></label></div>` +
+    `<label id="fDailyWrap">하루 분량<span class="field-row"><input type="number" name="daily" value="${E(p.daily || 1)}" min="1" max="1000" step="1"><small class="muted" id="fDailyUnit">${E(unit)}</small></span></label>` +
+    `<label id="fWeeklyWrap">일주일 목표<span class="field-row"><input type="number" name="weekly" value="${E(p.weekly || 5)}" min="1" max="1000" step="1"><small class="muted" id="fWeeklyUnit">${E(unit)}</small></span></label>` +
+    weekdaysF(p.days) + slotF(p, false) +
+    `<details class="adv" id="courseAdv"><summary>고급 설정 · 순서 번호 · 예상 학습 시간 · 링크 · 표지</summary>
+      <div class="adv-body">
+        ${fld('순서 번호 (선택)', 'order', p.order || '', 'number', 'min="1" max="999"')}
+        ${fld('예상 학습 시간 (분)', 'minutes', p.minutes || '', 'number', 'min="0" max="600" step="5" placeholder="예: 25"')}
+        ${fld('교재·강의 링크 (선택)', 'link', p.link, 'url', 'placeholder="https://"')}
+        ${picF('교재 표지 사진 (선택)')}
+        ${areaF('교재 메모 (선택)', 'memo', p.memo || '')}
+      </div></details>` +
     `<div class="note" id="courseCalc" aria-live="polite">입력한 값으로 배정 결과를 보여 드려요.</div>`;
   formSheet(editing ? '교재·활동 고치기' : copy ? '교재·계획 복제' : '교재·활동 더하기', fields, editing ? '저장' : '계획 등록', 'course', {
     onMount: d => {
       const f = d.querySelector('form');
       if (editing) f.dataset.id = p.id;
-      const calc = f.querySelector('#courseCalc');
+      const calc = f.querySelector('#courseCalc'), hint = f.querySelector('#assignHint');
       const show = () => {
-        const finite = f.elements.finite.value === '1';
-        ['end', 'total', 'initial'].forEach(n => { const el = f.elements[n]; el.disabled = !finite; el.closest('label').style.display = finite ? '' : 'none'; });
-        f.elements.daily.disabled = finite; f.elements.daily.closest('label').style.display = finite ? 'none' : '';
-        if (editing && calc) { calc.textContent = '기존 일정과 기록은 그대로 둬요. 남은 분량은 교재 관리 → 남은 진도 재배정에서 다시 나눌 수 있어요.'; return; }
+        const m = f.elements.assign.value;
+        const u = unitOf({ type: f.elements.type.value });
+        hint.textContent = ASSIGN_HINT[m] || '';
+        const hasTotal = m === 'goal' || m === 'daily' || m === 'weekly' || m === 'unit';
+        const needEnd = m === 'goal';
+        f.querySelector('#fEndWrap').style.display = needEnd ? '' : 'none';
+        f.elements.end.disabled = !needEnd;
+        f.querySelector('#fTotalWrap').style.display = hasTotal ? '' : 'none';
+        f.elements.total.disabled = !hasTotal;
+        f.querySelector('#fTotalUnit').textContent = m === 'unit' ? '단원' : u;
+        f.querySelector('#fInitWrap').style.display = hasTotal ? '' : 'none';
+        f.elements.initial.disabled = !hasTotal;
+        f.querySelector('#fDailyWrap').style.display = (m === 'daily' || m === 'repeat') ? '' : 'none';
+        f.elements.daily.disabled = !(m === 'daily' || m === 'repeat');
+        f.querySelector('#fDailyUnit').textContent = u;
+        f.querySelector('#fWeeklyWrap').style.display = (m === 'weekly' || m === 'unit') ? '' : 'none';
+        f.elements.weekly.disabled = !(m === 'weekly' || m === 'unit');
+        f.querySelector('#fWeeklyUnit').textContent = m === 'unit' ? '단원' : u;
+        if (editing) { calc.textContent = '기존 일정과 기록은 그대로 둬요. 남은 분량은 교재 관리 → 남은 진도 재배정에서 다시 나눌 수 있어요.'; return; }
         try { calc.textContent = coursePreviewText(readCourse(new FormData(f), null)); }
         catch (e) { calc.textContent = e.message; }
       };
@@ -501,27 +562,54 @@ function taskEditSheet(t) {
   });
 }
 function recordSheet(t) {
-  const p = courseOf(t.course), unit = typeUnit(p);
-  formSheet('학습 기록 남기기', `<p class="muted" style="font-size:13px">${E(p.title)} · 계획 ${E(descOf(t))}</p>` +
+  const p = courseOf(t.course), unit = typeUnit(p), planned = Number(t.qty) || 0;
+  formSheet(t.status === 'done' ? '학습 기록 고치기' : '상세 학습 기록',
+    `<p class="muted" style="font-size:13px">${E(taskTitle(t))} · 계획 ${E(descOf(t))}</p>` +
     selF('학습 상태', 'status', [['done', '완료'], ['partial', '일부 완료'], ['todo', '미완료로 되돌리기']], t.status === 'todo' ? 'done' : t.status) +
-    fld(`실제로 한 분량 (${unit})`, 'actual', t.actual || Math.min(t.qty, (Number(p.total) || t.qty) - doneQty(p) + (t.actual || 0)), 'number', 'min="1" max="10000" step="1"') +
+    fld(`실제로 한 분량 (${unit})`, 'actual', t.actual || planned, 'number', 'min="0" max="10000" step="1"') +
+    fld('학습 시간 (분, 선택)', 'minutes', t.minutes || '', 'number', 'min="0" max="600" step="5"') +
     picF('인증 사진 (선택)') +
-    (t.started ? `<small class="muted">시작 ${new Date(t.started).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })} · ${Math.max(0, Math.floor((Date.now() - t.started) / 60000))}분 지남</small>` : '') +
-    `<p class="note">일부만 했다면 실제로 끝낸 만큼만 적어 주세요.</p>`, '기록 저장', 'record', {
-    onMount: d => {
-      const f = d.querySelector('form'); f.dataset.id = t.id;
-      const show = () => { f.elements.actual.disabled = f.elements.status.value === 'todo'; };
-      f.addEventListener('change', show); show();
-    }
-  });
+    `<div class="pills"><button type="button" class="sm soft" data-a="request" data-id="${E(t.id)}">질문 · 도움 요청</button>${p && p.link ? `<a class="chip line" href="${E(p.link)}" target="_blank" rel="noopener">교재 열기 ↗</a>` : ''}</div>` +
+    (t.started ? `<small class="muted">시작 ${new Date(t.started).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</small>` : '') +
+    `<p class="note">체크 한 번으로도 완료할 수 있어요. 일부만 했거나 인증 사진·학습 시간을 남기고 싶을 때만 여기에서 적어 주세요.</p>`,
+    '기록 저장', 'record', {
+      onMount: d => {
+        const f = d.querySelector('form'); f.dataset.id = t.id;
+        const show = () => { f.elements.actual.disabled = f.elements.status.value === 'todo'; };
+        f.addEventListener('change', show); show();
+      }
+    });
 }
 function requestSheet(t) {
-  formSheet('부모님께 도움 요청', `<p class="muted" style="font-size:13px">${E(taskName(t))}</p>` +
+  formSheet('부모님께 도움 요청', `<p class="muted" style="font-size:13px">${E(taskTitle(t))}</p>` +
     selF('무엇을 도와드릴까요?', 'kind', ['질문', '채점 요청', '어려웠어요'], '질문') +
     areaF('질문이나 확인받고 싶은 부분', 'text'), '요청 남기기', 'request', {
     onMount: d => { d.querySelector('form').dataset.id = t.id; }
   });
 }
+function personalSheet(childId) {
+  const k = kidOf(childId) || selectedKid();
+  formSheet('개인 학습 추가',
+    `<p class="muted" style="font-size:13px">${E(k ? k.name : '')} · 오늘의 학습에 내가 정한 학습을 더해요.</p>` +
+    fld('무엇을 공부할까요?', 'title', '', 'text', 'maxlength="60" required placeholder="예: 일기 쓰기, 수학 문제 5개"') +
+    `<div class="cols">${fld('예상 시간 (분, 선택)', 'minutes', '', 'number', 'min="0" max="300" step="5"')}${fld('한 날 분량 (선택)', 'qty', '', 'number', 'min="0" max="999" step="1"')}</div>` +
+    `<p class="note">추가한 학습은 오늘의 학습에 바로 보이고, 체크하면 오늘 한 것으로 남아요. 부모님 기기에도 함께 보여요.</p>`,
+    '추가하기', 'personal', { onMount: d => { d.querySelector('form').dataset.id = childId || (k ? k.id : ''); } });
+}
+FORMS.personal = f => runForm(f, async (fd) => {
+  const child = f.dataset.id || UI.studentId || (S.kids[0] || {}).id;
+  need(child, '아이를 먼저 등록해 주세요.');
+  const title = need(val(fd, 'title'), '무엇을 공부할지 적어 주세요.');
+  const list = todayTasks().filter(t => t.child === child);
+  const maxSeq = list.reduce((n, t) => Math.max(n, Number(t.seq) || 0), 0);
+  S.tasks.push({
+    id: UID(), u: Date.now(), course: '', child, date: TODAY(), qty: Math.max(0, num(fd, 'qty')), actual: 0,
+    status: 'todo', time: '', endTime: '', order: 0, seq: maxSeq + 1, label: title, personal: 1,
+    minutes: Math.max(0, num(fd, 'minutes')), photo: '', started: 0, finished: ''
+  });
+  toast('오늘의 학습에 더했어요.');
+  save();
+});
 function replySheet(r) {
   formSheet('아이에게 답하기', `<p class="muted" style="font-size:13px">${E(kidName(r.child))} · ${E(r.title)} · ${E(r.kind)}</p>
     <p style="margin:6px 0 2px">${E(r.text)}</p>` + areaF('답', 'reply'), '답 보내기', 'reply', {
@@ -644,52 +732,65 @@ function schoolSheet() {
 }
 
 /* ---------- 재배정 ---------- */
-function replanSheet(p) {
-  const pending = tasksOf(p).filter(t => t.status !== 'done');
-  const unstarted = t => t.status === 'todo' && !t.actual;
-  const keep = new Set(tasksOf(p).filter(t => !unstarted(t)).map(t => t.date));
-  const qtys = pending.map(t => t.qty).filter(n => n > 0).sort((a, b) => a - b);
-  const pace = p.finite ? Math.max(1, qtys[Math.floor(qtys.length / 2)] || 1) : p.daily;
-  const unit = typeUnit(p), rest = p.finite ? remainQty(p) : 0;
-  const late = pending.filter(t => t.date < TODAY()).length;
-  const optionsOf = fd => {
-    const from = val(fd, 'from');
-    if (!from || from < TODAY()) throw new Error('오늘 이후의 다시 시작할 날을 골라 주세요.');
-    const sumQ = xs => sum(xs, x => x.qty);
-    if (!p.finite) return { repeat: { list: planDates(p, from, addD(from, 55), 'fit', 1, keep), goal: addD(from, 55) } };
-    const fit = () => {
-      if (!p.end || p.end < from) return { error: '목표일이 이미 지나 이 방식으로는 배정할 수 없어요.' };
+const replanUnstarted = t => t.status === 'todo' && !t.actual;
+function replanKeep(p) { return new Set(tasksOf(p).filter(t => !replanUnstarted(t)).map(t => t.date)); }
+function replanPace(p) {
+  const qs = tasksOf(p).filter(t => t.status !== 'done').map(t => t.qty).filter(n => n > 0).sort((a, b) => a - b);
+  return Math.max(1, p.finite ? (qs[Math.floor(qs.length / 2)] || p.daily || 1) : (p.daily || 1));
+}
+/* 배정 방식마다 남은 분량을 다시 나누는 계산 — 목표일을 지키거나, 하루 분량·주간 목표 그대로, 또는 끝나는 날을 직접 */
+function replanList(p, mode, from, end, pace) {
+  const keep = replanKeep(p), rest = p.finite ? remainQty(p) : 0;
+  const sumQ = xs => sum(xs, x => x.qty);
+  const lastOf = l => (l.length ? l[l.length - 1].date : '');
+  const am = assignOf(p);
+  if (!p.finite) return { list: planTasks(p, from, addD(from, 55), keep), goal: addD(from, 55) };
+  if (am === 'goal') {
+    if (mode === 'fit') {
+      if (!p.end || p.end < from) throw new Error('목표일이 이미 지나 이 방식으로는 배정할 수 없어요.');
       const list = planDates(p, from, p.end, 'fit', 1, keep);
-      return sumQ(list) === rest ? { list, goal: p.end } : { error: '목표일까지 배정할 학습일이 모자라요.' };
-    };
-    const byPace = () => {
+      if (sumQ(list) !== rest) throw new Error('목표일까지 배정할 학습일이 모자라요.');
+      return { list, goal: p.end };
+    }
+    if (mode === 'pace') {
       const list = planDates(p, from, p.end, 'pace', pace, keep);
-      const last = list.length ? list[list.length - 1].date : p.end;
-      return sumQ(list) === rest ? { list, goal: last > p.end ? last : p.end } : { error: '지금 하루 분량으로는 날짜가 모자라요.' };
-    };
-    const manual = () => {
-      const end = val(fd, 'end'), n = num(fd, 'pace');
-      if (!end || end < from || end > addD(from, 1100) || n < 1) return { error: '목표일과 하루 분량을 골라 주세요.' };
-      const list = planDates(p, from, end, 'pace', n, keep).filter(x => x.date <= end);
-      return sumQ(list) === rest ? { list, goal: end } : { error: '이 하루 분량으로는 목표일까지 끝낼 수 없어요.' };
-    };
-    return { fit: fit(), pace: byPace(), manual: manual() };
-  };
+      if (sumQ(list) !== rest) throw new Error('지금 하루 분량으로는 날짜가 모자라요.');
+      return { list, goal: lastOf(list) > p.end ? lastOf(list) : p.end };
+    }
+    if (!end || end < from || end > addD(from, 1100)) throw new Error('새 목표일을 골라 주세요.');
+    const list = planDates(p, from, end, 'pace', pace, keep).filter(x => x.date <= end);
+    if (sumQ(list) !== rest) throw new Error('이 하루 분량으로는 목표일까지 끝낼 수 없어요.');
+    return { list, goal: end };
+  }
+  if (am === 'daily') {
+    const e = end && end >= from ? end : addD(from, 1100);
+    const list = planDates(p, from, e, 'pace', pace, keep).filter(x => x.date <= e);
+    if (sumQ(list) !== rest) throw new Error('이 하루 분량으로는 남은 분량을 다 나누지 못해요.');
+    return { list, goal: lastOf(list) || p.end };
+  }
+  const list = planTasks(p, from, addD(from, 1100), keep);
+  if (!list.length || sumQ(list) !== rest) throw new Error('지금 방식으로는 남은 분량을 다 나누지 못해요. 주간 목표나 요일을 확인해 주세요.');
+  return { list, goal: lastOf(list) };
+}
+function replanSheet(p) {
+  const am = assignOf(p), unit = typeUnit(p);
+  const pace = replanPace(p);
+  const rest = p.finite ? remainQty(p) : 0;
+  const late = tasksOf(p).filter(t => t.status !== 'done' && t.date < TODAY()).length;
+  const opts = am === 'goal' ? [['fit', '목표일 유지'], ['pace', '하루 분량 유지'], ['manual', '직접 정하기']]
+    : am === 'daily' ? [['pace', '하루 분량대로'], ['manual', '끝나는 날 정하기']]
+      : [['auto', am === 'weekly' ? '주간 목표대로' : am === 'unit' ? '단원별로 다시' : '지금 방식대로']];
   const describe = r => {
     if (r.error) return r.error;
-    if (!r.list.length) return '배정할 날이 없어요.';
-    const qs = r.list.map(x => x.qty), lo = Math.min(...qs), hi = Math.max(...qs);
-    return `${r.list.length}일 · 하루 ${lo === hi ? hi : lo + '~' + hi}${unit} · 마지막 ${fmtMD(r.list[r.list.length - 1].date)}`;
+    if (!r.list || !r.list.length) return '배정할 날이 없어요.';
+    const qs = r.list.map(x => x.qty).filter(n => n > 0), lo = qs.length ? Math.min(...qs) : 0, hi = qs.length ? Math.max(...qs) : 0;
+    return `${r.list.length}일 · ${qs.length ? `하루 ${lo === hi ? hi : lo + '~' + hi}${unit}` : '분량 없이'} · 마지막 ${fmtMD(r.list[r.list.length - 1].date)}`;
   };
-  openSheet('남은 진도 재배정', `<p class="muted" style="font-size:13px">${E(p.title)} · ${p.finite ? `남은 분량 ${rest}${unit} · 지금 하루 약 ${pace}${unit}` : '목표일 없이 반복하는 학습'}${late ? ` · 지나간 미완료 ${late}건` : ''}</p>
+  openSheet('남은 진도 재배정', `<p class="muted" style="font-size:13px">${E(p.title)} · ${E(assignLabel(p))} · ${p.finite ? `남은 분량 ${rest}${unit}` : '기간 없이 이어 가는 학습'}${late ? ` · 지나간 미완료 ${late}건` : ''}</p>
     <form data-form="replan" novalidate style="margin-top:10px">
       ${fld('다시 시작하는 날', 'from', TODAY(), 'date', 'required')}
-      ${p.finite ? `<div class="compare" style="display:grid;gap:8px">
-        <label style="border:1px solid var(--line);border-radius:12px;padding:10px"><span><input type="radio" name="mode" value="fit" checked> 목표일 유지</span><small class="muted" id="pv-fit"></small></label>
-        <label style="border:1px solid var(--line);border-radius:12px;padding:10px"><span><input type="radio" name="mode" value="pace"> 하루 분량 유지</span><small class="muted" id="pv-pace"></small></label>
-        <label style="border:1px solid var(--line);border-radius:12px;padding:10px"><span><input type="radio" name="mode" value="manual"> 직접 정하기</span><small class="muted" id="pv-manual"></small></label>
-      </div>
-      <div class="cols" id="manualFields">${fld('새 목표일', 'end', p.end, 'date')}${fld('하루 분량', 'pace', pace, 'number', 'min="1" max="10000"')}</div>` : ''}
+      <div class="compare" style="display:grid;gap:8px">${opts.map(([v, t], i) => `<label style="border:1px solid var(--line);border-radius:12px;padding:10px"><span><input type="radio" name="mode" value="${v}" ${i === 0 ? 'checked' : ''}> ${E(t)}</span><small class="muted" id="pv-${v}"></small></label>`).join('')}</div>
+      <div class="cols" id="manualFields">${fld('목표일 또는 끝나는 날', 'end', p.end || addD(TODAY(), 20), 'date')}${fld('하루 분량', 'pace', pace, 'number', 'min="1" max="10000"')}</div>
       <p class="note" id="replanCalc" aria-live="polite"></p>
       <p class="form-err" role="alert"></p>
       <div class="dialog-foot"><button type="button" data-a="close">취소</button><button type="submit" class="primary">이 계획으로 적용</button></div>
@@ -700,16 +801,21 @@ function replanSheet(p) {
       const calc = d.querySelector('#replanCalc');
       const refresh = () => {
         const fd = new FormData(f);
-        const mode = p.finite ? val(fd, 'mode') || 'fit' : 'repeat';
+        const mode = val(fd, 'mode') || opts[0][0];
         const manual = d.querySelector('#manualFields');
-        if (manual) manual.style.display = mode === 'manual' ? '' : 'none';
+        if (manual) manual.style.display = (mode === 'manual' || (mode === 'pace' && am === 'daily')) ? '' : 'none';
+        let bad = '';
+        opts.forEach(([v]) => {
+          let r;
+          try { r = replanList(p, v, val(fd, 'from'), val(fd, 'end'), num(fd, 'pace') || pace); }
+          catch (e) { r = { error: e.message }; }
+          const el = d.querySelector('#pv-' + v); if (el) el.textContent = describe(r);
+        });
         try {
-          const r = optionsOf(fd);
-          if (p.finite) ['fit', 'pace', 'manual'].forEach(k => { const el = d.querySelector('#pv-' + k); if (el) el.textContent = describe(r[k]); });
-          const pick = r[mode];
-          calc.textContent = pick.error || `${describe(pick)}. 완료한 기록은 남기고 휴일은 건너뛰어요.`;
-          f.querySelector('[type=submit]').disabled = !!pick.error || !pick.list.length;
-        } catch (e) { calc.textContent = e.message; f.querySelector('[type=submit]').disabled = true; }
+          const pick = replanList(p, mode, val(fd, 'from'), val(fd, 'end'), num(fd, 'pace') || pace);
+          calc.textContent = `${describe(pick)}. 완료한 기록은 남기고 휴일·외부 일정은 건너뛰어요.`;
+          f.querySelector('[type=submit]').disabled = !pick.list.length;
+        } catch (e) { bad = e.message; calc.textContent = bad; f.querySelector('[type=submit]').disabled = true; }
       };
       f.addEventListener('input', refresh); f.addEventListener('change', refresh); refresh();
     }
@@ -717,34 +823,12 @@ function replanSheet(p) {
 }
 FORMS.replan = f => runForm(f, async (fd) => {
   const p = courseOf(f.dataset.id); need(p, '교재를 찾지 못했어요.');
-  const pending = tasksOf(p).filter(t => t.status !== 'done');
-  const unstarted = t => t.status === 'todo' && !t.actual;
-  const keep = new Set(tasksOf(p).filter(t => !unstarted(t)).map(t => t.date));
-  const qtys = pending.map(t => t.qty).filter(n => n > 0).sort((a, b) => a - b);
-  const pace = p.finite ? Math.max(1, qtys[Math.floor(qtys.length / 2)] || 1) : p.daily;
-  const rest = p.finite ? remainQty(p) : 0;
   const from = val(fd, 'from');
   need(from >= TODAY(), '오늘 이후의 날을 골라 주세요.');
-  const sumQ = xs => sum(xs, x => x.qty);
-  let pick;
-  if (!p.finite) pick = { list: planDates(p, from, addD(from, 55), 'fit', 1, keep), goal: addD(from, 55) };
-  else {
-    const mode = val(fd, 'mode') || 'fit';
-    if (mode === 'fit') {
-      const list = planDates(p, from, p.end, 'fit', 1, keep);
-      pick = { list, goal: p.end };
-    } else if (mode === 'pace') {
-      const list = planDates(p, from, p.end, 'pace', pace, keep);
-      const last = list.length ? list[list.length - 1].date : p.end;
-      pick = { list, goal: last > p.end ? last : p.end };
-    } else {
-      const end = need(val(fd, 'end'), '새 목표일을 골라 주세요.'), n = num(fd, 'pace');
-      pick = { list: planDates(p, from, end, 'pace', n, keep).filter(x => x.date <= end), goal: end };
-    }
-    need(sumQ(pick.list) === rest, '이 계획으로는 남은 분량을 다 배정하지 못해요. 다른 방식을 골라 주세요.');
-  }
-  const meta = new Map(tasksOf(p).filter(unstarted).map(t => [t.date, t]));
-  S.tasks = S.tasks.filter(t => t.course !== p.id || !unstarted(t));
+  const mode = val(fd, 'mode') || 'auto';
+  const pick = replanList(p, mode, from, val(fd, 'end'), num(fd, 'pace') || replanPace(p));
+  const meta = new Map(tasksOf(p).filter(replanUnstarted).map(t => [t.date, t]));
+  S.tasks = S.tasks.filter(t => t.course !== p.id || !replanUnstarted(t));
   tasksOf(p).filter(t => t.status === 'partial').forEach(t => { t.qty = t.actual; t.u = Date.now(); });
   pushTasks(p, pick.list.map(x => { const o = meta.get(x.date); return o ? { ...x, time: o.time, endTime: o.endTime, order: o.order, label: o.label } : x; }));
   if (p.finite) p.end = pick.goal; else p.generated = pick.goal;
@@ -847,6 +931,7 @@ function bookPlanSpec(b, plan) {
     subject: '독서', title: `${b.title} 읽기`, status: '진행 중',
     finite: mode === 'goal', start: clean.start, end: mode === 'goal' ? clean.goal : '',
     initial, total: mode === 'goal' ? total : 0, daily: clean.perDay, days: clean.days,
+    assign: mode === 'goal' ? 'goal' : 'daily', weekly: 0, minutes: 0, memo: '',
     link: '', cover: '', places: ['가정'], generated: '', time: '', endTime: '', order: 0
   };
   let list = [];
@@ -1145,7 +1230,7 @@ FORMS.bookReview = f => runForm(f, async (fd) => {
 /* ---------- 관리 메뉴·설정 ---------- */
 function courseMenuSheet(p) {
   const pending = tasksOf(p).filter(t => t.status !== 'done').length;
-  openSheet(p.title, `<p class="muted" style="font-size:13px">${E(kidName(p.child))} · ${E(p.subject)} · ${E(p.type)} · ${p.finite ? `남은 ${remainQty(p)}${typeUnit(p)}` : '반복 학습'} · 예정 ${pending}건</p>
+  openSheet(p.title, `<p class="muted" style="font-size:13px">${E(kidName(p.child))} · ${E(p.subject)} · ${E(assignLabel(p))} · ${p.finite ? `남은 ${remainQty(p)}${typeUnit(p)}` : (assignOf(p) === 'free' ? '자유 학습' : '반복 학습')} · 예정 ${pending}건${p.minutes ? ` · 약 ${p.minutes}분` : ''}</p>
     <div class="pills" style="margin-top:14px">
       ${btn('고치기', 'courseForm', p.id, 'soft')}${btn('계획 복제', 'copyCourse', p.id)}
       ${btn('남은 진도 재배정', 'replan', p.id)}${btn(p.status === '일시중단' ? '다시 진행' : '일시중단', 'pause', p.id)}
@@ -1270,8 +1355,33 @@ const ACTIONS = {
   removeCourse: id => { const p = courseOf(id); if (!p) return; confirmDialog('교재를 지울까요?', `「${p.title}」의 일정과 학습 기록이 함께 지워져요. 되돌릴 수 없어요.`, '지우기', () => { const bk = p.bookId ? bookOf(p.bookId) : null; removeRec('courses', id); S.tasks = S.tasks.filter(t => t.course !== id); if (bk) { bk.courseId = ''; bk.u = Date.now(); } toast('교재를 지웠어요.'); save(); }, true); },
   taskEdit: id => taskEditSheet(S.tasks.find(t => t.id === id)),
   record: id => recordSheet(S.tasks.find(t => t.id === id)),
-  request: id => requestSheet(S.tasks.find(t => t.id === id)),
+  request: id => requestSheet(S.tasks.find(x => x.id === id)),
   start: id => { const t = S.tasks.find(x => x.id === id); t.started = Date.now(); t.u = Date.now(); toast('학습 시작! 화이팅이에요.'); save({ keepScroll: true }); },
+  /* 원터치 완료·완료 취소 */
+  toggleDone: id => {
+    const t = S.tasks.find(x => x.id === id); if (!t) return;
+    const wasDone = t.status === 'done';
+    if (wasDone) { undotask(t); toast('완료를 취소했어요.'); }
+    else {
+      completeTask(t);
+      const bk = t.course ? bookOf(courseOf(t.course)?.bookId) : null;
+      toast(bk && bk.status === '완독' ? `『${bk.title}』 완독! 성장기록에 남겼어요.` : '완료! 오늘도 수고했어요.');
+    }
+    save({ keepScroll: true });
+  },
+  /* 오늘의 학습 순서 바꾸기 — 아이가 누르는 위/아래 */
+  moveTask: id => {
+    const [tid, dir] = String(id).split('|');
+    const list = todayTasks().map(t => t.id);
+    const i = list.indexOf(tid), j = dir === 'up' ? i - 1 : i + 1;
+    if (i < 0 || j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j], list[i]];
+    list.forEach((xid, k) => { const t = S.tasks.find(x => x.id === xid); if (t) { t.seq = k + 1; t.u = Date.now(); } });
+    toast(dir === 'up' ? '위로 옮겼어요.' : '아래로 옮겼어요.');
+    save({ keepScroll: true });
+  },
+  personalForm: id => personalSheet(id),
+  openBk: id => { UI.page = 'books'; UI.bkStatus = BOOK_STATUS.includes(id) ? id : '전체'; UI.bkQuery = ''; saveLocalOnly(); render({ keepScroll: false }); },
   requestDetail: id => {
     const r = S.requests.find(x => x.id === id); if (!r) return;
     openSheet(`${kidName(r.child)} · ${r.kind}`, `<h3>${E(r.title)}</h3><p style="margin:8px 0 4px">${E(r.text)}</p><small class="muted">${E(r.date)}</small>
@@ -1281,7 +1391,7 @@ const ACTIONS = {
   closeReq: id => { const r = S.requests.find(x => x.id === id); if (r) { r.closed = true; r.u = Date.now(); closeSheet(); toast('확인했어요.'); save(); } },
   agendaDetail: key => {
     const [type, id] = key.split(':');
-    if (type === 'task') { const t = S.tasks.find(x => x.id === id); if (t) { const p = courseOf(t.course); openSheet('학습 자세히', `<article class="task">${`<div class="task-title">${E(taskName(t))}</div><div class="task-meta">${E([kidName(t.child), timeRange(t), placesOf(p).join('·'), descOf(t), t.status === 'done' ? '완료' : '예정'].filter(Boolean).join(' · '))}</div>`}</article><div class="pills" style="margin-top:12px">${isParent() ? btn('이날 학습 조정', 'taskEdit', t.id, 'sm') : btn('학습 기록', 'record', t.id, 'primary sm')}${btn('기록 보기', 'goto', 3, 'sm ghost')}</div>`); } }
+    if (type === 'task') { const t = S.tasks.find(x => x.id === id); if (t) { const p = courseOf(t.course); openSheet('학습 자세히', `<article class="task">${`<div class="task-title">${E(taskName(t))}</div><div class="task-meta">${E([kidName(t.child), timeRange(t), placesOf(p).join('·'), descOf(t), taskMinLabel(t), t.status === 'done' ? '완료' : '예정'].filter(Boolean).join(' · '))}</div>`}</article><div class="pills" style="margin-top:12px">${isParent() ? btn('이날 학습 조정', 'taskEdit', t.id, 'sm') : btn('학습 기록', 'record', t.id, 'primary sm')}${btn('기록 보기', 'goto', 3, 'sm ghost')}</div>`); } }
     else { const e = S.events.find(x => x.id === id); if (e) openSheet('일정 자세히', `<h3>${E(e.title)}</h3><p class="muted">${E([fmtKR(e.date), timeRange(e), e.child ? kidName(e.child) : e.kind, e.note].filter(Boolean).join(' · '))}</p>${e.series ? `<p class="muted" style="font-size:13px">↻ ${E(repeatLabel(e))} 반복 · ${E(e.until)}까지</p>` : ''}<div class="pills" style="margin-top:12px">${isParent() ? btn('고치기', 'eventForm', e.id, 'sm') : ''}</div>`); }
   },
   eventForm: id => eventSheet(id),
@@ -1362,6 +1472,21 @@ document.addEventListener('submit', e => {
   if (!handler) return;
   e.preventDefault();
   handler(f);
+});
+/* 찾기 칸은 글자를 칠 때마다 바로 걸러 준다(포커스는 그대로) */
+let findTimer = null;
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (!t || !t.dataset || !t.dataset.u || t.type !== 'search') return;
+  const key = t.dataset.u, v = t.value;
+  clearTimeout(findTimer);
+  findTimer = setTimeout(() => {
+    UI[key] = v;
+    saveLocalOnly();
+    render({ keepScroll: true });
+    const el = document.querySelector(`input[data-u="${key}"]`);
+    if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(v.length, v.length); } catch (err) { } }
+  }, 220);
 });
 document.addEventListener('change', async e => {
   const t = e.target;

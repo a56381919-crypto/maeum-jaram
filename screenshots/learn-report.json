@@ -1,0 +1,373 @@
+{
+ "step": [
+  {
+   "name": "가족 코드 발급(회귀)",
+   "ok": true,
+   "extra": "MJ-6FMU-5GGR"
+  },
+  {
+   "name": "부모 홈에 자람책장 카드",
+   "ok": true,
+   "extra": "{'text': '자람책장\\n\\n책과 함께 자라는 나의 세상\\n\\n0권\\n읽을 예정\\n0권\\n읽는 중\\n0권\\n완독\\n지금 읽고 있어요\\n\\n읽을 책을 담으면 시간표와 성장기록에 함께 이어져요.\\n\\n책장 전체 보기 ›', 'img': True, 'stats': 3, 'rows': 0}"
+  },
+  {
+   "name": "카드에 제목·부제·책 읽는 두 캐릭터",
+   "ok": true,
+   "extra": "자람책장\n\n책과 함께 자라는 나의 세상\n\n0권\n읽을 예정\n0권\n읽는 중\n0권\n완독\n지금 읽고 있어요\n\n읽을 책을 담으면 시간표와 성장기록에 함께"
+  },
+  {
+   "name": "3칸 요약(읽을 예정·읽는 중·완독)",
+   "ok": true,
+   "extra": "자람책장\n\n책과 함께 자라는 나의 세상\n\n0권\n읽을 예정\n0권\n읽는 중\n0권\n완독\n지금 읽고 있어요\n\n읽을 책을 담으면 시간표와 성장기록에 함께 이어져요.\n\n책장 전체 보기 ›"
+  },
+  {
+   "name": "기본 항목(아이·과목·교재명·시작일·하는 곳)이 먼저 보임",
+   "ok": true,
+   "extra": "{'basic': True, 'adv': True, 'advClosed': True, 'opts': ['goal', 'daily', 'weekly', 'unit', 'repeat', 'free'], 'advFields': True, 'orderInAdv': True, 'places': 4}"
+  },
+  {
+   "name": "고급 설정은 접힌 채로 따로",
+   "ok": true,
+   "extra": "{'basic': True, 'adv': True, 'advClosed': True, 'opts': ['goal', 'daily', 'weekly', 'unit', 'repeat', 'free'], 'advFields': True, 'orderInAdv': True, 'places': 4}"
+  },
+  {
+   "name": "배정 방식 6가지",
+   "ok": true,
+   "extra": "['goal', 'daily', 'weekly', 'unit', 'repeat', 'free']"
+  },
+  {
+   "name": "목표일 기준 교재 배정",
+   "ok": true,
+   "extra": "{'assign': 'goal', 'finite': True, 'minutes': 25, 'tasks': 21, 'today': 'mxj620k23zbi3w', 'qty': 3, 'sum': 54, 'end': '2026-12-29'}"
+  },
+  {
+   "name": "목표일 기준: 전체 분량을 학습일에 나눔",
+   "ok": true,
+   "extra": "54"
+  },
+  {
+   "name": "예상 학습 시간이 학습에 내려감",
+   "ok": true,
+   "extra": "{'assign': 'goal', 'finite': True, 'minutes': 25, 'tasks': 21, 'today': 'mxj620k23zbi3w', 'qty': 3, 'sum': 54, 'end': '2026-12-29'}"
+  },
+  {
+   "name": "하루 분량 기준: 4쪽씩 3일",
+   "ok": true,
+   "extra": "{'assign': 'daily', 'finite': True, 'n': 3, 'qtys': [4, 4, 4], 'end': '2026-12-14', 'start': '2026-12-12'}"
+  },
+  {
+   "name": "하루 분량 기준: 끝나는 날 계산",
+   "ok": true,
+   "extra": "{'assign': 'daily', 'finite': True, 'n': 3, 'qtys': [4, 4, 4], 'end': '2026-12-14', 'start': '2026-12-12'}"
+  },
+  {
+   "name": "주간 목표 기준: 일주일에 5씩",
+   "ok": true,
+   "extra": "{'assign': 'weekly', 'n': 10, 'weeks': {'2026-12-14': 5, '2026-12-21': 5}, 'sum': 10, 'end': '2026-12-25'}"
+  },
+  {
+   "name": "단원별 학습: 매주 단원 + 복습",
+   "ok": true,
+   "extra": "{'assign': 'unit', 'list': [{'d': '2026-12-14', 'q': 1, 'l': ''}, {'d': '2026-12-17', 'q': 0, 'l': '복습'}, {'d': '2026-12-21', 'q': 1, 'l': ''}, {'d': '2026-12-24', 'q': 0, 'l': '복습'}], 'reviews': 2, 'sum': 2}"
+  },
+  {
+   "name": "반복 학습: 기간 없이 하루 2씩",
+   "ok": true,
+   "extra": "{'assign': 'repeat', 'finite': False, 'n': 24, 'qty': 2}"
+  },
+  {
+   "name": "자유 학습: 분량 없이 기록만",
+   "ok": true,
+   "extra": "{'assign': 'free', 'finite': False, 'n': 24, 'qty': 0, 'label': '자유 학습', 'total': 0}"
+  },
+  {
+   "name": "휴일에는 학습을 잡지 않음",
+   "ok": true,
+   "extra": "{'n': 12, 'sum': 30, 'rest': False, 'away': False, 'days': ['2026-12-12', '2026-12-13', '2026-12-15', '2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25']}"
+  },
+  {
+   "name": "여행(외부 일정)이 있는 날도 비움",
+   "ok": true,
+   "extra": "{'n': 12, 'sum': 30, 'rest': False, 'away': False, 'days': ['2026-12-12', '2026-12-13', '2026-12-15', '2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25']}"
+  },
+  {
+   "name": "휴일·외부 일정을 뺀 만큼 분량을 나눔",
+   "ok": true,
+   "extra": "30"
+  },
+  {
+   "name": "등록 화면이 휴일·외부 일정을 빼고 계산해 보여 줌",
+   "ok": true,
+   "extra": "12일 배정 · 하루 2–3쪽 · 마지막 12월 25일 · 휴일·방학 1일 제외 · 외부 일정 1일 제외"
+  },
+  {
+   "name": "재배정 시트가 휴일·외부 일정을 건너뛴다고 안내",
+   "ok": true,
+   "extra": "남은 진도 재배정\n✕\n\n국어 6-2 읽기 · 목표일 기준 · 남은 분량 54쪽 · 지나간 미완료 3건\n\n다시 시작하는 날\n 목표일 유지\n16일 · 하루 3~4쪽 · 마지막 12월 29일\n 하루 분량 유지\n18일 · 하루 3쪽 · 마지막 12월 31일\n 직접 정하기\n이 하루 분량으로는 목표일까지 끝낼 수 없어요.\n\n16일 · 하루 3~4쪽 · 마지막 12월 "
+  },
+  {
+   "name": "재배정 뒤에도 휴일·여행 날은 비어 있음",
+   "ok": true,
+   "extra": "{'rest': False, 'away': False, 'n': 16, 'end': '2026-12-29'}"
+  },
+  {
+   "name": "요약 칸 숫자(읽을 예정 1·읽는 중 2·완독 1)",
+   "ok": true,
+   "extra": "자람책장\n\n책과 함께 자라는 나의 세상\n\n1권\n읽을 예정\n2권\n읽는 중\n1권\n완독\n지금 읽고 있어요\n몽실 언니\n몽실 언니\n80 / 200쪽\n읽는 중\n정글북\n정글북\n60 / 240쪽\n읽는 중\n책장 전체 보기 ›"
+  },
+  {
+   "name": "지금 읽는 책 2권(최대 3권)",
+   "ok": true,
+   "extra": "2"
+  },
+  {
+   "name": "책 한 줄: 제목 + 쪽수 + 진행 바 + 읽는 중 배지",
+   "ok": true,
+   "extra": "{'text': '자람책장\\n\\n책과 함께 자라는 나의 세상\\n\\n1권\\n읽을 예정\\n2권\\n읽는 중\\n1권\\n완독\\n지금 읽고 있어요\\n몽실 언니\\n몽실 언니\\n80 / 200쪽\\n읽는 중\\n정글북\\n정글북\\n60 / 240쪽\\n읽는 중\\n책장 전체 보기 ›', 'rows': 2, 'rowText': '몽실 언니\\n몽실 언니\\n80 / 200쪽\\n읽는 중', 'title': '몽실 언니', 'pages': '80 / 200쪽', 'badge': '읽는 중', 'bar': True}"
+  },
+  {
+   "name": "읽는 책을 누르면 그 책 상세",
+   "ok": true,
+   "extra": "몽실 언니\n✕\n몽실 언니\n읽는 중\n하민\n동화\n\n권정생 · 창비 · ISBN 9788936401092\n\n80 / 200쪽 · 40%\n\n독서 계획이 아직 없어요. 계획을 세우면 시간표와 오늘의 학습에 함께 담겨요.\n\n읽"
+  },
+  {
+   "name": "요약 칸을 누르면 그 상태의 책장",
+   "ok": true,
+   "extra": "완독"
+  },
+  {
+   "name": "오늘의 학습에 원형 체크 버튼",
+   "ok": true,
+   "extra": "{'n': 4, 'ticks': 4, 'progress': True, 'count': '0/4 완료', 'dots': 4, 'moves': 8, 'firstTitle': '수학 문제집'}"
+  },
+  {
+   "name": "상단 전체 진행률과 N/M 완료",
+   "ok": true,
+   "extra": "0/4 완료"
+  },
+  {
+   "name": "각 항목에 ... 상세 버튼",
+   "ok": true,
+   "extra": "{'n': 4, 'ticks': 4, 'progress': True, 'count': '0/4 완료', 'dots': 4, 'moves': 8, 'firstTitle': '수학 문제집'}"
+  },
+  {
+   "name": "순서 조정 위/아래 버튼",
+   "ok": true,
+   "extra": "{'n': 4, 'ticks': 4, 'progress': True, 'count': '0/4 완료', 'dots': 4, 'moves': 8, 'firstTitle': '수학 문제집'}"
+  },
+  {
+   "name": "체크 한 번으로 즉시 완료",
+   "ok": true,
+   "extra": "{'status': 'done', 'actual': 4, 'qty': 4, 'finished': '2026-12-12', 'tickOn': True, 'count': '1/4 완료', 'badge': '완료'}"
+  },
+  {
+   "name": "완료되면 진행률·배지가 바뀜",
+   "ok": true,
+   "extra": "{'status': 'done', 'actual': 4, 'qty': 4, 'finished': '2026-12-12', 'tickOn': True, 'count': '1/4 완료', 'badge': '완료'}"
+  },
+  {
+   "name": "다시 누르면 완료 취소",
+   "ok": true,
+   "extra": "{'status': 'todo', 'actual': 0, 'count': '0/4 완료'}"
+  },
+  {
+   "name": "상세 기록에 일부 완료·실제량·학습 시간·사진·도움 요청",
+   "ok": true,
+   "extra": "상세 학습 기록\n✕\n\n수학 문제집 · 계획 1–4쪽\n\n학습 상태\n완료\n일부 완료\n미완료로 되돌리기\n실제로 한 분량 (쪽)\n학습 시간 (분, 선택)\n인증 사진 (선택)\n질문 · 도움 요청\n시작 오전 12:54\n\n체크 한 번으로도 완료할 수 있어요. 일부만 했거나 인증 사진·학습 시간을 남기고 싶을 때만 여기에서 적어 주세요.\n\n취소\n기록 저장"
+  },
+  {
+   "name": "일부 완료·실제량·학습 시간 저장",
+   "ok": true,
+   "extra": "{'status': 'partial', 'actual': 2, 'minutes': 15}"
+  },
+  {
+   "name": "위로 옮기면 순서가 바뀜",
+   "ok": true,
+   "extra": "{'before': ['수학 문제집', '미술 놀이', '휴일 낀 문제집'], 'after': ['미술 놀이', '수학 문제집', '휴일 낀 문제집']}"
+  },
+  {
+   "name": "바뀐 순서가 학습 기록에 남음(seq)",
+   "ok": true,
+   "extra": "[1, 2, 3, 4]"
+  },
+  {
+   "name": "앱을 다시 열어도 바뀐 순서가 그대로",
+   "ok": true,
+   "extra": "{'before': ['미술 놀이', '수학 문제집', '휴일 낀 문제집'], 'after': ['미술 놀이', '수학 문제집', '휴일 낀 문제집']}"
+  },
+  {
+   "name": "바뀐 순서가 서버로도 감",
+   "ok": true,
+   "extra": "[2, None, None, None, None, None]"
+  },
+  {
+   "name": "개인 학습 추가 시트",
+   "ok": true,
+   "extra": "개인 학습 추가\n✕\n\n하민 · 오늘의 학습에 내가 정한 학습을 더해요.\n\n무엇을 공부할까요?\n예상 시간 (분, 선택)\n한 날 분량 (선택)\n\n추가한 학습은 오늘의 학습에 바로 보이고, 체크하면 오늘 한 것으로 남아요"
+  },
+  {
+   "name": "개인 학습이 오늘의 학습에 더해짐",
+   "ok": true,
+   "extra": "{'personal': 1, 'child': 'mxj61xksdbadew', 'minutes': 10}"
+  },
+  {
+   "name": "개인 학습도 한 번에 완료",
+   "ok": true,
+   "extra": "done"
+  },
+  {
+   "name": "책 읽기 학습이 오늘 잡힘",
+   "ok": true,
+   "extra": "{'id': 'mxj62gfs7j0ind', 'lastPage': 0, 'qty': 10, 'taskId': 'mxj62gfsj3qzbf'}"
+  },
+  {
+   "name": "책 학습을 한 번에 완료하면 책 진도도 따라감",
+   "ok": true,
+   "extra": "10"
+  },
+  {
+   "name": "완료를 취소하면 책 진도도 되돌아감",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "오늘의 학습에 '약 25분'",
+   "ok": true,
+   "extra": "자람교실 · 12월 12일 (토)\n하민의 오늘\n\n작은 한 걸음도 배움이에요. 차근차근 해볼까요?\n\n마음이와 자람이가 응원해요.\n\n오늘 학습\n5\n완료\n1\n도움 요청\n0\n오늘의 학습\n+ 개인 학습 추가\n오늘의 배움\n12월 12일 (토)\n1/5 완료\n미술 놀이\n미술 · 자유 학습\n⋯\n↑\n↓\n수학 문제집\n수학 · 1–4쪽 · 약 20분\n실제로 한 만큼 2쪽\n⋯\n↑\n↓\n휴일 낀 문제집\n사회 · 1–3쪽\n⋯\n↑\n↓\n국어 6-2 읽기\n국어 · 7–10쪽 · 약 25분\n⋯\n↑\n↓\n✓\n일기 쓰기\n일기 쓰기 · 10분\n완료\n⋯\n↑\n↓\n자람책장\n\n책과"
+  },
+  {
+   "name": "시간표(일간)에도 예상 시간",
+   "ok": true,
+   "extra": "CALENDAR\n시간표\n일간\n주간\n월간\n오늘\n‹ 이전\n2026년 12월 12일 토요일\n다음 ›\n2026년 12월 12일 토요일\n순서대로 · 시간 미지정\n수학 문제집\n하민 · 가정 · 1–4쪽 · 약 20분\n미술 놀이\n하민 · 가정 · 자유 학습\n휴일 낀 문제집\n하민 · 가정 · 1–3쪽\n국어 6-2 읽기\n하민 · 가정 · 7–10쪽 · 약 25분\n일기 쓰기\n하민 · 가정 · 일기 쓰기 · 10분 · 완료\n하민\n가족 공통\n외부 일정\n휴식일"
+  },
+  {
+   "name": "주간 목표 교재도 진도 조정 시트",
+   "ok": true,
+   "extra": "{'modes': ['auto'], 'calc': '8일 · 하루 1~2쪽 · 마지막 12월 25일. 완료한 기록은 남기고 휴일·외부 일정은 건너뛰어요.'}"
+  },
+  {
+   "name": "주간 목표로 다시 나눠도 분량이 맞음",
+   "ok": true,
+   "extra": "{'sum': 10, 'end': '2026-12-25'}"
+  },
+  {
+   "name": "반복 학습도 진도 조정 가능",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "교재를 고쳐도 계산한 끝나는 날이 남음",
+   "ok": true,
+   "extra": "2026-12-25"
+  },
+  {
+   "name": "교육과정 탭에서 교재 검색",
+   "ok": true,
+   "extra": "{'all': 7, 'hit': 1}"
+  },
+  {
+   "name": "찾는 말이 없으면 안내",
+   "ok": true,
+   "extra": "CURRICULUM\n교육과정\n+ 교재·활동\n아이\n가족 전체\n하민\n지우\n과목\n전체 과목\n과학\n국어\n미술\n사회\n성경\n수학\n영어\n하는 곳\n전체\n가정\n학원\n교회\n학교\n상태\n진행 중\n완료\n일시중단\n전체\n\n찾는 말이 들어간 교재가 없어요."
+  },
+  {
+   "name": "성장기록에서 교재·과목 검색",
+   "ok": true,
+   "extra": "GROWTH JOURNAL\n성장기록\n인쇄 · PDF\n+ 기록\n주간 배움 리포트\n‹ 지난주\n다음주 ›\n12월 7일 ~ 12월 13일\n하민\n1 / 9 완료\n지우\n0 / 0 완료\n배움 이야기\n+ 기록\n\n찾는 말이 들어간 기록이 없어요.\n\n배움 기록\n학습 기록은 자동으로 쌓여요\n하민수학\n수학 문제집\n\n1일 · 누적 2쪽 · 2 / 12쪽\n\n12월 12일 2쪽"
+  },
+  {
+   "name": "책장 화면(회귀)",
+   "ok": true,
+   "extra": "4"
+  },
+  {
+   "name": "백업에 새 항목 포함(회귀)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "설정 화면(회귀)",
+   "ok": true,
+   "extra": "설정\n✕\n\n마음자람홈스쿨\n\n학교 이름·학기\n+ 아이\n+ 휴일·방학\n가족 코드 · 기기 연결\nMJ-6FMU-5GGR\n\n동기화됨 · 오전 12:54\n\n공유\n지금 동기화\n아이\n하민\n고치기\n지우\n고치기\nPIN 잠금\n\n자람교"
+  },
+  {
+   "name": "PIN 잠금 유지(회귀)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "예전 교재도 열림",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "예전 교재는 목표일 기준으로 읽힘",
+   "ok": true,
+   "extra": "goal"
+  },
+  {
+   "name": "예전 학습 화면 그대로",
+   "ok": true,
+   "extra": "자람교무실 · 12월 12일 (토)\n오늘도 자라는 아이들\n\n하민의 배움이 자라고 있어요.\n\n🔒\n자람교무실을 잠가 둘까요?\n부모님 PIN 네 자리를 정하면 아이는 교무실에 들어올 수 없어요.\nPIN 정하기\n오늘 학습\n1\n완료\n0\n확인 요청\n0\n🌱\n하민\n아직 시작 전\n0/1\n자람책장\n\n책과"
+  },
+  {
+   "name": "아이패드 홈 가로 넘침 0",
+   "ok": true,
+   "extra": "{'overflow': 0, 'card': True}"
+  },
+  {
+   "name": "아이패드 교재 폼 넘침 0",
+   "ok": true,
+   "extra": "{'overflow': 0}"
+  },
+  {
+   "name": "아이패드 오늘 학습 넘침 0",
+   "ok": true,
+   "extra": "{'overflow': 0, 'rows': 5}"
+  },
+  {
+   "name": "아이폰 가로 넘침 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "서버 저장에 새 필드(assign·minutes·seq)",
+   "ok": true,
+   "extra": "['goal', 'daily', 'weekly', 'unit', 'repeat', 'free', 'goal']"
+  },
+  {
+   "name": "점검용 가족 데이터 비움",
+   "ok": true,
+   "extra": "cleared"
+  }
+ ],
+ "console": [],
+ "page_errors": [],
+ "shots": [
+  "screenshots/learn-shelf-home-iphone.png",
+  "screenshots/learn-course-form-iphone.png",
+  "screenshots/learn-course-advanced-iphone.png",
+  "screenshots/learn-course-restcalc-iphone.png",
+  "screenshots/learn-shelf-card-iphone.png",
+  "screenshots/learn-shelf-detail-iphone.png",
+  "screenshots/learn-today-iphone.png",
+  "screenshots/learn-today-done-iphone.png",
+  "screenshots/learn-detail-sheet-iphone.png",
+  "screenshots/learn-reorder-iphone.png",
+  "screenshots/learn-personal-iphone.png",
+  "screenshots/learn-schedule-iphone.png",
+  "screenshots/learn-search-courses-iphone.png",
+  "screenshots/learn-search-growth-iphone.png",
+  "screenshots/learn-home-parent-ipad.png",
+  "screenshots/learn-course-form-ipad.png",
+  "screenshots/learn-today-ipad.png"
+ ],
+ "measures": {},
+ "family": "MJ-6FMU-5GGR",
+ "console_errors": [],
+ "summary": {
+  "pass": 68,
+  "fail": 0,
+  "page_errors": []
+ }
+}

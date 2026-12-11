@@ -50,7 +50,7 @@ with sync_playwright() as p:
     page.fill('form[data-form="localStart"] input[name=name]', "하민")
     page.click('form[data-form="localStart"] [type=submit]')
     page.wait_for_timeout(700)
-    ok("부모 홈에 자람책장 바로가기", page.evaluate("!!document.querySelector('.shelf-card')"))
+    ok("부모 홈에 자람책장 바로가기", page.evaluate("!!document.querySelector('.shelf-home')"))
 
     # ---------- 검색(실제 API) ----------
     page.click('[data-a="openBooks"]')

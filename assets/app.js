@@ -22,6 +22,19 @@ const sum = (xs, f = x => x) => xs.reduce((n, x) => n + (Number(f(x)) || 0), 0);
 
 const TYPES = ['페이지형', '강의형', '단원형', '시간형', '횟수형', '반복형', '자유형', '프로젝트형'];
 const UNITS = ['쪽', '강', '단원', '분', '회', '회', '회', '단계'];
+/* 배정 방식 — 목표일·하루 분량·주간 목표·단원별·반복·자유 (예전 교재는 finite 값으로 되돌려 읽는다) */
+const ASSIGNS = [['goal', '목표일 기준'], ['daily', '하루 분량 기준'], ['weekly', '주간 목표 기준'], ['unit', '단원별 학습'], ['repeat', '반복 학습'], ['free', '자유 학습']];
+const ASSIGN_HINT = {
+  goal: '목표일까지 전체 분량을 학습 요일에 나눠요. 예) 3개월 안에 문제집 완복',
+  daily: '매일 정한 분량씩 풀어요. 예) 매일 4쪽씩 풀기',
+  weekly: '일주일 목표를 학습 요일에 나눠요. 예) 일주일에 강의 5강',
+  unit: '매주 단원과 복습을 함께 잡아요. 예) 매주 1단원과 복습',
+  repeat: '분량을 정해 두고 기간 없이 계속 반복해요. 예) 매일 설경 읽기',
+  free: '분량을 정하지 않고 한 날 기록만 남겨요.'
+};
+const ASSIGN_KEYS = ASSIGNS.map(a => a[0]);
+const assignOf = p => (p && ASSIGN_KEYS.includes(p.assign)) ? p.assign : (p && p.finite ? 'goal' : 'repeat');
+const assignLabel = p => (ASSIGNS.find(a => a[0] === assignOf(p)) || ASSIGNS[0])[1];
 const PORTFOLIOS = ['독서', '체험학습', '프로젝트', '시험·자격증', '관찰·피드백', '기타'];
 const unitOf = p => UNITS[TYPES.indexOf(p?.type)] || '회';
 
@@ -96,7 +109,7 @@ let UI = {
   code: '', rev: 0, role: 'parent', studentId: '', localOnly: false, device: '',
   tab: 0, page: '', day: TODAY(), view: 'week', layout: 'calendar',
   filter: '', subject: '', place: '', phase: '진행 중', week: weekStart(TODAY()),
-  bkChild: '', bkStatus: '전체', bkQuery: '',
+  bkChild: '', bkStatus: '전체', bkQuery: '', courseQuery: '', growQuery: '',
   sync: 'off', at: 0, busy: false
 };
 const isParent = () => UI.role === 'parent';
@@ -128,8 +141,19 @@ function normalize(d) {
   out.pin = { on: !!out.pin.on && !!out.pin.hash, hash: String(out.pin.hash || '') };
   if (!out.tombstones || typeof out.tombstones !== 'object') out.tombstones = {};
   // 예전에 만든 기록도 새 항목(종료 시각·반복·하는 곳)과 어긋나지 않게 채워 둔다
-  out.courses = out.courses.map(p => ({ ...p, endTime: p.endTime || '', places: placesOf(p) }));
-  out.tasks = out.tasks.map(t => ({ ...t, endTime: t.endTime || '' }));
+  out.courses = out.courses.map(p => {
+    const assign = assignOf(p);
+    return {
+      ...p, endTime: p.endTime || '', places: placesOf(p), assign,
+      weekly: Math.max(0, Number(p.weekly) || (assign === 'unit' ? 1 : 0)),
+      minutes: Math.max(0, Number(p.minutes) || 0), memo: p.memo || ''
+    };
+  });
+  // 학습 하나하나에 학습 시간·오늘 순서·개인 학습 표시가 더해졌다(없던 기록도 그대로 이어진다)
+  out.tasks = out.tasks.map(t => ({
+    ...t, endTime: t.endTime || '', minutes: Math.max(0, Number(t.minutes) || 0),
+    personal: t.personal ? 1 : 0, seq: (t.seq == null || t.seq === '') ? null : Number(t.seq)
+  }));
   out.events = out.events.map(e => ({
     ...e, endTime: e.endTime || '', freq: e.freq || 'none',
     days: Array.isArray(e.days) ? e.days : [], until: e.until || '', series: e.series || ''
@@ -283,15 +307,32 @@ const doneQty = p => (Number(p.initial) || 0) + sum(tasksOf(p), t => Number(t.ac
 const remainQty = p => Math.max(0, (Number(p.total) || 0) - doneQty(p));
 const selectedKid = () => kidOf(UI.studentId) || (S && S.kids[0]) || null;
 const mine = id => !id ? true : (isParent() ? (!UI.filter || UI.filter === id) : UI.studentId === id);
-const typeUnit = p => unitOf(p);
+const typeUnit = p => unitOf(p || { type: '횟수형' });
 function pausedOn(d) { return S.breaks.some(b => d >= b.start && d <= b.end); }
 function openOn(p, d) { return Array.isArray(p.days) && p.days.includes(wdOf(d)) && !pausedOn(d); }
-function live(t) { const p = courseOf(t.course); return !!p && (t.status === 'done' || p.status === '진행 중'); }
+/* 여행·체험학습 같은 바깥 일정이 있는 날은 공부를 잡지 않는다(가족 공통 일정은 모두에게) */
+function awayOn(child, d) {
+  return S.events.some(e => e.date === d && (e.kind === '체험학습' || e.kind === '여행') && (!e.child || e.child === child));
+}
+function studyOpen(p, d) { return openOn(p, d) && !awayOn(p.child, d); }
+function live(t) {
+  if (t && t.personal) return true;
+  const p = courseOf(t && t.course);
+  return !!p && (t.status === 'done' || p.status === '진행 중');
+}
+const taskTitle = t => (t && t.personal) ? (t.label || t.title || '개인 학습') : ((t && courseOf(t.course) && courseOf(t.course).title) || (t && t.label) || '학습');
+const taskMinutes = t => (t && Number(t.minutes)) || (courseOf(t && t.course)?.minutes) || 0;
+/* 화면에 보이는 시간 — 교재에 적어 둔 '예상 학습 시간'을 먼저, 없으면 기록한 학습 시간 */
+const taskMinLabel = t => {
+  const p = courseOf(t && t.course);
+  if (p && Number(p.minutes)) return `약 ${p.minutes}분`;
+  return t && Number(t.minutes) ? `${t.minutes}분` : '';
+};
 
 function planDates(p, start, end, mode = 'fit', pace = 1, skip = new Set()) {
   const dates = []; let left = remainQty(p); const limit = addD(start, 1100);
   for (let d = start; d <= (mode === 'pace' && p.finite ? limit : end); d = addD(d, 1)) {
-    if (openOn(p, d) && !skip.has(d)) dates.push(d);
+    if (studyOpen(p, d) && !skip.has(d)) dates.push(d);
     if (mode === 'pace' && p.finite && dates.length * pace >= left) break;
   }
   if (!p.finite) return dates.map(d => ({ date: d, qty: Number(p.daily) || 1 }));
@@ -301,10 +342,57 @@ function planDates(p, start, end, mode = 'fit', pace = 1, skip = new Set()) {
     return qty > 0 ? [{ date, qty }] : [];
   });
 }
+/* 주간 목표·단원별 — 한 주의 학습 요일에 주간 분량을 나누고, 단원별은 마지막 날에 복습을 붙인다 */
+function planWeeks(p, from, through, perWeek, withReview, skip = new Set()) {
+  const out = [];
+  let left = p.finite ? remainQty(p) : Infinity;
+  const goal = Math.max(1, Number(perWeek) || 1);
+  for (let wk = weekStart(from); wk <= through && left > 0; wk = addD(wk, 7)) {
+    const days = Array.from({ length: 7 }, (_, i) => addD(wk, i))
+      .filter(d => d >= from && d <= through && studyOpen(p, d) && !skip.has(d));
+    if (!days.length) continue;
+    const quota = Math.min(left, goal);
+    const learn = withReview && days.length > 1 ? days.slice(0, -1) : days;
+    let rest = quota;
+    learn.forEach((d, i) => {
+      const q = Math.ceil(rest / (learn.length - i));
+      if (q > 0) { out.push({ date: d, qty: q }); rest -= q; left -= q; }
+    });
+    if (withReview && days.length > 1) out.push({ date: days[days.length - 1], qty: 0, label: '복습' });
+  }
+  return out;
+}
+/* 교재 하나의 배정 방식을 그대로 따라 오늘 이후 학습 목록을 만든다(등록·재배정·이어 만들기 공통) */
+function planTasks(p, from, through, skip = new Set()) {
+  const mode = assignOf(p);
+  if (mode === 'free') {
+    const out = [];
+    for (let d = from; d <= through; d = addD(d, 1)) {
+      if (studyOpen(p, d) && !skip.has(d)) out.push({ date: d, qty: 0, label: '자유 학습' });
+    }
+    return out;
+  }
+  if (mode === 'weekly') return planWeeks(p, from, through, Number(p.weekly) || 1, false, skip);
+  if (mode === 'unit') return planWeeks(p, from, through, Number(p.weekly) || 1, true, skip);
+  if (mode === 'daily') {
+    if (p.finite && Number(p.total) > 0 && p.initial < p.total) {
+      const end = p.end && p.end >= from ? p.end : addD(from, 1100);
+      return planDates(p, from, end, 'pace', Math.max(1, Number(p.daily) || 1), skip);
+    }
+    return planDates(p, from, through, 'fit', 1, skip);
+  }
+  if (mode === 'goal') return planDates(p, from, p.end || through, 'fit', 1, skip);
+  return planDates(p, from, through, 'fit', 1, skip);
+}
+function planThrough(p, from) {
+  return p.finite ? addD(from, 1100) : addD(from, 55);
+}
 function pushTasks(p, list) {
   S.tasks.push(...list.map(a => ({
     id: UID(), u: Date.now(), course: p.id, child: p.child, date: a.date, qty: a.qty, actual: 0,
-    status: 'todo', time: a.time ?? p.time ?? '', endTime: a.endTime ?? p.endTime ?? '', order: a.order ?? p.order ?? 0, label: a.label ?? '', photo: '', started: 0, finished: ''
+    status: 'todo', time: a.time ?? p.time ?? '', endTime: a.endTime ?? p.endTime ?? '', order: a.order ?? p.order ?? 0,
+    label: a.label ?? '', minutes: Number(p.minutes) || 0, personal: 0, seq: null,
+    photo: '', started: 0, finished: ''
   })));
 }
 function syncRepeat(p) {
@@ -313,12 +401,17 @@ function syncRepeat(p) {
   if ((p.generated || '') >= through) return false;
   const start = p.generated ? addD(p.generated, 1) : p.start;
   const have = new Set(tasksOf(p).map(t => t.date));
-  if (start <= through) { pushTasks(p, planDates(p, start, through, 'fit', 1, have)); p.generated = through; return true; }
-  return false;
+  const list = start <= through ? planTasks(p, start, through).filter(a => !have.has(a.date)) : [];
+  if (!list.length) return false;
+  pushTasks(p, list); p.generated = through;
+  return true;
 }
 function descOf(t) {
-  const p = courseOf(t.course); if (!p) return '';
+  if (!t) return '';
+  if (t.personal) return t.label || '개인 학습';
+  const p = courseOf(t.course); if (!p) return t.label || '';
   const i = TYPES.indexOf(p.type), unit = UNITS[i] || '회';
+  if (!(Number(t.qty) > 0)) return t.label || (assignOf(p) === 'free' ? '자유 학습' : '분량 없음');
   if (p.finite && i <= 2) {
     const ordered = tasksOf(p).slice().sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
     const before = ordered.slice(0, ordered.findIndex(x => x.id === t.id)).reduce((n, x) => n + (x.status === 'done' ? x.actual : x.qty), Number(p.initial) || 0);
@@ -440,6 +533,56 @@ function applyReading(b, o = {}) {
   if (!chapterMode && Number(b.pages) > 0 && b.lastPage >= Number(b.pages) && b.status !== '완독') { finishBookRecord(b, { text: '' }); finished = true; }
   if (chapterMode && Number(b.chapters) > 0 && b.lastChapter >= Number(b.chapters) && b.status !== '완독') { finishBookRecord(b, { text: '' }); finished = true; }
   return { gained, finished };
+}
+
+/* 원터치 완료·취소 — 학습 기록 화면과 자람교실 체크가 같은 길을 쓴다 */
+function syncBookFromCourse(p) {
+  const b = p && p.bookId ? bookOf(p.bookId) : null;
+  if (!b || typeUnit(p) !== '쪽') return b;
+  const q = doneQty(p), pages = Number(b.pages) || 0;
+  b.lastPage = clamp(q, 0, pages || q);
+  if (b.status === '읽을 예정' && b.lastPage > 0) b.status = '읽는 중';
+  if (pages > 0 && b.lastPage >= pages && b.status !== '완독') finishBookRecord(b, { text: '' });
+  else if (b.status === '완독' && b.lastPage < pages) {
+    b.status = '읽는 중'; b.finished = '';
+    if (b.finishNote) {
+      const note = S.notes.find(n => n.id === b.finishNote);
+      b.finishNote = '';
+      if (note) removeRec('notes', note.id);
+    }
+  }
+  b.u = Date.now();
+  return b;
+}
+function completeTask(t) {
+  if (!t) return null;
+  const p = courseOf(t.course);
+  const qty = Number(t.qty) || 0;
+  t.actual = Math.max(qty, Number(t.actual) || 0);
+  t.status = 'done';
+  t.finished = TODAY();
+  t.started = t.started || Date.now();
+  t.u = Date.now();
+  if (p) {
+    if (p.finite) p.status = doneQty(p) >= p.total ? '완료' : (p.status === '완료' ? '진행 중' : p.status);
+    p.u = Date.now();
+    syncBookFromCourse(p);
+  }
+  return t;
+}
+function undotask(t) {
+  if (!t) return null;
+  const p = courseOf(t.course);
+  t.actual = 0;
+  t.status = 'todo';
+  t.finished = '';
+  t.u = Date.now();
+  if (p) {
+    if (p.finite && p.status === '완료') p.status = '진행 중';
+    p.u = Date.now();
+    syncBookFromCourse(p);
+  }
+  return t;
 }
 
 /* ---------- 사진 ---------- */

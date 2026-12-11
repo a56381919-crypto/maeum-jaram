@@ -283,6 +283,72 @@ main{padding:18px 0 26px}
 .bk-detail-cover{aspect-ratio:2/3;border-radius:8px}
 .bk-detail-body{min-width:0}
 
+/* ---------- 자람책장 홈 카드 ---------- */
+.shelf-home{background:#FBF3E2;border:1px solid #F0E2C8;border-radius:22px;padding:16px 16px 10px;box-shadow:var(--shadow)}
+.shelf-home-head{display:flex;align-items:flex-start;gap:10px}
+.shelf-home-title{min-width:0;flex:1}
+.shelf-home-title h2{font-size:19px;letter-spacing:-.04em}
+.shelf-home-title p{font-size:12.5px;color:#8A7863;margin-top:1px}
+.shelf-home-head img{width:66px;height:auto;flex:none;margin:-4px 0 -6px}
+.shelf-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.shelf-stat{background:#FFFDF8;border:1px solid #F1E5CE;border-radius:14px;padding:9px 4px 7px;text-align:center;box-shadow:none}
+.shelf-stat:hover{background:#FFFEFB;border-color:#E7D5B4}
+.shelf-stat b{display:block;font-size:21px;letter-spacing:-.05em;line-height:1.2;color:#3F3226}
+.shelf-stat b span{font-size:12px;font-weight:700;margin-left:1px;color:#5C5044}
+.shelf-stat small{display:block;font-size:11.5px;color:#8A7863;margin-top:1px}
+.shelf-now{margin-top:14px}
+.shelf-now h3{font-size:13.5px;color:#5C5044;letter-spacing:-.02em}
+.shelf-now-none{font-size:12.5px;color:#8A7863;padding:8px 0 4px}
+.shelf-now-row{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-radius:0;padding:10px 0;border-top:1px solid #F1E5CE}
+.shelf-now-row:first-of-type{border-top:0}
+.shelf-now-row:hover{background:transparent;border-color:#F1E5CE}
+.shelf-now-row .mini-cover{width:36px;height:50px}
+.shelf-now-body{min-width:0;display:block}
+.shelf-now-body b{display:block;font-size:14px;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shelf-now-body small{display:block;font-size:11.5px;color:#8A7863;margin-top:1px;font-variant-numeric:tabular-nums}
+.shelf-now-body .progress{height:6px;margin:5px 0 0;background:#EFE3CB}
+.shelf-now-row .chip{margin:0;flex:none;font-size:11px;padding:2px 8px}
+.shelf-more{display:block;width:100%;margin-top:8px;padding:8px 0 4px;border:0;border-top:1px solid #F1E5CE;border-radius:0;background:transparent;font-size:12.5px;font-weight:750;color:#7A6144;text-align:center}
+.shelf-more:hover{background:transparent;color:#4A3A2C}
+
+/* ---------- 오늘의 학습(아이) — 체크 한 번으로 완료 ---------- */
+.study-card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px 14px 6px;box-shadow:var(--shadow)}
+.study-top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.study-top b{display:block;font-size:16px;letter-spacing:-.03em}
+.study-top small{display:block;font-size:12px;color:var(--muted)}
+.study-count{font-size:13px;font-weight:800;color:var(--sage-ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.study-card > .progress{height:8px;margin:9px 0 4px}
+.study-list{margin-top:2px}
+.study-row{display:grid;grid-template-columns:30px minmax(0,1fr) auto auto;gap:8px;align-items:start;padding:12px 0;border-top:1px solid #F4ECE0}
+.study-row:first-child{border-top:0}
+.study-row.done .study-title{color:#5C6B50}
+.tick{width:26px;height:26px;border-radius:50%;border:1.8px solid #D9CBB6;background:#fff;padding:0;margin-top:1px;display:grid;place-items:center;font-size:15px;font-weight:800;line-height:1;color:#4C6247;flex:none}
+.tick:hover{border-color:#9BB98C;background:#F4F9F0}
+.tick.on{background:#9BB98C;border-color:#9BB98C;color:#FFFDF6}
+.study-main{min-width:0}
+.study-title{font-size:15.5px;font-weight:800;letter-spacing:-.03em;overflow-wrap:anywhere}
+.study-meta{font-size:12.5px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+.study-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.study-side .chip{margin:0;font-size:11px;padding:2px 8px}
+.dots{width:28px;height:26px;padding:0;border:1px solid transparent;background:transparent;border-radius:9px;font-size:17px;line-height:1;color:#8A7863;font-weight:800}
+.dots:hover{background:#F6F0E4;border-color:var(--line)}
+.study-move{display:flex;flex-direction:column;gap:3px;flex:none}
+.mv{width:26px;height:20px;padding:0;border:1px solid var(--line);background:#FFFDF8;border-radius:7px;font-size:11px;line-height:1;color:#6E6357;font-weight:800}
+.mv:hover:not(:disabled){background:#FFF2C4;border-color:#E7D5A0;color:#6B5220}
+.mv:disabled{opacity:.3}
+.study-empty{text-align:center;padding:6px 0 12px}
+.study-empty .empty{padding:2px 2px 8px}
+.find input[type=search]{min-height:36px;padding:6px 11px;font-size:13px;width:190px}
+details.adv{border:1px solid var(--line);border-radius:12px;padding:0;background:#FCF8F0}
+details.adv > summary{cursor:pointer;padding:9px 12px;font-size:13px;font-weight:800;color:#5C5044;list-style:none;display:flex;align-items:center;gap:6px}
+details.adv > summary::-webkit-details-marker{display:none}
+details.adv > summary::before{content:'⚙';font-size:12px;color:#8A7863}
+details.adv[open] > summary{border-bottom:1px solid var(--line)}
+.adv-body{display:grid;gap:10px;padding:11px 12px 13px}
+.field-row{display:flex;align-items:center;gap:7px}
+.field-row input{flex:1;min-width:0}
+.field-row small{flex:none;min-width:18px;color:var(--muted)}
+
 /* ---------- forms & dialog ---------- */
 dialog{border:0;padding:0;background:transparent;max-width:100%;max-height:100%}
 dialog::backdrop{background:rgba(38,29,22,.42);backdrop-filter:blur(2px)}
@@ -372,6 +438,15 @@ footer.app{color:#9A8A75;font-size:12px;text-align:center;padding:6px 12px 14px}
   .bk-search{flex-wrap:wrap}
   .bk-search button{width:100%}
   .bk-find input[type=search]{width:120px}
+  .shelf-home{padding:14px 13px 8px;border-radius:19px}
+  .shelf-home-title h2{font-size:17.5px}
+  .shelf-home-head img{width:56px}
+  .shelf-stat b{font-size:19px}
+  .shelf-now-row .chip{font-size:10.5px;padding:2px 7px}
+  .study-row{grid-template-columns:28px minmax(0,1fr) auto auto;gap:6px}
+  .study-title{font-size:14.5px}
+  .find input[type=search]{width:100%}
+  .find{width:100%}
 }
 @media (max-width:480px){
   .onboard .hero-on{grid-template-columns:1fr 124px;padding:16px 15px;gap:8px}

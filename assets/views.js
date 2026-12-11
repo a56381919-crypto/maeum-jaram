@@ -41,11 +41,11 @@ function placesF(sel) {
   const on = Array.isArray(sel) && sel.length ? sel : ['가정'];
   return `<fieldset><legend>하는 곳 (여러 개 고를 수 있어요)</legend><div class="checks">${PLACES.map(p => `<label><input type="checkbox" name="places" value="${E(p)}" ${on.includes(p) ? 'checked' : ''}>${E(p)}</label>`).join('')}</div></fieldset>`;
 }
-function slotF(src = {}) {
+function slotF(src = {}, withOrder = true) {
   return selF('배치 방식', 'slotMode', [['order', '순서로 배치 (시간 없음)'], ['time', '시각 지정']], src.time ? 'time' : 'order') +
     `<div class="cols">${fld('시작 시각', 'time', src.time || '', 'time')}${fld('종료 시각', 'endTime', src.endTime || '', 'time')}</div>
      <small class="muted" id="slotHint" style="margin-top:-3px">종료 시각을 비우면 시작 시각만 보여요.</small>
-     ${fld('순서 번호 (선택)', 'order', src.order || '', 'number', 'min="1" max="999"')}`;
+     ${withOrder ? fld('순서 번호 (선택)', 'order', src.order || '', 'number', 'min="1" max="999"') : ''}`;
 }
 function wireSlot(d) {
   const f = d.querySelector('form'); if (!f || !f.elements.slotMode || f.dataset.slotWired) return;
@@ -59,6 +59,7 @@ function wireSlot(d) {
     const hint = f.querySelector('#slotHint');
     if (hint) hint.style.display = timed ? '' : 'none';
     const o = f.elements.order;
+    if (!o) return;
     o.disabled = timed; o.closest('label').style.display = timed ? 'none' : '';
   };
   f.addEventListener('change', upd); upd();
@@ -154,13 +155,21 @@ function joinFamilySheet() {
 }
 
 /* ---------- 홈 ---------- */
+function seqSort(a, b) {
+  const A = a.seq, B = b.seq, ah = Number.isFinite(A), bh = Number.isFinite(B);
+  if (ah && bh && A !== B) return A - B;
+  if (ah && !bh) return -1;
+  if (bh && !ah) return 1;
+  return slotSort(a, b);
+}
 function todayTasks() {
-  return S.tasks.filter(t => t.date === TODAY() && live(t) && mine(t.child)).sort(slotSort);
+  return S.tasks.filter(t => t.date === TODAY() && live(t) && mine(t.child)).sort(seqSort);
 }
 function todayEvents() {
   return S.events.filter(e => e.date === TODAY() && (!e.child || mine(e.child))).sort(slotSort);
 }
-function taskName(t) { return courseOf(t.course)?.title || '학습'; }
+function taskName(t) { return taskTitle(t); }
+const mins = t => taskMinLabel(t);
 
 function homeView() { return isParent() ? homeParent() : homeStudent(); }
 
@@ -211,8 +220,8 @@ function homeParent() {
         <span class="sym">📌</span><span><b>${E(e.title)}</b><small>${e.series ? '↻ ' + E(repeatLabel(e)) + ' · ' : ''}${E(e.child ? kidName(e.child) : e.kind)}${e.note ? ' · ' + E(e.note) : ''}</small></span>
         <span class="time">${E(timeRange(e, true))}</span></button>`).join('') : emptyBox('등록된 일정이 없어요.')}</div></section>
     ${ts.length ? `<section class="section">${sectionHead('아이들이 오늘 하는 학습')}
-      <div class="card">${ts.map(t => { const p = courseOf(t.course); return `<div class="row"><div>${chip(kidName(t.child), 'line')}${placesOf(p).map(pl => chip(pl, 'place')).join('')}${chip(descOf(t) || p.type)}
-        <h3 style="margin-top:3px">${E(p.title)}</h3><p class="muted">${E([timeRange(t), p.subject, t.status === 'done' ? '완료' : t.actual ? '일부 완료' : '예정'].filter(Boolean).join(' · '))}</p></div>
+      <div class="card">${ts.map(t => { const p = courseOf(t.course); return `<div class="row"><div>${chip(kidName(t.child), 'line')}${placesOf(p).map(pl => chip(pl, 'place')).join('')}${chip(descOf(t) || (p && p.type) || '학습')}
+        <h3 style="margin-top:3px">${E(taskTitle(t))}</h3><p class="muted">${E([timeRange(t), p && p.subject, mins(t), t.status === 'done' ? '완료' : t.actual ? '일부 완료' : '예정'].filter(Boolean).join(' · '))}</p></div>
         <div class="actions">${t.status !== 'done' ? btn('조정', 'taskEdit', t.id, 'sm') : ''}</div></div>`; }).join('')}</div></section>` : ''}
     ${overdue.length ? `<section class="section">${sectionHead('남은 분량이 있는 교재')}
       <div class="card">${overdue.map(p => `<div class="row"><div><b>${E(p.title)}</b><p class="muted">${E(kidName(p.child))} · 남은 ${remainQty(p)}${typeUnit(p)}</p></div>
@@ -242,10 +251,14 @@ function homeStudent() {
       <div><small>완료</small><b>${doneN}</b></div>
       <div><small>도움 요청</small><b>${myReq}</b></div>
     </div>
-    ${bookShortcut()}
-    <section class="section">${sectionHead('오늘의 학습')}
+    <section class="section">${sectionHead('오늘의 학습', btn('+ 개인 학습 추가', 'personalForm', k.id, 'sm soft'))}
       ${rest.length ? `<p class="timebox"><img class="rest-art" src="assets/pose-rest.webp" alt="">${E(rest.map(b => b.title).join(' / '))} · 오늘은 쉬어 가는 날이에요.</p>` : ''}
-      <div>${ts.length ? ts.map(studentTaskCard).join('') : `<div class="card" style="text-align:center"><img class="empty-art" src="assets/pose-write-jarami.webp" alt="">${emptyBox('오늘 계획된 공부가 없어요. 여유롭게 쉬어 가도 좋아요.')}</div>`}</div></section>
+      <div class="study-card">
+        <div class="study-top"><div><b>오늘의 배움</b><small>${E(fmtShort(TODAY()))}</small></div><span class="study-count">${doneN}/${ts.length} 완료</span></div>
+        ${bar(doneN, ts.length, 'sage')}
+        <div class="study-list">${ts.length ? ts.map((t, i) => studentTaskCard(t, i, ts)).join('') : `<div class="study-empty"><img class="empty-art" src="assets/pose-write-jarami.webp" alt="">${emptyBox('오늘 계획된 공부가 없어요. 여유롭게 쉬어 가도 좋아요.')}</div>`}</div>
+      </div></section>
+    ${bookShortcut()}
     <section class="section">${sectionHead('오늘의 일정')}
       <div class="card">${todayEvents().length ? todayEvents().map(e => `<div class="row"><div><b>${E(e.title)}</b><p class="muted">${E([timeRange(e), e.kind].filter(Boolean).join(' · '))}</p></div></div>`).join('') : emptyBox('오늘은 따로 정해진 일정이 없어요.')}</div></section>
     ${answers.length ? `<section class="section">${sectionHead('부모님 답변')}<div class="card">${answers.map(r => `<div class="row"><div><b>${E(r.title)} · ${E(r.kind)}</b><p class="muted">${E(r.text)}</p><p>💌 ${E(r.reply)}</p></div></div>`).join('')}</div></section>` : ''}
@@ -254,30 +267,43 @@ function homeStudent() {
       <small class="muted">${greeting ? E(greeting.title) + ' 인사를 남겼어요.' : '하고 싶을 때만 눌러요.'}</small></div></div></section>`;
 }
 
-function studentTaskCard(t) {
+function studentTaskCard(t, idx = 0, list = []) {
   const p = courseOf(t.course);
-  const status = t.status === 'done' ? chip('완료', 'sage') : t.actual ? chip('일부 완료', 'butter') : t.started ? chip('학습 중', 'pink') : '';
-  return `<article class="task ${t.status === 'done' ? 'done' : ''}">
-    <div class="task-head"><div><div>${status}${placesOf(p).map(pl => `<span class="chip place">${E(pl)}</span>`).join('')}${p.link ? `<a class="chip line" href="${E(p.link)}" target="_blank" rel="noopener">교재 열기 ↗</a>` : ''}</div>
-      <div class="task-title">${E(p.title)}</div>
-      <div class="task-meta">${E([timeRange(t) || (t.order ? t.order + '번째' : ''), p.subject, descOf(t), t.label].filter(Boolean).join(' · '))}</div>
-      ${t.actual && t.status !== 'done' ? `<small class="muted">실제로 한 만큼 ${t.actual}${typeUnit(p)}</small>` : ''}
-      ${photoTag(t.photo, 'shot', '학습 인증 사진')}</div></div>
-    <div class="task-actions">
-      ${t.status === 'todo' && !t.started ? btn('시작', 'start', t.id, 'soft sm') : ''}
-      ${btn(t.status === 'done' ? '기록 고치기' : '학습 기록', 'record', t.id, 'primary sm')}
-      ${btn('도움 요청', 'request', t.id, 'sm')}
-    </div></article>`;
+  const done = t.status === 'done';
+  const meta = [...new Set([timeRange(t), t.personal ? '' : (p && p.subject), descOf(t), t.personal ? '' : (t.label && t.label !== descOf(t) ? t.label : ''), mins(t)].filter(Boolean))].join(' · ');
+  return `<article class="study-row ${done ? 'done' : ''}">
+    <button type="button" class="tick ${done ? 'on' : ''}" data-a="toggleDone" data-id="${E(t.id)}" aria-pressed="${done ? 'true' : 'false'}"
+      aria-label="${E(taskTitle(t))} ${done ? '완료 취소' : '완료로 표시'}">${done ? '✓' : ''}</button>
+    <div class="study-main">
+      <div class="study-title">${E(taskTitle(t))}</div>
+      <div class="study-meta">${E(meta)}</div>
+      ${t.actual && !done ? `<small class="muted">실제로 한 만큼 ${t.actual}${typeUnit(p)}</small>` : ''}
+      ${photoTag(t.photo, 'shot', '학습 인증 사진')}
+    </div>
+    <div class="study-side">${done ? '<span class="chip sage">완료</span>' : ''}
+      <button type="button" class="dots" data-a="record" data-id="${E(t.id)}" aria-label="${E(taskTitle(t))} 상세 기록">⋯</button></div>
+    <div class="study-move">
+      <button type="button" class="mv" data-a="moveTask" data-id="${E(t.id)}|up" aria-label="위로 옮기기" ${idx === 0 ? 'disabled' : ''}>↑</button>
+      <button type="button" class="mv" data-a="moveTask" data-id="${E(t.id)}|down" aria-label="아래로 옮기기" ${idx === list.length - 1 ? 'disabled' : ''}>↓</button>
+    </div>
+  </article>`;
 }
 
 /* ---------- 교육과정 ---------- */
+function courseMatches(p, q) {
+  if (!q) return true;
+  const s = [p.title, p.subject, p.memo, p.link, assignLabel(p), p.type, kidName(p.child)].join(' ').toLowerCase();
+  return s.includes(q.toLowerCase());
+}
 function coursesView() {
   const subjects = Array.from(new Set(S.courses.filter(p => mine(p.child)).map(p => p.subject))).sort();
-  const list = S.courses.filter(p => mine(p.child) && (!UI.subject || p.subject === UI.subject) && (!UI.place || placesOf(p).includes(UI.place)) && (!isParent() || UI.phase === '전체' || p.status === UI.phase));
+  const q = (UI.courseQuery || '').trim();
+  const list = S.courses.filter(p => mine(p.child) && (!UI.subject || p.subject === UI.subject) && (!UI.place || placesOf(p).includes(UI.place)) && (!isParent() || UI.phase === '전체' || p.status === UI.phase) && courseMatches(p, q));
   const filters = `${isParent() ? `<label class="muted" style="font-size:12px">아이<select data-u="filter" style="margin-left:4px">${[['', '가족 전체']].concat(S.kids.map(k => [k.id, k.name])).map(([v, t]) => `<option value="${E(v)}"${UI.filter === v ? ' selected' : ''}>${E(t)}</option>`).join('')}</select></label>` : ''}
     <label class="muted" style="font-size:12px">과목<select data-u="subject" style="margin-left:4px"><option value="">전체 과목</option>${subjects.map(s => `<option value="${E(s)}"${UI.subject === s ? ' selected' : ''}>${E(s)}</option>`).join('')}</select></label>
     <label class="muted" style="font-size:12px">하는 곳<select data-u="place" style="margin-left:4px">${[['', '전체']].concat(PLACES.map(p => [p, p])).map(([v, t]) => `<option value="${E(v)}"${UI.place === v ? ' selected' : ''}>${E(t)}</option>`).join('')}</select></label>
-    ${isParent() ? `<label class="muted" style="font-size:12px">상태<select data-u="phase" style="margin-left:4px">${['진행 중', '완료', '일시중단', '전체'].map(s => `<option value="${E(s)}"${UI.phase === s ? ' selected' : ''}>${E(s)}</option>`).join('')}</select></label>` : ''}`;
+    ${isParent() ? `<label class="muted" style="font-size:12px">상태<select data-u="phase" style="margin-left:4px">${['진행 중', '완료', '일시중단', '전체'].map(s => `<option value="${E(s)}"${UI.phase === s ? ' selected' : ''}>${E(s)}</option>`).join('')}</select></label>` : ''}
+    <label class="find"><input type="search" data-u="courseQuery" value="${E(UI.courseQuery || '')}" placeholder="교재·과목·메모 찾기" aria-label="교재 찾기"></label>`;
   return `<div class="section-head"><div class="title-row"><div><div class="tag">Curriculum</div><h1>${isParent() ? '교육과정' : '나의 공부'}</h1></div><img class="title-art" src="assets/pose-write-jarami.webp" alt=""></div>
     ${isParent() ? `<div class="pills">${btn('+ 교재·활동', 'courseForm', '', 'primary')}</div>` : ''}</div>
     <div class="pills">${filters}</div>
@@ -287,12 +313,13 @@ function coursesView() {
         ${photoTag(p.cover, 'cover', '교재 표지')}
         ${chip(kidName(p.child), 'line')}${chip(p.subject, 'butter')}${placesOf(p).map(pl => chip(pl, 'place')).join('')}${chip(p.status, p.status === '완료' ? 'sage' : p.status === '일시중단' ? 'pink' : '')}
         <h3 style="margin-top:3px">${E(p.title)}</h3>
-        <p class="muted">${E(p.type)} · ${p.finite ? `${n} / ${p.total}${typeUnit(p)} · 목표 ${p.end || '-'}` : `목표일 없는 학습 · 누적 ${n}${typeUnit(p)}`}</p>
+        <p class="muted">${E([p.type, assignLabel(p), p.minutes ? `약 ${p.minutes}분` : '', p.finite ? `${n} / ${p.total}${typeUnit(p)} · 목표 ${p.end || '-'}` : `목표일 없는 학습 · 누적 ${n}${typeUnit(p)}`].filter(Boolean).join(' · '))}</p>
+        ${p.memo ? `<p class="muted" style="font-size:12.5px">${E(p.memo)}</p>` : ''}
         ${p.finite ? bar(n, p.total) : ''}
         ${!isParent() && pending ? `<small class="muted">다음 학습: ${E(fmtMD(pending.date) + ' · ' + descOf(pending))}</small>` : ''}
         ${p.link ? `<p style="margin-top:4px"><a href="${E(p.link)}" target="_blank" rel="noopener">교재 열기 ↗</a></p>` : ''}</div>
         <div class="actions">${isParent() ? btn('관리', 'courseMenu', p.id, 'sm') : (pending ? btn('오늘 기록', 'record', pending.id, 'sm primary') : '')}</div></article>`;
-    }).join('') : `<div class="card">${emptyBox(isParent() ? '이 조건에 맞는 교재가 없어요. 첫 교재나 활동을 더해 보세요.' : '아직 등록된 공부가 없어요.')}</div>`}</div>`;
+    }).join('') : `<div class="card">${emptyBox(q ? '찾는 말이 들어간 교재가 없어요.' : isParent() ? '이 조건에 맞는 교재가 없어요. 첫 교재나 활동을 더해 보세요.' : '아직 등록된 공부가 없어요.')}</div>`}</div>`;
 }
 
 /* ---------- 시간표 ---------- */
@@ -300,14 +327,14 @@ function agenda(d) {
   const ts = S.tasks.filter(t => t.date === d && live(t) && mine(t.child));
   const ev = S.events.filter(e => e.date === d && (!e.child || mine(e.child)));
   return [
-    ...ts.map(t => ({ type: 'task', id: t.id, time: t.time, endTime: t.endTime, order: t.order, child: t.child, title: taskName(t), detail: descOf(t), places: placesOf(courseOf(t.course)), done: t.status === 'done' })),
+    ...ts.map(t => ({ type: 'task', id: t.id, time: t.time, endTime: t.endTime, order: t.order, child: t.child, title: taskName(t), detail: descOf(t), minutes: taskMinLabel(t), places: placesOf(courseOf(t.course)), done: t.status === 'done' })),
     ...ev.map(e => ({ type: 'event', id: e.id, time: e.time, endTime: e.endTime, order: e.order, child: e.child, kind: e.kind, title: e.title, detail: e.kind, repeat: repeatLabel(e), done: false }))
   ].sort(slotSort);
 }
 function agendaItemHtml(x) {
   const cls = x.type === 'event' ? 'ev' : kidClass(x.child);
   const meta = x.type === 'task'
-    ? [kidName(x.child), (x.places || []).join('·'), x.detail, x.done ? '완료' : ''].filter(Boolean).join(' · ')
+    ? [kidName(x.child), (x.places || []).join('·'), x.detail, x.minutes || '', x.done ? '완료' : ''].filter(Boolean).join(' · ')
     : [x.child ? kidName(x.child) : x.kind, x.child && x.kind ? x.kind : '', x.repeat ? '↻ ' + x.repeat : ''].filter(Boolean).join(' · ');
   return `<div class="tl-row"><div class="tl-time">${E(timeRange(x))}</div>
     <button type="button" class="tl-card ${cls} ${x.done ? 'done' : ''}" data-a="agendaDetail" data-id="${x.type}:${E(x.id)}">
@@ -399,10 +426,13 @@ function studyGroups() {
 function growthView() {
   const from = UI.week, to = addD(from, 6);
   const report = S.tasks.filter(t => t.date >= from && t.date <= to && live(t) && mine(t.child));
-  const stories = storyItems();
-  const groups = studyGroups();
+  const gq = (UI.growQuery || '').trim().toLowerCase();
+  const hit = parts => !gq || parts.filter(Boolean).join(' ').toLowerCase().includes(gq);
+  const stories = storyItems().filter(n => hit([n.title, n.text, n.kind, kidName(n.child), n.date]));
+  const groups = studyGroups().filter(g => hit([g.p.title, g.p.subject, g.p.memo, kidName(g.p.child), (g.items || []).map(t => t.label).join(' ')]));
   return `<div class="section-head"><div class="title-row"><div><div class="tag">Growth journal</div><h1>${isParent() ? '성장기록' : '나의 성장'}</h1></div><img class="title-art wide" src="assets/reading-pair.webp" alt=""></div>
     <div class="pills no-print">${btn('인쇄 · PDF', 'print', '', 'primary sm')}${btn('+ 기록', 'noteForm', '', 'sm')}</div></div>
+    <div class="pills"><label class="find"><input type="search" data-u="growQuery" value="${E(UI.growQuery || '')}" placeholder="기록·교재·과목 찾기" aria-label="성장기록 찾기"></label></div>
     <section class="section">${sectionHead('주간 배움 리포트', `<button type="button" data-a="week" data-id="-1" class="sm">‹ 지난주</button><button type="button" data-a="week" data-id="1" class="sm">다음주 ›</button>`)}
       <div class="card"><div class="muted" style="font-size:13px;margin-bottom:6px">${E(`${fmtMD(from)} ~ ${fmtMD(to)}`)}</div>
       ${S.kids.filter(k => mine(k.id)).map(k => {
@@ -416,7 +446,7 @@ function growthView() {
         <small class="muted">${E(n.date)}</small>
         ${photoTag(n.photo, 'shot', '기록 사진')}
         ${(isParent() || n.author === 'student') ? `<div class="pills">${btn('수정', 'noteForm', n.id, 'sm ghost')}${btn('삭제', 'deleteNote', n.id, 'sm ghost')}</div>` : ''}
-      </article>`).join('') : `<div class="card" style="text-align:center"><img class="empty-art wide" src="assets/reading-pair.webp" alt="">${emptyBox('독서나 체험, 관찰한 것을 여기에 남겨 보세요.')}</div>`}</section>
+      </article>`).join('') : `<div class="card" style="text-align:center"><img class="empty-art wide" src="assets/reading-pair.webp" alt="">${emptyBox(gq ? '찾는 말이 들어간 기록이 없어요.' : '독서나 체험, 관찰한 것을 여기에 남겨 보세요.')}</div>`}</section>
     <section class="section">${sectionHead('배움 기록', `<span class="muted" style="font-size:12.5px">학습 기록은 자동으로 쌓여요</span>`)}
       ${groups.length ? `<div class="card">${groups.map(g => `<div class="row"><div style="flex:1">
         ${chip(kidName(g.p.child), 'line')}${chip(g.p.subject, 'butter')}
@@ -424,29 +454,45 @@ function growthView() {
         <p class="muted">${g.items.length}일 · 누적 ${g.total}${typeUnit(g.p)} · ${g.p.finite ? `${doneQty(g.p)} / ${g.p.total}${typeUnit(g.p)}` : '반복 학습'}</p>
         ${g.p.finite ? bar(doneQty(g.p), g.p.total) : ''}
         <p class="muted" style="font-size:12.5px;margin-top:4px">${g.items.slice(0, 4).map(t => `${fmtMD(t.date)} ${t.actual}${typeUnit(g.p)}`).join(' · ')}${g.items.length > 4 ? ' 외' : ''}</p>
-      </div></div>`).join('')}</div>` : `<div class="card">${emptyBox('학습을 기록하면 교재별로 여기에 모여요.')}</div>`}</section>`;
+      </div></div>`).join('')}</div>` : `<div class="card">${emptyBox(gq ? '찾는 말이 들어간 교재 기록이 없어요.' : '학습을 기록하면 교재별로 여기에 모여요.')}</div>`}</section>`;
 }
 
 /* ---------- 자람책장 ---------- */
 function bookShortcut() {
-  const mine = S.books.filter(bookVisible);
-  const reading = mine.filter(b => b.status === '읽는 중');
-  const want = mine.filter(b => b.status === '읽을 예정').length;
-  const done = mine.filter(b => b.status === '완독').length;
-  const lead = reading.length
-    ? `지금 ${reading.slice(0, 2).map(b => `『${b.title}』`).join(' · ')}${reading.length > 2 ? ` 외 ${reading.length - 2}권` : ''} 읽는 중`
-    : mine.length ? '다음에 읽을 책을 골라 담아 보세요.' : '읽을 책을 담으면 시간표와 성장기록에 함께 이어져요.';
-  const covers = (reading.length ? reading : mine).slice(0, 3);
-  return `<section class="section">${sectionHead(isParent() ? '자람책장' : '내 책장', btn('책장 열기', 'openBooks', '', 'sm soft'))}
-    <button type="button" class="shelf-card" data-a="openBooks" aria-label="자람책장 열기">
-      <span class="shelf-card-art"><img src="assets/reading-pair.webp" alt=""></span>
-      <span class="shelf-card-body">
-        <b>${E(isParent() ? lead : '내가 읽는 책')}</b>
-        <small>${E(isParent() ? '읽은 데까지 기록하면 진도와 성장기록이 따라와요.' : '오늘 읽은 데까지 남겨 보세요.')}</small>
-        <span class="chips-row"><span class="chip butter">읽는 중 ${reading.length}</span><span class="chip">읽을 예정 ${want}</span><span class="chip sage">완독 ${done}</span></span>
-      </span>
-      ${covers.length ? `<span class="shelf-card-covers">${covers.map(b => `<span class="mini-cover"><span class="bk-ph">${E(b.title)}</span>${b.cover ? coverTag(b.cover, 'bk-img') : ''}</span>`).join('')}</span>` : ''}
-    </button></section>`;
+  const vis = S.books.filter(bookVisible);
+  const reading = vis.filter(b => b.status === '읽는 중');
+  const want = vis.filter(b => b.status === '읽을 예정').length;
+  const done = vis.filter(b => b.status === '완독').length;
+  const rows = reading.slice(0, 3);
+  return `<section class="section">
+    <div class="shelf-home">
+      <div class="shelf-home-head">
+        <div class="shelf-home-title"><h2>자람책장</h2><p>책과 함께 자라는 나의 세상</p></div>
+        <img src="assets/reading-pair.webp" alt="책을 읽는 마음이와 자람이">
+      </div>
+      <div class="shelf-stats">
+        <button type="button" class="shelf-stat" data-a="openBk" data-id="읽을 예정"><b>${want}<span>권</span></b><small>읽을 예정</small></button>
+        <button type="button" class="shelf-stat" data-a="openBk" data-id="읽는 중"><b>${reading.length}<span>권</span></b><small>읽는 중</small></button>
+        <button type="button" class="shelf-stat" data-a="openBk" data-id="완독"><b>${done}<span>권</span></b><small>완독</small></button>
+      </div>
+      <div class="shelf-now">
+        <h3>지금 읽고 있어요</h3>
+        ${rows.length ? rows.map((b, i) => bookNowRow(b, i)).join('')
+          : `<p class="shelf-now-none">${vis.length ? '다음에 읽을 책을 골라 담아 보세요.' : '읽을 책을 담으면 시간표와 성장기록에 함께 이어져요.'}</p>`}
+      </div>
+      <button type="button" class="shelf-more" data-a="openBooks">책장 전체 보기${reading.length > 3 ? ` · 읽는 중 ${reading.length}권` : ''} <span aria-hidden="true">›</span></button>
+    </div></section>`;
+}
+function bookNowRow(b, i = 0) {
+  const pr = bookProgress(b);
+  return `<button type="button" class="shelf-now-row" data-a="bookDetail" data-id="${E(b.id)}" aria-label="${E(b.title)} 자세히 보기">
+    <span class="mini-cover"><span class="bk-ph">${E(b.title)}</span>${b.cover ? coverTag(b.cover, 'bk-img') : ''}</span>
+    <span class="shelf-now-body">
+      <b>${E(b.title)}</b>
+      ${pr.total ? `<small>${pr.done} / ${pr.total}${pr.unit}</small>${bar(pr.done, pr.total, i % 2 ? 'butter' : 'sage')}` : `<small>${E(b.category || '쪽수 미입력')}</small>`}
+    </span>
+    <span class="chip sage">읽는 중</span>
+  </button>`;
 }
 
 function booksView() {
