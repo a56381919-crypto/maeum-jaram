@@ -219,6 +219,7 @@ FORMS.event = f => runForm(f, async (fd) => {
     title: need(val(fd, 'title'), '일정 이름을 적어 주세요.'), date: need(val(fd, 'date'), '날짜를 골라 주세요.'),
     note: val(fd, 'note'), ...readSlot(fd)
   };
+  base.dom = Number(base.date.slice(8)); // 매달 반복은 '몇 일'을 기억해 두어 말일 보정한 달에도 안내가 맞게
   const picked = [...new Set(fd.getAll('days').map(Number))].filter(n => n >= 0 && n <= 6);
   const chosen = (series && scope === 'one') ? 'none' : (val(fd, 'freq') || 'none');
   const plan = (start, freq, days, until) => {

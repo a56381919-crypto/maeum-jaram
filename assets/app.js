@@ -32,7 +32,7 @@ const wdOrder = n => (Number(n) + 6) % 7;
 const repeatLabel = e => {
   const f = e && e.freq;
   if (!f || f === 'none') return '';
-  if (f === 'monthly') return `매달 ${Number(String(e.date || TODAY()).slice(8))}일`;
+  if (f === 'monthly') return `매달 ${Number(e.dom) || Number(String(e.date || TODAY()).slice(8))}일`;
   const days = (Array.isArray(e.days) && e.days.length ? e.days.slice() : [wdOf(e.date || TODAY())]).sort((a, b) => wdOrder(a) - wdOrder(b));
   return (FREQ_LABEL[f] || '') + ' ' + days.map(d => WD[d]).join('·');
 };
