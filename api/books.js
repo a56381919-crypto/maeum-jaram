@@ -45,7 +45,7 @@ async function get(url, as) {
   }
 }
 
-const gCover = id => (id ? `https://books.google.com/books/content?id=${encodeURIComponent(id)}&printsec=frontcover&img=1&zoom=1` : '');
+const gCover = id => (id ? `https://books.google.com/books/content?id=${encodeURIComponent(id)}&printsec=frontcover&img=1&zoom=2` : '');
 
 /* ---------- 1) Google Books API v1 ---------- */
 async function googleV1(q, isbn) {
@@ -159,6 +159,31 @@ async function aladin(q, isbn) {
   })).filter(x => x.title);
 }
 
+/* 표지가 'image not available' 자리 그림인 경우 걸러 낸다 (구글 북스는 자리 표지를 1~2KB PNG 로 준다) */
+async function coverSize(url) {
+  const ctl = new AbortController();
+  const tm = setTimeout(() => ctl.abort(), 2500);
+  try {
+    const r = await fetch(url, { method: 'HEAD', signal: ctl.signal, headers: { 'user-agent': UA } });
+    if (!r.ok) return 0;
+    const len = Number(r.headers.get('content-length') || 0);
+    return len > 0 ? len : -1;
+  } catch (e) {
+    return -1;
+  } finally {
+    clearTimeout(tm);
+  }
+}
+async function verifyCovers(items) {
+  await Promise.all(items.map(async it => {
+    if (!it.cover || !/books\.google\.com\/books\/content/.test(it.cover)) return;
+    const probe = it.cover.replace('zoom=2', 'zoom=1'); // 자리 표지는 zoom=1 에서 1~2KB
+    const len = await coverSize(probe);
+    if (len === 0 || (len > 0 && len < 3000)) it.cover = '';
+  }));
+  return items;
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS');
@@ -200,6 +225,8 @@ module.exports = async function handler(req, res) {
     seen.add(k);
     return true;
   }).slice(0, 20);
+
+  await verifyCovers(items);
 
   res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=604800');
   res.status(200).json({ ok: true, query: raw, isbn, source, tried, items });
