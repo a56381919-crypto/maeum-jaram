@@ -353,6 +353,35 @@ with sync_playwright() as p:
     snap(page, "books-shelf-done-iphone")
     ev(page, "UI.bkStatus='전체'; render({keepScroll:true})")
 
+    # ---------- 7-1) 표지 사진 파일 업로드(mj_photos 연동) ----------
+    cover_path = os.path.join(HERE, "tmp-cover.png")
+    try:
+        from PIL import Image, ImageDraw
+        im = Image.new("RGB", (180, 260), "#4C7A9B")
+        dr = ImageDraw.Draw(im)
+        dr.rectangle([10, 10, 170, 250], outline="#FFF9EE", width=4)
+        im.save(cover_path)
+    except Exception:
+        cover_path = ""
+    if cover_path:
+        ev(page, "bookForm()")
+        page.wait_for_timeout(300)
+        page.fill('form[data-form="book"] input[name=title]', "표지 사진 책")
+        page.fill('form[data-form="book"] input[name=pages]', "80")
+        page.set_input_files('form[data-form="book"] input[name=photo]', cover_path)
+        page.click('form[data-form="book"] [type=submit]')
+        page.wait_for_timeout(900)
+        cv = ev(page, "() => { const b = S.books.find(x => x.title === '표지 사진 책'); return b ? b.cover.slice(0, 12) : ''; }")
+        ok("표지 사진이 mj_photos 참조로 저장됨", cv.startswith("p:"), cv)
+        shown = ev(page, "() => Array.from(document.querySelectorAll('.bk-cover .bk-img')).map(i => i.naturalWidth)")
+        ok("책장에 올린 표지가 보임", any(n > 50 for n in shown), shown)
+        ev(page, "() => { const b = S.books.find(x => x.title === '표지 사진 책'); ACTIONS.bookDelete(b.id); }")
+        page.wait_for_timeout(300)
+        page.evaluate("document.querySelector('[data-a=confirmOk]').click()")
+        page.wait_for_timeout(400)
+        ok("책장에서 책 빼기", ev(page, "S.books.filter(b => b.title === '표지 사진 책').length") == 0)
+        os.remove(cover_path)
+
     # ---------- 8) ISBN 검색 ----------
     ev(page, "bookForm()")
     page.wait_for_timeout(300)

@@ -3,7 +3,7 @@
   {
    "name": "가족 코드 발급(회귀)",
    "ok": true,
-   "extra": "MJ-GPW2-H4SP"
+   "extra": "MJ-9PJX-HGMP"
   },
   {
    "name": "부모 홈에 자람책장 바로가기",
@@ -53,12 +53,12 @@
   {
    "name": "책이 저장됨(읽는 중·계획 포함)",
    "ok": true,
-   "extra": "{'id': 'mxisng9jcbirxb', 'title': '몽실 언니', 'child': 'mxisncgwayse9h', 'status': '읽는 중', 'pages': 300, 'courseId': 'mxisng9jjn8cwe', 'plan': {'mode': 'goal', 'start': '2026-12-11', 'goal': '2026-12-31', 'perDay': 5, 'days': [1, 2, 3, 4, 5]}}"
+   "extra": "{'id': 'mxisp78dtryko9', 'title': '몽실 언니', 'child': 'mxisp3il8ilbz6', 'status': '읽는 중', 'pages': 300, 'courseId': 'mxisp78diy1seh', 'plan': {'mode': 'goal', 'start': '2026-12-11', 'goal': '2026-12-31', 'perDay': 5, 'days': [1, 2, 3, 4, 5]}}"
   },
   {
    "name": "교육과정(책 읽기)이 단일 연결로 생김",
    "ok": true,
-   "extra": "{'id': 'mxisng9jjn8cwe', 'title': '몽실 언니 읽기', 'subject': '독서', 'bookId': 'mxisng9jcbirxb', 'finite': True, 'total': 300, 'initial': 0, 'tasks': 15, 'first': '2026-12-11'}"
+   "extra": "{'id': 'mxisp78diy1seh', 'title': '몽실 언니 읽기', 'subject': '독서', 'bookId': 'mxisp78dtryko9', 'finite': True, 'total': 300, 'initial': 0, 'tasks': 15, 'first': '2026-12-11'}"
   },
   {
    "name": "책장 카드가 읽는 중에 보임",
@@ -118,7 +118,7 @@
   {
    "name": "완독 처리(진도 100%)",
    "ok": true,
-   "extra": "{'status': '완독', 'lastPage': 300, 'finished': True, 'courseStatus': '완료', 'notes': ['『몽실 언니』 완독'], 'ids': ['mxisnkbiuii51f']}"
+   "extra": "{'status': '완독', 'lastPage': 300, 'finished': True, 'courseStatus': '완료', 'notes': ['『몽실 언니』 완독'], 'ids': ['mxispbba7jezow']}"
   },
   {
    "name": "연결된 계획도 완료",
@@ -177,6 +177,21 @@
   },
   {
    "name": "빈 책장은 한 줄 안내",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "표지 사진이 mj_photos 참조로 저장됨",
+   "ok": true,
+   "extra": "p:mxispfkzoc"
+  },
+  {
+   "name": "책장에 올린 표지가 보임",
+   "ok": true,
+   "extra": "[180]"
+  },
+  {
+   "name": "책장에서 책 빼기",
    "ok": true,
    "extra": ""
   },
@@ -314,7 +329,7 @@
    "rows": 5
   }
  },
- "family": "MJ-GPW2-H4SP",
+ "family": "MJ-9PJX-HGMP",
  "searches": [
   "몽실언니",
   "9788936401092",
@@ -322,7 +337,7 @@
  ],
  "console_errors": [],
  "summary": {
-  "pass": 57,
+  "pass": 60,
   "fail": 0,
   "page_errors": []
  }
