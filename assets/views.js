@@ -67,8 +67,8 @@ async function runForm(f, fn) {
   if (submit) submit.disabled = true;
   if (err) err.textContent = '';
   try {
-    await fn(new FormData(f), f);
-    closeSheet();
+    const r = await fn(new FormData(f), f);
+    if (r !== 'keep') closeSheet();
   } catch (e) {
     if (err) err.textContent = e.message || '저장하지 못했어요.';
     if (submit) submit.disabled = false;
