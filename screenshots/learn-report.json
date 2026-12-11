@@ -3,7 +3,7 @@
   {
    "name": "가족 코드 발급(회귀)",
    "ok": true,
-   "extra": "MJ-6FMU-5GGR"
+   "extra": "MJ-75SF-5DK8"
   },
   {
    "name": "부모 홈에 자람책장 카드",
@@ -38,7 +38,7 @@
   {
    "name": "목표일 기준 교재 배정",
    "ok": true,
-   "extra": "{'assign': 'goal', 'finite': True, 'minutes': 25, 'tasks': 21, 'today': 'mxj620k23zbi3w', 'qty': 3, 'sum': 54, 'end': '2026-12-29'}"
+   "extra": "{'assign': 'goal', 'finite': True, 'minutes': 25, 'tasks': 21, 'today': 'mxj6coi72nz5uk', 'qty': 3, 'sum': 54, 'end': '2026-12-29'}"
   },
   {
    "name": "목표일 기준: 전체 분량을 학습일에 나눔",
@@ -48,7 +48,7 @@
   {
    "name": "예상 학습 시간이 학습에 내려감",
    "ok": true,
-   "extra": "{'assign': 'goal', 'finite': True, 'minutes': 25, 'tasks': 21, 'today': 'mxj620k23zbi3w', 'qty': 3, 'sum': 54, 'end': '2026-12-29'}"
+   "extra": "{'assign': 'goal', 'finite': True, 'minutes': 25, 'tasks': 21, 'today': 'mxj6coi72nz5uk', 'qty': 3, 'sum': 54, 'end': '2026-12-29'}"
   },
   {
    "name": "하루 분량 기준: 4쪽씩 3일",
@@ -173,7 +173,7 @@
   {
    "name": "상세 기록에 일부 완료·실제량·학습 시간·사진·도움 요청",
    "ok": true,
-   "extra": "상세 학습 기록\n✕\n\n수학 문제집 · 계획 1–4쪽\n\n학습 상태\n완료\n일부 완료\n미완료로 되돌리기\n실제로 한 분량 (쪽)\n학습 시간 (분, 선택)\n인증 사진 (선택)\n질문 · 도움 요청\n시작 오전 12:54\n\n체크 한 번으로도 완료할 수 있어요. 일부만 했거나 인증 사진·학습 시간을 남기고 싶을 때만 여기에서 적어 주세요.\n\n취소\n기록 저장"
+   "extra": "상세 학습 기록\n✕\n\n수학 문제집 · 계획 1–4쪽\n\n학습 상태\n완료\n일부 완료\n미완료로 되돌리기\n실제로 한 분량 (쪽)\n학습 시간 (분, 선택)\n인증 사진 (선택)\n질문 · 도움 요청\n시작 오전 01:02\n\n체크 한 번으로도 완료할 수 있어요. 일부만 했거나 인증 사진·학습 시간을 남기고 싶을 때만 여기에서 적어 주세요.\n\n취소\n기록 저장"
   },
   {
    "name": "일부 완료·실제량·학습 시간 저장",
@@ -208,7 +208,7 @@
   {
    "name": "개인 학습이 오늘의 학습에 더해짐",
    "ok": true,
-   "extra": "{'personal': 1, 'child': 'mxj61xksdbadew', 'minutes': 10}"
+   "extra": "{'personal': 1, 'child': 'mxj6clidcqtwle', 'minutes': 10}"
   },
   {
    "name": "개인 학습도 한 번에 완료",
@@ -218,7 +218,7 @@
   {
    "name": "책 읽기 학습이 오늘 잡힘",
    "ok": true,
-   "extra": "{'id': 'mxj62gfs7j0ind', 'lastPage': 0, 'qty': 10, 'taskId': 'mxj62gfsj3qzbf'}"
+   "extra": "{'id': 'mxj6d4b4vgfprv', 'lastPage': 0, 'qty': 10, 'taskId': 'mxj6d4b4nax7c0'}"
   },
   {
    "name": "책 학습을 한 번에 완료하면 책 진도도 따라감",
@@ -288,7 +288,7 @@
   {
    "name": "설정 화면(회귀)",
    "ok": true,
-   "extra": "설정\n✕\n\n마음자람홈스쿨\n\n학교 이름·학기\n+ 아이\n+ 휴일·방학\n가족 코드 · 기기 연결\nMJ-6FMU-5GGR\n\n동기화됨 · 오전 12:54\n\n공유\n지금 동기화\n아이\n하민\n고치기\n지우\n고치기\nPIN 잠금\n\n자람교"
+   "extra": "설정\n✕\n\n마음자람홈스쿨\n\n학교 이름·학기\n+ 아이\n+ 휴일·방학\n가족 코드 · 기기 연결\nMJ-75SF-5DK8\n\n동기화됨 · 오전 01:03\n\n공유\n지금 동기화\n아이\n하민\n고치기\n지우\n고치기\nPIN 잠금\n\n자람교"
   },
   {
    "name": "PIN 잠금 유지(회귀)",
@@ -363,7 +363,7 @@
   "screenshots/learn-today-ipad.png"
  ],
  "measures": {},
- "family": "MJ-6FMU-5GGR",
+ "family": "MJ-75SF-5DK8",
  "console_errors": [],
  "summary": {
   "pass": 68,

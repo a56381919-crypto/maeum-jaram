@@ -18,22 +18,22 @@
   {
    "name": "가족 코드가 만들어짐",
    "ok": true,
-   "extra": "MJ-NKJ7-MKKQ"
+   "extra": "MJ-URF8-WUJ3"
   },
   {
    "name": "온보딩에서 정한 PIN 이 바로 설정됨",
    "ok": true,
-   "extra": "{'on': True, 'hash': 'a9dd5b2cc51bc0491b25f53f6f318eb724aeb18725bda83bb69f0edd7bcad354', 'device': 'parent', 'role': 'parent'}"
+   "extra": "{'on': True, 'hash': 'ac86efed2704eceec8efa19e68d0371615263f46f1430ecb543e39a7acd1fac6', 'device': 'parent', 'role': 'parent'}"
   },
   {
    "name": "만든 기기는 부모 기기",
    "ok": true,
-   "extra": "{'on': True, 'hash': 'a9dd5b2cc51bc0491b25f53f6f318eb724aeb18725bda83bb69f0edd7bcad354', 'device': 'parent', 'role': 'parent'}"
+   "extra": "{'on': True, 'hash': 'ac86efed2704eceec8efa19e68d0371615263f46f1430ecb543e39a7acd1fac6', 'device': 'parent', 'role': 'parent'}"
   },
   {
    "name": "서버에 PIN 이 함께 저장됨",
    "ok": true,
-   "extra": "{'on': True, 'hash': 'a9dd5b2cc51bc0491b25f53f6f318eb724aeb18725bda83bb69f0edd7bcad354'}"
+   "extra": "{'on': True, 'hash': 'ac86efed2704eceec8efa19e68d0371615263f46f1430ecb543e39a7acd1fac6'}"
   },
   {
    "name": "코드 안내 문구",
@@ -83,12 +83,12 @@
   {
    "name": "설정에 PIN 바꾸기만 있고 끄기는 없음",
    "ok": true,
-   "extra": "설정\n✕\n\n마음자람홈스쿨\n\n학교 이름·학기\n+ 아이\n+ 휴일·방학\n가족 코드 · 기기 연결\nMJ-NKJ7-MKKQ\n\n동기화됨 · 오전 12:40\n\n공유\n지금 동기화\n아이\n하민\n고치기\n지우\n고치기\nPIN 잠금\n\n자람교실에서 자람교무실로 넘어갈 때 PIN 네 자리를 물어요. 아이가 PIN을 모르면 교무실에 들어올 수 없어요.\n\nPIN 바꾸기\n휴일 · 방학\n\n등"
+   "extra": "설정\n✕\n\n마음자람홈스쿨\n\n학교 이름·학기\n+ 아이\n+ 휴일·방학\n가족 코드 · 기기 연결\nMJ-URF8-WUJ3\n\n동기화됨 · 오전 01:00\n\n공유\n지금 동기화\n아이\n하민\n고치기\n지우\n고치기\nPIN 잠금\n\n자람교실에서 자람교무실로 넘어갈 때 PIN 네 자리를 물어요. 아이가 PIN을 모르면 교무실에 들어올 수 없어요.\n\nPIN 바꾸기\n휴일 · 방학\n\n등"
   },
   {
    "name": "가족 코드 기기는 아이 기기·자람교실로 시작",
    "ok": true,
-   "extra": "{'code': 'MJ-NKJ7-MKKQ', 'device': 'child', 'role': 'student'}"
+   "extra": "{'code': 'MJ-URF8-WUJ3', 'device': 'child', 'role': 'student'}"
   },
   {
    "name": "아이 고르기 시트",
@@ -158,7 +158,7 @@
   {
    "name": "설정에서 부모님 PIN 정하기",
    "ok": true,
-   "extra": "설정\n✕\n\n마음자람홈스쿨\n\n학교 이름·학기\n+ 아이\n+ 휴일·방학\n가족 코드 · 기기 연결\nMJ-OLD-0001\n\n동기화됨 · 오전 12:41\n\n공유\n지금 동기화\n아이\n하민\n고치기\n지우\n고치기\nPIN 잠금\n\n아직 PIN이 없어요. 부모님 PIN을 정하면 아이 기기에서는 PIN을 알아야 "
+   "extra": "설정\n✕\n\n마음자람홈스쿨\n\n학교 이름·학기\n+ 아이\n+ 휴일·방학\n가족 코드 · 기기 연결\nMJ-OLD-0001\n\n동기화됨 · 오전 01:00\n\n공유\n지금 동기화\n아이\n하민\n고치기\n지우\n고치기\nPIN 잠금\n\n아직 PIN이 없어요. 부모님 PIN을 정하면 아이 기기에서는 PIN을 알아야 "
   },
   {
    "name": "설정에서 정한 PIN 이 저장됨",
