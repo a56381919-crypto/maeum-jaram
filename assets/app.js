@@ -305,7 +305,7 @@ function render(opts = {}) {
   $('#main').innerHTML = v();
   const foot = $('#foot');
   if (foot) foot.innerHTML = isParent()
-    ? `마음자람홈스쿨 · ${E(S.school)}${UI.code ? ' · 가족 코드 ' + E(UI.code) : ' · 이 기기에만 저장 중'}`
+    ? `${UI.code ? '가족 코드 ' + E(UI.code) + ' · ' : '이 기기에만 저장 중 · '}${E(S.school)}`
     : `자람교실 · ${E(S.school)} · 마음이와 자람이가 응원해요`;
   if (opts.keepScroll === false) window.scrollTo(0, 0); else window.scrollTo(0, y);
   paintSync();
