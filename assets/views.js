@@ -462,9 +462,11 @@ function booksView() {
   });
   const counts = { '읽는 중': 0, '읽을 예정': 0, '완독': 0 };
   list.forEach(b => { counts[b.status] = (counts[b.status] || 0) + 1; });
-  const head = `<div class="section-head"><div class="title-row"><div><div class="tag">Bookshelf</div><h1>자람책장</h1></div>
+  const head = `<div class="section-head" style="margin-bottom:2px">
+      <button type="button" class="link-back" data-a="closeBooks">‹ ${isParent() ? '자람교무실' : '자람교실'}</button></div>
+    <div class="section-head"><div class="title-row"><div><div class="tag">Bookshelf</div><h1>자람책장</h1></div>
       <img class="title-art wide" src="assets/reading-pair.webp" alt=""></div>
-    <div class="pills">${btn('‹ ' + (isParent() ? '자람교무실' : '자람교실'), 'closeBooks', '', 'sm')}${isParent() ? btn('+ 책 등록', 'bookForm', '', 'primary sm') : ''}</div></div>`;
+    <div class="pills">${isParent() ? btn('+ 책 등록', 'bookForm', '', 'primary sm') : ''}</div></div>`;
   const filters = `<div class="pills">
       <div class="view-tabs">${['전체', '읽는 중', '읽을 예정', '완독'].map(s => btn(s === '전체' ? `전체 ${list.length}` : `${s} ${counts[s] || 0}`, 'bkStatus', s, UI.bkStatus === s ? 'butter sm' : 'sm')).join('')}</div>
       ${kids.length > 1 || isParent() ? `<label class="muted" style="font-size:12px">책장<select data-u="bkChild" style="margin-left:4px"><option value="">가족 전체</option>${isParent() ? `<option value="common"${UI.bkChild === 'common' ? ' selected' : ''}>가족 공용</option>` : ''}${kids.map(k => `<option value="${E(k.id)}"${UI.bkChild === k.id ? ' selected' : ''}>${E(k.name)}</option>`).join('')}</select></label>` : ''}

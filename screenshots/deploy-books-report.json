@@ -1,0 +1,131 @@
+{
+ "step": [
+  {
+   "name": "배포본이 새 책장 코드를 불러옴",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "부모 홈에 자람책장 바로가기",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "한국 도서 제목 검색 결과",
+   "ok": true,
+   "extra": "['몽실 언니 | 몽실 언니 | 2019 | ISBN 9788936477721', '몽실 언니 | 몽실 언니 | 권정생 · 창비 · 2013-02-15 · 345쪽 | ISBN 9788936401092', '몽실 언니(개정판 4판)(창비 아동문고 14)(반양장) | 몽실 언니(개정판 4판)(창비 아동문고 14)(반양장) | 권정생 · 2012-04-25 · 300쪽 | ISBN 9788936433895']"
+  },
+  {
+   "name": "검색 결과에 저자·출판사·ISBN",
+   "ok": true,
+   "extra": "['몽실 언니 | 몽실 언니 | 2019 | ISBN 9788936477721', '몽실 언니 | 몽실 언니 | 권정생 · 창비 · 2013-02-15 · 345쪽 | ISBN 9788936401092']"
+  },
+  {
+   "name": "검색 표지가 브라우저에서 실제로 열림",
+   "ok": true,
+   "extra": "[{'nw': 300, 'nh': 445, 'src': 'https://books.google.com/books/content?id=J7ScBgAAQBAJ&print'}, {'nw': 300, 'nh': 467, 'src': 'https://books.google.com/books/content?id=PG5UEAAAQBAJ&print'}]"
+  },
+  {
+   "name": "검색 결과로 등록 정보가 채워짐",
+   "ok": true,
+   "extra": "{'title': '몽실 언니', 'author': '권정생', 'publisher': '창비', 'isbn': '9788936401092', 'pages': '345', 'cover': 'https://books.google.com/books/content?id=J7ScBgAA'}"
+  },
+  {
+   "name": "표지 URL도 함께 채워짐",
+   "ok": true,
+   "extra": "https://books.google.com/books/content?id=J7ScBgAA"
+  },
+  {
+   "name": "독서 계획 미리보기",
+   "ok": true,
+   "extra": "15일 배정 · 하루 23쪽 · 마지막 12월 31일"
+  },
+  {
+   "name": "배포본에서 책 저장",
+   "ok": true,
+   "extra": "{'title': '몽실 언니', 'pages': 345, 'courseId': 'mxisdaoy3gdefw', 'status': '읽는 중'}"
+  },
+  {
+   "name": "교육과정·시간표에 책 읽기 학습",
+   "ok": true,
+   "extra": "{'title': '몽실 언니 읽기', 'subject': '독서', 'tasks': 15, 'unit': '페이지형'}"
+  },
+  {
+   "name": "책장에 표지 카드",
+   "ok": true,
+   "extra": "{'cards': 1, 'img': 300}"
+  },
+  {
+   "name": "책장 표지 이미지 로딩",
+   "ok": true,
+   "extra": "{'cards': 1, 'img': 300}"
+  },
+  {
+   "name": "마지막 쪽 기록",
+   "ok": true,
+   "extra": "37"
+  },
+  {
+   "name": "완독이 성장기록에 한 번 남음",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "name": "다시 완독해도 중복 없음",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "성장기록 화면에 완독",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "ISBN 검색 결과",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "ISBN 칸이 채워짐",
+   "ok": true,
+   "extra": "9788936401092"
+  },
+  {
+   "name": "아이패드 책장 넘침 0",
+   "ok": true,
+   "extra": "{'overflow': 0, 'cards': 1}"
+  },
+  {
+   "name": "아이폰 넘침 0",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "console": [],
+ "page_errors": [],
+ "shots": [
+  "screenshots/deploy-books-search-iphone.png",
+  "screenshots/deploy-books-shelf-iphone.png",
+  "screenshots/deploy-books-detail-iphone.png",
+  "screenshots/deploy-books-growth-iphone.png",
+  "screenshots/deploy-books-home-ipad.png",
+  "screenshots/deploy-books-shelf-ipad.png"
+ ],
+ "search_covers": [
+  {
+   "nw": 300,
+   "nh": 445,
+   "src": "https://books.google.com/books/content?id=J7ScBgAAQBAJ&print"
+  },
+  {
+   "nw": 300,
+   "nh": 467,
+   "src": "https://books.google.com/books/content?id=PG5UEAAAQBAJ&print"
+  }
+ ],
+ "summary": {
+  "pass": 20,
+  "fail": 0
+ },
+ "console_errors": []
+}

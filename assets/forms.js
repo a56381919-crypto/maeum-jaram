@@ -1389,6 +1389,13 @@ document.addEventListener('error', e => {
   const t = e.target;
   if (t && t.tagName === 'IMG' && t.classList.contains('bk-img')) { t.remove(); }
 }, true);
+/* 구글 북스의 'image not available' 자리 그림(1x 128×170, 2x 575×750)은 걸러 낸다 */
+document.addEventListener('load', e => {
+  const t = e.target;
+  if (!t || t.tagName !== 'IMG' || !t.classList.contains('bk-img')) return;
+  const ph = (t.naturalWidth === 128 && t.naturalHeight === 170) || (t.naturalWidth === 575 && t.naturalHeight === 750);
+  if (ph && /books\.google\.com/.test(t.src)) t.remove();
+}, true);
 window.addEventListener('DOMContentLoaded', () => {
   const modal = $('#modal');
   if (modal) modal.addEventListener('click', e => { if (e.target === modal) closeSheet(); });

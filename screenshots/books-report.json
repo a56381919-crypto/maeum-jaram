@@ -3,7 +3,7 @@
   {
    "name": "가족 코드 발급(회귀)",
    "ok": true,
-   "extra": "MJ-YEBG-U49M"
+   "extra": "MJ-W75J-9YYN"
   },
   {
    "name": "부모 홈에 자람책장 바로가기",
@@ -53,12 +53,12 @@
   {
    "name": "책이 저장됨(읽는 중·계획 포함)",
    "ok": true,
-   "extra": "{'id': 'mxis5v6btln64f', 'title': '몽실 언니', 'child': 'mxis5rfkapeq73', 'status': '읽는 중', 'pages': 300, 'courseId': 'mxis5v6bg07lgb', 'plan': {'mode': 'goal', 'start': '2026-12-11', 'goal': '2026-12-31', 'perDay': 5, 'days': [1, 2, 3, 4, 5]}}"
+   "extra": "{'id': 'mxisgvp9q17jke', 'title': '몽실 언니', 'child': 'mxisgrv3rttr90', 'status': '읽는 중', 'pages': 300, 'courseId': 'mxisgvp9nubukm', 'plan': {'mode': 'goal', 'start': '2026-12-11', 'goal': '2026-12-31', 'perDay': 5, 'days': [1, 2, 3, 4, 5]}}"
   },
   {
    "name": "교육과정(책 읽기)이 단일 연결로 생김",
    "ok": true,
-   "extra": "{'id': 'mxis5v6bg07lgb', 'title': '몽실 언니 읽기', 'subject': '독서', 'bookId': 'mxis5v6btln64f', 'finite': True, 'total': 300, 'initial': 0, 'tasks': 15, 'first': '2026-12-11'}"
+   "extra": "{'id': 'mxisgvp9nubukm', 'title': '몽실 언니 읽기', 'subject': '독서', 'bookId': 'mxisgvp9q17jke', 'finite': True, 'total': 300, 'initial': 0, 'tasks': 15, 'first': '2026-12-11'}"
   },
   {
    "name": "책장 카드가 읽는 중에 보임",
@@ -118,7 +118,7 @@
   {
    "name": "완독 처리(진도 100%)",
    "ok": true,
-   "extra": "{'status': '완독', 'lastPage': 300, 'finished': True, 'courseStatus': '완료', 'notes': ['『몽실 언니』 완독'], 'ids': ['mxis5z8mouiem5']}"
+   "extra": "{'status': '완독', 'lastPage': 300, 'finished': True, 'courseStatus': '완료', 'notes': ['『몽실 언니』 완독'], 'ids': ['mxisgzrjwfu2c1']}"
   },
   {
    "name": "연결된 계획도 완료",
@@ -314,7 +314,7 @@
    "rows": 5
   }
  },
- "family": "MJ-YEBG-U49M",
+ "family": "MJ-W75J-9YYN",
  "searches": [
   "몽실언니",
   "9788936401092",
