@@ -1,0 +1,148 @@
+{
+ "step": [
+  {
+   "name": "배포본 app.js 가 새 잠금 코드",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본에서 가족 코드 발급",
+   "ok": true,
+   "extra": "MJ-DS3Y-3BYP"
+  },
+  {
+   "name": "PIN 이 바로 설정됨",
+   "ok": true,
+   "extra": "{'on': True, 'hash': 'd4a8fb1b99f798800ebe1cb2348b91ec33e23a3e78ee9a3369d5a3136bf97e1c'}"
+  },
+  {
+   "name": "서버에 PIN 이 저장됨",
+   "ok": true,
+   "extra": "{'on': True, 'hash': 'd4a8fb1b99f798800ebe1cb2348b91ec33e23a3e78ee9a3369d5a3136bf97e1c'}"
+  },
+  {
+   "name": "iphone 배너 높이 절반 이하 (95px / 예전 267px)",
+   "ok": true,
+   "extra": "{'h': 95, 'title': '오늘도 자라는 아이들', 'size': '20px', 'font': 'NanumSquareRound', 'bodyFont': 'NanumSquareRound', 'fontOk': True, 'overflow': 0}"
+  },
+  {
+   "name": "iphone 문구 '오늘도 자라는 아이들'",
+   "ok": true,
+   "extra": "오늘도 자라는 아이들"
+  },
+  {
+   "name": "iphone 나눔스퀘어라운드 적용",
+   "ok": true,
+   "extra": "{'h': 95, 'title': '오늘도 자라는 아이들', 'size': '20px', 'font': 'NanumSquareRound', 'bodyFont': 'NanumSquareRound', 'fontOk': True, 'overflow': 0}"
+  },
+  {
+   "name": "iphone 가로 넘침 0px",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "ipad 배너 높이 절반 이하 (115px / 예전 220px)",
+   "ok": true,
+   "extra": "{'h': 115, 'title': '오늘도 자라는 아이들', 'size': '23px', 'font': 'NanumSquareRound', 'bodyFont': 'NanumSquareRound', 'fontOk': True, 'overflow': 0}"
+  },
+  {
+   "name": "ipad 문구 '오늘도 자라는 아이들'",
+   "ok": true,
+   "extra": "오늘도 자라는 아이들"
+  },
+  {
+   "name": "ipad 나눔스퀘어라운드 적용",
+   "ok": true,
+   "extra": "{'h': 115, 'title': '오늘도 자라는 아이들', 'size': '23px', 'font': 'NanumSquareRound', 'bodyFont': 'NanumSquareRound', 'fontOk': True, 'overflow': 0}"
+  },
+  {
+   "name": "ipad 가로 넘침 0px",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "아이 기기로 입장(자람교실부터)",
+   "ok": true,
+   "extra": "{'code': 'MJ-DS3Y-3BYP', 'device': 'child', 'role': 'student'}"
+  },
+  {
+   "name": "아이 기기에서 교무실은 PIN 요구",
+   "ok": true,
+   "extra": "자람교무실 들어가기\n✕\n\n부모님 PIN 네 자리를 눌러 주세요.\n\n1\n2\n3\n4\n5\n6\n7\n8\n9\n⌫\n0\n✓\n\n취소"
+  },
+  {
+   "name": "틀린 PIN 거부",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "맞는 PIN 으로 교무실 입장",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "(준비) 가족 PIN 이 꺼진 상태",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "PIN 없는 가족: 아이 기기 차단 문구",
+   "ok": true,
+   "extra": "자람교무실은 부모님만\n✕\n\n부모님 기기에서 먼저 교무실 비밀번호(PIN)를 설정해야 들어갈 수 있어요.\n\n부모님 기기에서 자람교무실에 들어가 설정 → PIN 잠금에서 숫자 네 자리를 정하면, 그 다음부터는 이 기기에서도 PIN을 눌러 교무실에 들어올 수 있어요.\n\n자람교실로 돌아가기"
+  },
+  {
+   "name": "부모 기기 홈에 PIN 배너",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "설정에 '부모님 PIN 정하기'(끄기 없음)",
+   "ok": true,
+   "extra": "설정\n✕\n\n마음자람홈스쿨\n\n학교 이름·학기\n+ 아이\n+ 휴일·방학\n가족 코드 · 기기 연결\nMJ-DS3Y-3BYP\n\n동기화됨 · 오후 06:15\n\n공유\n지금 동기화\n아이\n하민\n고치기\n지우\n고치기\nPIN 잠금\n\n아직 PIN이 없어요. 부모님 PIN을 정하면 아이 기기에서는 PIN을 알아야 자람교무실에 들어올 수 있어요.\n\n부모님 PIN 정하기\n휴일 · 방학\n"
+  },
+  {
+   "name": "임시 가족 데이터 비움",
+   "ok": true,
+   "extra": "{'put': {'ok': True, 'rev': 3, 'code': 'MJ-DS3Y-3BYP', 'updated_at': '2026-12-11T09:15:03.755555+00:00'}, 'kids': []}"
+  }
+ ],
+ "console": [],
+ "page_errors": [],
+ "shots": [
+  "screenshots/iphone-onboarding-pin.png",
+  "screenshots/ipad-onboarding-pin.png",
+  "screenshots/home-iphone.png",
+  "screenshots/home-ipad.png",
+  "screenshots/pin-iphone.png",
+  "screenshots/pin-ipad.png",
+  "screenshots/ipad-pin-ok.png",
+  "screenshots/iphone-student-home.png",
+  "screenshots/ipad-student-home.png",
+  "screenshots/iphone-pin-blocked.png",
+  "screenshots/ipad-pin-blocked.png",
+  "screenshots/iphone-pin-banner.png",
+  "screenshots/iphone-settings-pin.png"
+ ],
+ "measures": {
+  "iphone": {
+   "h": 95,
+   "title": "오늘도 자라는 아이들",
+   "size": "20px",
+   "font": "NanumSquareRound",
+   "bodyFont": "NanumSquareRound",
+   "fontOk": true,
+   "overflow": 0
+  },
+  "ipad": {
+   "h": 115,
+   "title": "오늘도 자라는 아이들",
+   "size": "23px",
+   "font": "NanumSquareRound",
+   "bodyFont": "NanumSquareRound",
+   "fontOk": true,
+   "overflow": 0
+  }
+ },
+ "family": "MJ-DS3Y-3BYP",
+ "console_errors": []
+}

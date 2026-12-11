@@ -119,7 +119,7 @@
     {
       "name": "반복 일정 series 묶임",
       "ok": true,
-      "extra": "mxipsi0prjmcwb"
+      "extra": "mxirodn959wu92"
     },
     {
       "name": "반복 일정에 종료 시각",
@@ -424,20 +424,20 @@
   "console": [],
   "page_errors": [],
   "shots": [
-    "screenshots/l-iphone-schedule-repeat.png",
-    "screenshots/l-iphone-event-repeat-form.png",
-    "screenshots/l-iphone-schedule-week.png",
-    "screenshots/l-iphone-courses.png",
-    "screenshots/l-iphone-home.png",
-    "screenshots/l-iphone-course-form.png",
-    "screenshots/l-iphone-event-delete.png",
-    "screenshots/l-ipad-schedule-repeat.png",
-    "screenshots/l-ipad-event-repeat-form.png",
-    "screenshots/l-ipad-schedule-week.png",
-    "screenshots/l-ipad-courses.png",
-    "screenshots/l-ipad-home.png",
-    "screenshots/l-ipad-course-form.png",
-    "screenshots/l-ipad-event-delete.png"
+    "screenshots/local-iphone-schedule-repeat.png",
+    "screenshots/local-iphone-event-repeat-form.png",
+    "screenshots/local-iphone-schedule-week.png",
+    "screenshots/local-iphone-courses.png",
+    "screenshots/local-iphone-home.png",
+    "screenshots/local-iphone-course-form.png",
+    "screenshots/local-iphone-event-delete.png",
+    "screenshots/local-ipad-schedule-repeat.png",
+    "screenshots/local-ipad-event-repeat-form.png",
+    "screenshots/local-ipad-schedule-week.png",
+    "screenshots/local-ipad-courses.png",
+    "screenshots/local-ipad-home.png",
+    "screenshots/local-ipad-course-form.png",
+    "screenshots/local-ipad-event-delete.png"
   ],
   "summary": {
     "pass": 65,

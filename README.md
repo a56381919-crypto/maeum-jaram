@@ -83,7 +83,9 @@ screenshots/            아이폰 375x812 · 아이패드 768x1024 화면 캡처
 - **자람교무실 잠금**: 새 가족 만들기(온보딩)에서 부모님 PIN 숫자 네 자리를 받아 바로 설정하고, `가족 코드로 들어가기`로 들어온 기기는 **아이 기기**로 기록해 `UI.device='child'`로 둔다. 아이 기기는 앱을 열 때마다 자람교실에서 시작하고, 자람교무실 전환은 PIN 네 자리를 통과해야만 된다. PIN이 아직 없는 예전 가족은 아이 기기에서 차단 문구로 막고, 부모 기기에서는 홈 배너(늘 보임)와 교무실 첫 진입 안내(기기당 한 번)로 PIN을 정하게 한다. 설정에는 `PIN 바꾸기`만 남기고 끄기 버튼은 없앴다(데이터 구조 `pin:{on,hash}`는 그대로).
 - **오늘도 자라는 아이들**: 자람교무실 홈 히어로를 `hero.brand-hero`로 바꿔 세로 높이를 절반 아래로 줄였다(아이폰 267→95px, 아이패드 220→115px). 아이별 진도가 첫 화면에 바로 들어온다.
 - **글씨체**: 나눔스퀘어라운드(OFL) R·B·EB를 `assets/fonts/`에 직접 넣고 `@font-face`로 불러온다(외부 CDN 없음 → 아이패드 사파리·오프라인에서도 같은 모양). 제목·버튼·본문 모두 이 글씨체를 쓴다.
-- 점검: `tools/qa_pin.py`(메모리 가짜 서버로 PIN·배너·글씨체·넘침) **34/34 통과**, `tools/qa_repeat.py --base local` 회귀 **65/65 통과**, 콘솔 에러 0건·페이지 에러 0건·가로 넘침 0px. 화면: `screenshots/pin-report.json`, `onboarding-pin-iphone.png`, `parent-pin-banner-iphone.png`, `kid-pin-blocked-iphone.png`, `home-iphone.png`, `home-ipad.png`
+- 점검: `tools/qa_deploy.py`(배포본 그대로, 실제 서버에 임시 가족을 만들어 확인 후 데이터 비움) **21/21 통과**, `tools/qa_pin.py`(메모리 가짜 서버로 잠금·배너·글씨체·넘침) **34/34 통과**, `tools/qa_repeat.py --base local` 회귀 **65/65 통과**. 콘솔 에러 0건·페이지 에러 0건·가로 넘침 0px — `screenshots/deploy-report.json`, `screenshots/pin-report.json`
+- 화면(배포본, 375×812 · 768×1024): `iphone-home.png`·`ipad-home.png`(줄어든 배너·새 문구·글씨체), `iphone-onboarding-pin.png`·`ipad-onboarding-pin.png`(온보딩 PIN 입력), `iphone-pin.png`·`ipad-pin.png`(아이 기기 PIN 입력), `iphone-pin-blocked.png`·`ipad-pin-blocked.png`(PIN 없이 교무실 차단), `iphone-pin-banner.png`·`iphone-settings-pin.png`(부모 기기 배너·설정), 나머지 탭은 `tools/shots_deploy.py`로 다시 담았다.
+- 점검에 쓴 임시 가족(`MJ-DS3Y-3BYP`)은 마지막에 데이터를 모두 비워 두었다(행은 남지만 아이·기록 없음).
 
 ## 점검 기록 (2026-12-11 · 반복 일정·종료 시각·하는 곳)
 
@@ -102,7 +104,7 @@ screenshots/            아이폰 375x812 · 아이패드 768x1024 화면 캡처
 - 사진 보관함 업로드·다른 기기 표시 확인 — `screenshots/photo-second-device.png`
 - 인쇄 결과 PDF — `screenshots/iphone-growth-print.pdf`, `ipad-growth-print.pdf`
 
-점검 스크립트는 `tools/verify.py`, `tools/functional.py`, `tools/join_test.py`, `tools/photo_test.py`, `tools/qa_repeat.py`, `tools/shots_repeat.py`, `tools/qa_pin.py` 이며,
+점검 스크립트는 `tools/verify.py`, `tools/functional.py`, `tools/join_test.py`, `tools/photo_test.py`, `tools/qa_repeat.py`, `tools/shots_repeat.py`, `tools/qa_pin.py`, `tools/qa_deploy.py`, `tools/shots_deploy.py`, `tools/font_check.py`, `tools/measure_hero.py` 이며,
 `LD_LIBRARY_PATH=/workspace/.libs-all` 로 실행합니다.
 
 ## 알아 둘 점

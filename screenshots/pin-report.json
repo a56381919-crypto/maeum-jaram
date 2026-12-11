@@ -1,0 +1,217 @@
+{
+ "step": [
+  {
+   "name": "온보딩 화면",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "새 가족 폼에 PIN 입력칸",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "PIN 두 자리는 거부",
+   "ok": true,
+   "extra": "부모님 PIN은 숫자 네 자리로 정해 주세요."
+  },
+  {
+   "name": "가족 코드가 만들어짐",
+   "ok": true,
+   "extra": "MJ-4HB4-BJMV"
+  },
+  {
+   "name": "온보딩에서 정한 PIN 이 바로 설정됨",
+   "ok": true,
+   "extra": "{'on': True, 'hash': 'c94dfe838d18ff73e3df9ec62f17106ab85868765553dad495fea8915b3339df', 'device': 'parent', 'role': 'parent'}"
+  },
+  {
+   "name": "만든 기기는 부모 기기",
+   "ok": true,
+   "extra": "{'on': True, 'hash': 'c94dfe838d18ff73e3df9ec62f17106ab85868765553dad495fea8915b3339df', 'device': 'parent', 'role': 'parent'}"
+  },
+  {
+   "name": "서버에 PIN 이 함께 저장됨",
+   "ok": true,
+   "extra": "{'on': True, 'hash': 'c94dfe838d18ff73e3df9ec62f17106ab85868765553dad495fea8915b3339df'}"
+  },
+  {
+   "name": "코드 안내 문구",
+   "ok": true,
+   "extra": "가족 코드가 만들어졌어요. 부모님 PIN도 함께 정했어요.\n✕\n\n이 코드를 아이 기기의 가족 코드로 들어가기에 적으면, 같은 우리 집 학교로 이"
+  },
+  {
+   "name": "PIN 을 정하면 안내 배너가 사라짐",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배너 문구 '오늘도 자라는 아이들'",
+   "ok": true,
+   "extra": "오늘도 자라는 아이들"
+  },
+  {
+   "name": "iphone 배너 높이 절반 이하 (95px / 예전 267px)",
+   "ok": true,
+   "extra": "{'h': 95, 'artW': 106, 'artH': 65, 'titleSize': '20px', 'titleFont': 'NanumSquareRound', 'kidTop': 247, 'overflow': 0, 'fontLoaded': True, 'fontStatus': 'NanumSquareRound/400/loaded NanumSquareRound/700/loaded NanumSquareRound/800/loaded'}"
+  },
+  {
+   "name": "iphone 나눔스퀘어라운드 로딩",
+   "ok": true,
+   "extra": "NanumSquareRound/400/loaded NanumSquareRound/700/loaded NanumSquareRound/800/loaded"
+  },
+  {
+   "name": "iphone 가로 넘침 0px",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "ipad 배너 높이 절반 이하 (115px / 예전 220px)",
+   "ok": true,
+   "extra": "{'h': 115, 'artW': 146, 'artH': 89, 'titleSize': '23px', 'titleFont': 'NanumSquareRound', 'kidTop': 275, 'overflow': 0, 'fontLoaded': True, 'fontStatus': 'NanumSquareRound/400/loaded NanumSquareRound/700/loaded NanumSquareRound/800/loaded'}"
+  },
+  {
+   "name": "ipad 나눔스퀘어라운드 로딩",
+   "ok": true,
+   "extra": "NanumSquareRound/400/loaded NanumSquareRound/700/loaded NanumSquareRound/800/loaded"
+  },
+  {
+   "name": "ipad 가로 넘침 0px",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "설정에 PIN 바꾸기만 있고 끄기는 없음",
+   "ok": true,
+   "extra": "설정\n✕\n\n마음자람홈스쿨\n\n학교 이름·학기\n+ 아이\n+ 휴일·방학\n가족 코드 · 기기 연결\nMJ-4HB4-BJMV\n\n동기화됨 · 오후 06:12\n\n공유\n지금 동기화\n아이\n하민\n고치기\n지우\n고치기\nPIN 잠금\n\n자람교실에서 자람교무실로 넘어갈 때 PIN 네 자리를 물어요. 아이가 PIN을 모르면 교무실에 들어올 수 없어요.\n\nPIN 바꾸기\n휴일 · 방학\n\n등"
+  },
+  {
+   "name": "가족 코드 기기는 아이 기기·자람교실로 시작",
+   "ok": true,
+   "extra": "{'code': 'MJ-4HB4-BJMV', 'device': 'child', 'role': 'student'}"
+  },
+  {
+   "name": "아이 고르기 시트",
+   "ok": true,
+   "extra": "누구로 들어갈까요?\n✕\n\n자람교실에서 내 이름을 골라 주세요.\n\n🌱 하민🌱 지우\n\n자람교무실은 부모님만 들어가요. 헤더의 이름을 누르면 자람교실"
+  },
+  {
+   "name": "아이 기기에서 교무실은 PIN 을 물음",
+   "ok": true,
+   "extra": "자람교무실 들어가기\n✕\n\n부모님 PIN 네 자리를 눌러 주세요.\n\n1\n2\n3\n4\n5\n6\n7\n8\n9\n⌫\n0\n✓\n\n취소"
+  },
+  {
+   "name": "틀린 PIN 은 거부",
+   "ok": true,
+   "extra": "PIN이 맞지 않아요."
+  },
+  {
+   "name": "맞는 PIN 이면 교무실로 들어감",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "아이 기기는 다시 열면 자람교실부터",
+   "ok": true,
+   "extra": "student"
+  },
+  {
+   "name": "다시 연 뒤에도 교무실은 PIN 을 물음",
+   "ok": true,
+   "extra": "자람교무실 들어가기\n✕\n\n부모님 PIN 네 자리를 눌러 주세요.\n\n1\n2\n3\n4\n5\n6\n7\n8\n9\n⌫\n0\n✓\n\n취소"
+  },
+  {
+   "name": "PIN 없는 가족: 아이 기기에 안내",
+   "ok": true,
+   "extra": "어디로 들어갈까요?\n✕\n🌱 하민\n\n자람교실 · 내 학습\n\n지금 여기\n🌱 지우\n\n자람교실 · 내 학습\n\n들어가기\n🏫 자람교무실\n\n부모님 · 계획과 기록 관리\n\n들어가기\n\n부모님 기기에서 PIN을 정하기 전에는 자람교무실에 들어갈 수 없어요."
+  },
+  {
+   "name": "PIN 없으면 교무실 진입 차단",
+   "ok": true,
+   "extra": "자람교무실은 부모님만\n✕\n\n부모님 기기에서 먼저 교무실 비밀번호(PIN)를 설정해야 들어갈 수 있어요.\n\n부모님 기기에서 자람교무실에 들어가 설정 → PIN 잠금에서 숫자 네 자리를 정하면, 그 다음부터는 이 기기에서도 PIN을 눌러 교무실에 들어올 수 있어요.\n\n자람교실로 돌아가기"
+  },
+  {
+   "name": "부모 기기 홈에 PIN 안내 배너",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "교무실 첫 진입에 PIN 정하기 안내",
+   "ok": true,
+   "extra": "부모님 PIN 정하기\n✕\n\n부모님만 아는 숫자 네 자리를 눌러 주세요.\n\n1\n2\n3\n4\n5\n6\n7\n8\n9\n⌫\n0\n✓\n\n나중에 정할게요"
+  },
+  {
+   "name": "나중에 정할 수 있음",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "나중에를 고르면 교무실로 들어감",
+   "ok": true,
+   "extra": "{'on': False, 'role': 'parent', 'open': False}"
+  },
+  {
+   "name": "한 번 고른 뒤에는 다시 묻지 않음",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "설정에서 부모님 PIN 정하기",
+   "ok": true,
+   "extra": "설정\n✕\n\n마음자람홈스쿨\n\n학교 이름·학기\n+ 아이\n+ 휴일·방학\n가족 코드 · 기기 연결\nMJ-OLD-0001\n\n동기화됨 · 오후 06:13\n\n공유\n지금 동기화\n아이\n하민\n고치기\n지우\n고치기\nPIN 잠금\n\n아직 PIN이 없어요. 부모님 PIN을 정하면 아이 기기에서는 PIN을 알아야 "
+  },
+  {
+   "name": "설정에서 정한 PIN 이 저장됨",
+   "ok": true,
+   "extra": "{'on': True, 'hash': 64, 'banner': False, 'role': 'parent'}"
+  },
+  {
+   "name": "PIN 을 정한 뒤에는 교무실이 PIN 을 물음",
+   "ok": true,
+   "extra": "자람교무실 들어가기\n✕\n\n부모님 PIN 네 자리를 눌러 주세요.\n\n1\n2\n3\n4\n5\n6\n7\n8\n9\n⌫\n0\n✓\n\n취소"
+  }
+ ],
+ "console": [],
+ "page_errors": [],
+ "shots": [
+  "screenshots/onboarding-pin-iphone.png",
+  "screenshots/onboarding-code-iphone.png",
+  "screenshots/home-iphone.png",
+  "screenshots/home-ipad.png",
+  "screenshots/settings-pin-iphone.png",
+  "screenshots/kid-home-iphone.png",
+  "screenshots/kid-switch-iphone.png",
+  "screenshots/kid-pin-entry-iphone.png",
+  "screenshots/kid-pin-wrong-iphone.png",
+  "screenshots/kid-pin-ok-iphone.png",
+  "screenshots/kid-pin-blocked-iphone.png",
+  "screenshots/parent-pin-banner-iphone.png",
+  "screenshots/parent-pin-setup-iphone.png",
+  "screenshots/home-ipad-settings-pin.png"
+ ],
+ "measures": {
+  "iphone": {
+   "h": 95,
+   "artW": 106,
+   "artH": 65,
+   "titleSize": "20px",
+   "titleFont": "NanumSquareRound",
+   "kidTop": 247,
+   "overflow": 0,
+   "fontLoaded": true,
+   "fontStatus": "NanumSquareRound/400/loaded NanumSquareRound/700/loaded NanumSquareRound/800/loaded"
+  },
+  "ipad": {
+   "h": 115,
+   "artW": 146,
+   "artH": 89,
+   "titleSize": "23px",
+   "titleFont": "NanumSquareRound",
+   "kidTop": 275,
+   "overflow": 0,
+   "fontLoaded": true,
+   "fontStatus": "NanumSquareRound/400/loaded NanumSquareRound/700/loaded NanumSquareRound/800/loaded"
+  }
+ },
+ "console_errors": []
+}
