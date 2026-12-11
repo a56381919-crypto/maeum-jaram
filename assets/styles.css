@@ -281,6 +281,11 @@ footer.app{color:#9A8A75;font-size:12px;text-align:center;padding:6px 12px 14px}
   .cal-cell .num{font-size:12.5px}
   .report-row .who{width:74px}
 }
+@media (max-width:480px){
+  .onboard .hero-on{grid-template-columns:1fr 124px;padding:16px 15px;gap:8px}
+  .onboard .hero-on img{max-width:124px}
+  .onboard .hero-on h1{font-size:26px}
+}
 @media (max-width:365px){
   .cal-cell{min-height:48px}
   .week-body{grid-template-columns:1fr}

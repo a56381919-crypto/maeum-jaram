@@ -339,7 +339,7 @@ function header() {
   $('#head').innerHTML = `<div class="bar">
     <div class="brand"><img src="assets/icon-192.png" alt="마음자람홈스쿨"><span class="wordmark"><b>마음자람홈스쿨</b><small>배움이 자라고, 마음이 자라는 우리 집 학교</small></span></div>
     <div class="tools">
-      <button type="button" class="role-chip" data-a="switch">${E(roleLabel)}<span id="syncDot" class="sync-dot ${({ ok: 'ok', busy: 'busy', err: 'err' }[UI.sync] || '')}" aria-hidden="true"></span></button>
+      ${S && S.kids.length ? `<button type="button" class="role-chip" data-a="switch">${E(roleLabel)}<span id="syncDot" class="sync-dot ${({ ok: 'ok', busy: 'busy', err: 'err' }[UI.sync] || '')}" aria-hidden="true"></span></button>` : ''}
       <button type="button" class="icon-btn" data-a="settings" aria-label="설정">${ICON.gear}</button>
     </div>
   </div>`;
