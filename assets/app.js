@@ -194,13 +194,13 @@ const Sync = {
 const schedulePush = (d) => Sync.schedule(d);
 
 /* ---------- 학습 계산 ---------- */
-const kidOf = id => S.kids.find(k => k.id === id);
-const courseOf = id => S.courses.find(c => c.id === id);
-const tasksOf = p => S.tasks.filter(t => t.course === p.id);
+const kidOf = id => (S ? S.kids.find(k => k.id === id) : null);
+const courseOf = id => (S ? S.courses.find(c => c.id === id) : null);
+const tasksOf = p => (S && p ? S.tasks.filter(t => t.course === p.id) : []);
 const kidName = id => kidOf(id)?.name || '가족 공통';
 const doneQty = p => (Number(p.initial) || 0) + sum(tasksOf(p), t => Number(t.actual) || 0);
 const remainQty = p => Math.max(0, (Number(p.total) || 0) - doneQty(p));
-const selectedKid = () => kidOf(UI.studentId) || S.kids[0] || null;
+const selectedKid = () => kidOf(UI.studentId) || (S && S.kids[0]) || null;
 const mine = id => isParent() ? (!UI.filter || UI.filter === id) : UI.studentId === id;
 const typeUnit = p => unitOf(p);
 function pausedOn(d) { return S.breaks.some(b => d >= b.start && d <= b.end); }
