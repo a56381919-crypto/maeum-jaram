@@ -96,7 +96,6 @@ function compressPhoto(file, max = 760, q = 0.62) {
     img.src = url;
   });
 }
-const imgSrc = s => /^data:image\/(?:png|jpe?g|webp);base64,[A-Za-z0-9+/=]+$/.test(s || '') ? s : '';
 
 /* ---------- 시작 화면 ---------- */
 function onboarding() {
