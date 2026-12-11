@@ -225,8 +225,18 @@ module.exports = async function handler(req, res) {
     seen.add(k);
     return true;
   });
-  // 정보가 고스란한 책(저자·출판사·쪽수·ISBN)을 앞으로 — 구글 순서는 그 안에서 유지
-  const score = x => (x.author ? 2 : 0) + (Number(x.pages) > 0 ? 2 : 0) + (x.publisher ? 1 : 0) + (x.isbn ? 1 : 0);
+  // 제목이 검색어와 맞는 책을 먼저, 그 안에서 정보가 갖춰진 책(저자·출판사·쪽수·ISBN)을 앞으로 — 구글 순서는 그 안에서 유지
+  const norm = s => String(s || '').toLowerCase().replace(/[\s\-_()\[\]{}·:,.!?'"]/g, '');
+  const qn = norm(isbn || raw);
+  const relevance = x => {
+    if (!qn) return 0;
+    const t = norm(x.title);
+    if (t === qn) return 3;
+    if (t.startsWith(qn)) return 2;
+    if (t.includes(qn)) return 1;
+    return 0;
+  };
+  const score = x => relevance(x) * 10 + (x.author ? 2 : 0) + (Number(x.pages) > 0 ? 2 : 0) + (x.publisher ? 1 : 0) + (x.isbn ? 1 : 0);
   items = items.map((x, i) => ({ x, i })).sort((a, b) => score(b.x) - score(a.x) || a.i - b.i).map(o => o.x).slice(0, 20);
 
   await verifyCovers(items);
