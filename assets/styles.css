@@ -245,13 +245,15 @@ legend{font-size:12.5px;font-weight:800;color:#5C5044;padding:0 4px}
 footer.app{color:#9A8A75;font-size:12px;text-align:center;padding:6px 12px 14px}
 
 /* ---------- responsive ---------- */
-@media (min-width:820px){
+@media (min-width:760px){
   .week-board{grid-template-columns:repeat(7,minmax(0,1fr))}
   .wk-head{flex-direction:column;align-items:flex-start;gap:1px}
+  .wk-item b{font-size:11.5px}
+  .wk-item small{font-size:10.5px}
   .cal-cell{min-height:96px;padding:7px 6px}
   .cal-cell .mini{font-size:11px;-webkit-line-clamp:3}
 }
-@media (max-width:819px){
+@media (max-width:759px){
   .week-board{grid-template-columns:1fr}
   .wk-body{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -287,7 +289,7 @@ footer.app{color:#9A8A75;font-size:12px;text-align:center;padding:6px 12px 14px}
 @media print{
   @page{size:A4;margin:14mm 13mm}
   body{background:#fff;padding:0}
-  header.app,nav.tabbar,.no-print,#toast{display:none!important}
+  header.app,nav.tabbar,.no-print,#toast,footer.app{display:none!important}
   main{display:none!important}
   #printView{display:block!important;color:#1F1A14;font-size:11.5pt;line-height:1.5}
   #printView h1{font-size:19pt;margin-bottom:2mm}

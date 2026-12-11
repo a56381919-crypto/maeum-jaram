@@ -227,12 +227,13 @@ function pushTasks(p, list) {
   })));
 }
 function syncRepeat(p) {
-  if (!p || p.finite || p.status !== '진행 중') return;
+  if (!p || p.finite || p.status !== '진행 중') return false;
   const through = addD(TODAY(), 55);
-  if ((p.generated || '') >= through) return;
+  if ((p.generated || '') >= through) return false;
   const start = p.generated ? addD(p.generated, 1) : p.start;
   const have = new Set(tasksOf(p).map(t => t.date));
-  if (start <= through) { pushTasks(p, planDates(p, start, through, 'fit', 1, have)); p.generated = through; }
+  if (start <= through) { pushTasks(p, planDates(p, start, through, 'fit', 1, have)); p.generated = through; return true; }
+  return false;
 }
 function descOf(t) {
   const p = courseOf(t.course); if (!p) return '';
@@ -325,7 +326,8 @@ function boot() {
   }
   if (!S.kids.length) { onboarding(); return; }
   if (UI.role === 'student' && !kidOf(UI.studentId)) { UI.role = 'parent'; UI.studentId = ''; }
-  S.courses.forEach(syncRepeat);
+  const grew = S.courses.map(syncRepeat).some(Boolean);
+  if (grew) { saveLocalOnly(); if (UI.code) Sync.schedule(900); }
   render();
   Sync.start();
   if (UI.code) Sync.pull(false, true);

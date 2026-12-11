@@ -422,6 +422,6 @@ function buildPrintView() {
     <table><tr><th>아이</th><th>과목</th><th>교재·활동</th><th>학습한 날</th><th>누적</th><th>진도</th></tr>${courseRows || '<tr><td colspan="6">기록이 아직 없어요.</td></tr>'}</table>
     <h2>배움 이야기</h2>
     <table><tr><th style="width:22mm">날짜</th><th style="width:20mm">아이</th><th style="width:24mm">종류</th><th>기록</th></tr>${storyRows || '<tr><td colspan="4">아직 남긴 이야기가 없어요.</td></tr>'}</table>
-    <p class="p-foot">${E(S.school)} · 마음자람홈스쿨에서 정리함</p>`;
+    <p class="p-foot">${E(S.school)} · 마음자람홈스쿨 성장기록</p>`;
 }
 function doPrint() { buildPrintView(); window.print(); }
