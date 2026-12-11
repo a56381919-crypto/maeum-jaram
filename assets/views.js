@@ -378,7 +378,7 @@ function growthView() {
 }
 
 /* ---------- 인쇄 ---------- */
-function doPrint() {
+function buildPrintView() {
   const items = portfolioItems();
   const kids = S.kids.filter(k => mine(k.id));
   const rows = items.slice(0, 200).map(n => `<tr class="p-entry"><td>${E(n.date)}</td><td>${E(kidName(n.child))}</td><td>${E(n.kind)}</td>
@@ -395,5 +395,5 @@ function doPrint() {
     <h2>배움 포트폴리오</h2>
     <table><tr><th style="width:22mm">날짜</th><th style="width:20mm">아이</th><th style="width:24mm">종류</th><th>기록</th></tr>${rows || '<tr><td colspan="4">기록이 아직 없어요.</td></tr>'}</table>
     <p class="p-foot">${E(S.school)} · 마음자람홈스쿨에서 정리함</p>`;
-  window.print();
 }
+function doPrint() { buildPrintView(); window.print(); }
