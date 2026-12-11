@@ -118,7 +118,7 @@ FORMS.joinFamily = f => runForm(f, async (fd) => {
   if (!g || !g.found) throw new Error('그 코드의 가족을 찾지 못했어요. 코드를 다시 확인해 주세요.');
   const data = normalize(g.data || {});
   if (!data.kids.length) throw new Error('아직 아이가 등록되지 않았어요. 부모님 기기에서 아이를 먼저 더해 주세요.');
-  S = mergeState(S && S.kids.length ? S : null, data) || data;
+  S = (S && UI.code === pretty) ? mergeState(S, data) : data;
   UI.code = pretty; UI.rev = Number(g.rev); UI.localOnly = false;
   saveLocalOnly(); Sync.start(); render({ keepScroll: false });
   chooseStudentSheet(pick => { });
@@ -293,8 +293,7 @@ function coursePreviewText(o) {
   if (!list.length) return '이 기간에는 배정할 수 있는 학습일이 없어요. 요일이나 기간을 넓혀 주세요.';
   const hi = Math.max(...list.map(t => t.qty)), lo = Math.min(...list.map(t => t.qty));
   const unit = UNITS[TYPES.indexOf(o.type)] || '회';
-  return `${list.length}일 배정 · 하루 ${hi === lo ? hi : lo + '–' + hi}${unit} · 마지막 ${fmtMD(list[list.length - 1].date)}` +
-    (o.finite && o.daily && hi > o.daily ? ' · 평소보다 많은 날이 있어요.' : '');
+  return `${list.length}일 배정 · 하루 ${hi === lo ? hi : lo + '–' + hi}${unit} · 마지막 ${fmtMD(list[list.length - 1].date)}`;
 }
 
 function courseForm(id, copy = false) {
@@ -455,7 +454,12 @@ function replanSheet(p) {
     };
     return { fit: fit(), pace: byPace(), manual: manual() };
   };
-  const describe = r => r.error || `${r.list.length}일 · 하루 ${Math.min(...r.list.map(x => x.qty)) === Math.max(...r.list.map(x => x.qty)) ? r.list[0]?.qty : Math.min(...r.list.map(x => x.qty)) + '~' + Math.max(...r.list.map(x => x.qty))}${unit} · 마지막 ${fmtMD(r.list[r.list.length - 1].date)}`;
+  const describe = r => {
+    if (r.error) return r.error;
+    if (!r.list.length) return '배정할 날이 없어요.';
+    const qs = r.list.map(x => x.qty), lo = Math.min(...qs), hi = Math.max(...qs);
+    return `${r.list.length}일 · 하루 ${lo === hi ? hi : lo + '~' + hi}${unit} · 마지막 ${fmtMD(r.list[r.list.length - 1].date)}`;
+  };
   openSheet('남은 진도 재배정', `<p class="muted" style="font-size:13px">${E(p.title)} · ${p.finite ? `남은 분량 ${rest}${unit} · 지금 하루 약 ${pace}${unit}` : '목표일 없이 반복하는 학습'}${late ? ` · 지나간 미완료 ${late}건` : ''}</p>
     <form data-form="replan" novalidate style="margin-top:10px">
       ${fld('다시 시작하는 날', 'from', TODAY(), 'date', 'required')}

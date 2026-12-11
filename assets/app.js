@@ -201,7 +201,7 @@ const kidName = id => kidOf(id)?.name || '가족 공통';
 const doneQty = p => (Number(p.initial) || 0) + sum(tasksOf(p), t => Number(t.actual) || 0);
 const remainQty = p => Math.max(0, (Number(p.total) || 0) - doneQty(p));
 const selectedKid = () => kidOf(UI.studentId) || (S && S.kids[0]) || null;
-const mine = id => isParent() ? (!UI.filter || UI.filter === id) : UI.studentId === id;
+const mine = id => !id ? true : (isParent() ? (!UI.filter || UI.filter === id) : UI.studentId === id);
 const typeUnit = p => unitOf(p);
 function pausedOn(d) { return S.breaks.some(b => d >= b.start && d <= b.end); }
 function openOn(p, d) { return Array.isArray(p.days) && p.days.includes(wdOf(d)) && !pausedOn(d); }
