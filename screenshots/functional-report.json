@@ -4,7 +4,7 @@
       "name": "교재 추가",
       "ok": true,
       "detail": {
-        "id": "mximzec39n40ba",
+        "id": "mxinjcvaniyhuz",
         "tasks": 19,
         "total": 40
       }
@@ -27,7 +27,7 @@
       "name": "일정 추가",
       "ok": true,
       "detail": {
-        "id": "mximzh9td8qz7a",
+        "id": "mxinjfsaipcpdv",
         "time": "19:30",
         "date": "2026-12-15"
       }
@@ -50,7 +50,7 @@
     {
       "name": "성장기록 남기기",
       "ok": true,
-      "detail": "mximzjzb0yfups"
+      "detail": "mxinjiglrqteuf"
     },
     {
       "name": "성장기록 지우기",
@@ -68,7 +68,7 @@
     {
       "name": "도움 요청 남기기",
       "ok": true,
-      "detail": "mximzm890fp7q0"
+      "detail": "mxinjkp8c7bp74"
     },
     {
       "name": "도움 요청 답변",
