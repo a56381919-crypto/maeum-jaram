@@ -32,25 +32,44 @@ const areaF = (label, name, v = '') => `<label>${E(label)}<textarea name="${name
 const selF = (label, name, options, v) => `<label>${E(label)}<select name="${name}">${options.map(o => Array.isArray(o) ? `<option value="${E(o[0])}"${String(o[0]) === String(v) ? ' selected' : ''}>${E(o[1])}</option>` : `<option value="${E(o)}"${String(o) === String(v) ? ' selected' : ''}>${E(o)}</option>`).join('')}</select></label>`;
 const picF = label => `<label>${E(label)}<input type="file" name="photo" accept="image/*"></label>`;
 const people = (common = false) => [...(common ? [['', '가족 공통']] : []), ...S.kids.map(k => [k.id, k.name])];
-function weekdaysF(days) {
+function weekdaysF(days, legend = '학습 요일', id = '') {
   const order = [[1, '월'], [2, '화'], [3, '수'], [4, '목'], [5, '금'], [6, '토'], [0, '일']];
-  return `<fieldset><legend>학습 요일</legend><div class="checks">${order.map(([v, t]) => `<label><input type="checkbox" name="days" value="${v}" ${days.includes(v) ? 'checked' : ''}>${t}</label>`).join('')}</div></fieldset>`;
+  const on = Array.isArray(days) ? days.map(Number) : [];
+  return `<fieldset${id ? ` id="${id}"` : ''}><legend>${E(legend)}</legend><div class="checks">${order.map(([v, t]) => `<label><input type="checkbox" name="days" value="${v}" ${on.includes(v) ? 'checked' : ''}>${t}</label>`).join('')}</div></fieldset>`;
+}
+function placesF(sel) {
+  const on = Array.isArray(sel) && sel.length ? sel : ['가정'];
+  return `<fieldset><legend>하는 곳 (여러 개 고를 수 있어요)</legend><div class="checks">${PLACES.map(p => `<label><input type="checkbox" name="places" value="${E(p)}" ${on.includes(p) ? 'checked' : ''}>${E(p)}</label>`).join('')}</div></fieldset>`;
 }
 function slotF(src = {}) {
   return selF('배치 방식', 'slotMode', [['order', '순서로 배치 (시간 없음)'], ['time', '시각 지정']], src.time ? 'time' : 'order') +
-    `<div class="cols">${fld('시작 시각', 'time', src.time || '', 'time')}${fld('순서 번호 (선택)', 'order', src.order || '', 'number', 'min="1" max="999"')}</div>`;
+    `<div class="cols">${fld('시작 시각', 'time', src.time || '', 'time')}${fld('종료 시각', 'endTime', src.endTime || '', 'time')}</div>
+     <small class="muted" id="slotHint" style="margin-top:-3px">종료 시각을 비우면 시작 시각만 보여요.</small>
+     ${fld('순서 번호 (선택)', 'order', src.order || '', 'number', 'min="1" max="999"')}`;
 }
 function wireSlot(d) {
-  const f = d.querySelector('form'); if (!f || !f.elements.slotMode) return;
+  const f = d.querySelector('form'); if (!f || !f.elements.slotMode || f.dataset.slotWired) return;
+  f.dataset.slotWired = '1';
   const upd = () => {
     const timed = f.elements.slotMode.value === 'time';
-    const t = f.elements.time, o = f.elements.order;
-    t.disabled = !timed; t.closest('label').style.display = timed ? '' : 'none';
+    ['time', 'endTime'].forEach(n => {
+      const el = f.elements[n]; if (!el) return;
+      el.disabled = !timed; el.closest('label').style.display = timed ? '' : 'none';
+    });
+    const hint = f.querySelector('#slotHint');
+    if (hint) hint.style.display = timed ? '' : 'none';
+    const o = f.elements.order;
     o.disabled = timed; o.closest('label').style.display = timed ? 'none' : '';
   };
   f.addEventListener('change', upd); upd();
 }
-const readSlot = fd => val(fd, 'slotMode') === 'time' ? { time: need(val(fd, 'time'), '시작 시각을 정해 주세요.'), order: 0 } : { time: '', order: num(fd, 'order') };
+const readSlot = fd => {
+  if (val(fd, 'slotMode') !== 'time') return { time: '', endTime: '', order: num(fd, 'order') };
+  const time = need(val(fd, 'time'), '시작 시각을 정해 주세요.');
+  const endTime = val(fd, 'endTime');
+  if (endTime) need(endTime > time, '종료 시각은 시작 시각보다 뒤로 정해 주세요.');
+  return { time, endTime, order: 0 };
+};
 
 function formSheet(title, fieldsHtml, submitLabel, formName, opts = {}) {
   openSheet(title, `<form data-form="${formName}" novalidate>${fieldsHtml}
@@ -182,11 +201,11 @@ function homeParent() {
         <span class="time">답하기</span></button>`).join('') : emptyBox('지금 확인할 요청이 없어요.')}</div></section>
     <section class="section">${sectionHead('오늘의 가족 일정', btn('+ 일정', 'eventForm', '', 'sm'))}
       <div class="card">${ev.length ? ev.map(e => `<button type="button" class="dash-row" data-a="agendaDetail" data-id="event:${E(e.id)}">
-        <span class="sym">📌</span><span><b>${E(e.title)}</b><small>${E(e.child ? kidName(e.child) : e.kind)}${e.note ? ' · ' + E(e.note) : ''}</small></span>
-        <span class="time">${E(e.time || '')}</span></button>`).join('') : emptyBox('등록된 일정이 없어요.')}</div></section>
+        <span class="sym">📌</span><span><b>${E(e.title)}</b><small>${e.series ? '↻ ' + E(repeatLabel(e)) + ' · ' : ''}${E(e.child ? kidName(e.child) : e.kind)}${e.note ? ' · ' + E(e.note) : ''}</small></span>
+        <span class="time">${E(timeRange(e, true))}</span></button>`).join('') : emptyBox('등록된 일정이 없어요.')}</div></section>
     ${ts.length ? `<section class="section">${sectionHead('아이들이 오늘 하는 학습')}
-      <div class="card">${ts.map(t => { const p = courseOf(t.course); return `<div class="row"><div>${chip(kidName(t.child), 'line')}${chip(descOf(t) || p.type)}
-        <h3 style="margin-top:3px">${E(p.title)}</h3><p class="muted">${E([t.time, p.subject, t.status === 'done' ? '완료' : t.actual ? '일부 완료' : '예정'].filter(Boolean).join(' · '))}</p></div>
+      <div class="card">${ts.map(t => { const p = courseOf(t.course); return `<div class="row"><div>${chip(kidName(t.child), 'line')}${placesOf(p).map(pl => chip(pl, 'place')).join('')}${chip(descOf(t) || p.type)}
+        <h3 style="margin-top:3px">${E(p.title)}</h3><p class="muted">${E([timeRange(t), p.subject, t.status === 'done' ? '완료' : t.actual ? '일부 완료' : '예정'].filter(Boolean).join(' · '))}</p></div>
         <div class="actions">${t.status !== 'done' ? btn('조정', 'taskEdit', t.id, 'sm') : ''}</div></div>`; }).join('')}</div></section>` : ''}
     ${overdue.length ? `<section class="section">${sectionHead('남은 분량이 있는 교재')}
       <div class="card">${overdue.map(p => `<div class="row"><div><b>${E(p.title)}</b><p class="muted">${E(kidName(p.child))} · 남은 ${remainQty(p)}${typeUnit(p)}</p></div>
@@ -220,7 +239,7 @@ function homeStudent() {
       ${rest.length ? `<p class="timebox">${E(rest.map(b => b.title).join(' / '))} · 오늘은 쉬어 가는 날이에요.</p>` : ''}
       <div>${ts.length ? ts.map(studentTaskCard).join('') : `<div class="card">${emptyBox('오늘 계획된 공부가 없어요. 여유롭게 쉬어 가도 좋아요.')}</div>`}</div></section>
     <section class="section">${sectionHead('오늘의 일정')}
-      <div class="card">${todayEvents().length ? todayEvents().map(e => `<div class="row"><div><b>${E(e.title)}</b><p class="muted">${E([e.time, e.kind].filter(Boolean).join(' · '))}</p></div></div>`).join('') : emptyBox('오늘은 따로 정해진 일정이 없어요.')}</div></section>
+      <div class="card">${todayEvents().length ? todayEvents().map(e => `<div class="row"><div><b>${E(e.title)}</b><p class="muted">${E([timeRange(e), e.kind].filter(Boolean).join(' · '))}</p></div></div>`).join('') : emptyBox('오늘은 따로 정해진 일정이 없어요.')}</div></section>
     ${answers.length ? `<section class="section">${sectionHead('부모님 답변')}<div class="card">${answers.map(r => `<div class="row"><div><b>${E(r.title)} · ${E(r.kind)}</b><p class="muted">${E(r.text)}</p><p>💌 ${E(r.reply)}</p></div></div>`).join('')}</div></section>` : ''}
     <section class="section">${sectionHead('하루 인사')}
       <div class="card"><div class="pills">${btn(greeting?.title === '등교' ? '하교 인사 남기기' : '등교 인사 남기기', 'checkin', k.id, 'soft')}
@@ -231,9 +250,9 @@ function studentTaskCard(t) {
   const p = courseOf(t.course);
   const status = t.status === 'done' ? chip('완료', 'sage') : t.actual ? chip('일부 완료', 'butter') : t.started ? chip('학습 중', 'pink') : '';
   return `<article class="task ${t.status === 'done' ? 'done' : ''}">
-    <div class="task-head"><div><div>${status}${p.link ? `<a class="chip line" href="${E(p.link)}" target="_blank" rel="noopener">교재 열기 ↗</a>` : ''}</div>
+    <div class="task-head"><div><div>${status}${placesOf(p).map(pl => `<span class="chip place">${E(pl)}</span>`).join('')}${p.link ? `<a class="chip line" href="${E(p.link)}" target="_blank" rel="noopener">교재 열기 ↗</a>` : ''}</div>
       <div class="task-title">${E(p.title)}</div>
-      <div class="task-meta">${E([t.time || (t.order ? t.order + '번째' : ''), p.subject, descOf(t), t.label].filter(Boolean).join(' · '))}</div>
+      <div class="task-meta">${E([timeRange(t) || (t.order ? t.order + '번째' : ''), p.subject, descOf(t), t.label].filter(Boolean).join(' · '))}</div>
       ${t.actual && t.status !== 'done' ? `<small class="muted">실제로 한 만큼 ${t.actual}${typeUnit(p)}</small>` : ''}
       ${photoTag(t.photo, 'shot', '학습 인증 사진')}</div></div>
     <div class="task-actions">
@@ -246,9 +265,10 @@ function studentTaskCard(t) {
 /* ---------- 교육과정 ---------- */
 function coursesView() {
   const subjects = Array.from(new Set(S.courses.filter(p => mine(p.child)).map(p => p.subject))).sort();
-  const list = S.courses.filter(p => mine(p.child) && (!UI.subject || p.subject === UI.subject) && (!isParent() || UI.phase === '전체' || p.status === UI.phase));
+  const list = S.courses.filter(p => mine(p.child) && (!UI.subject || p.subject === UI.subject) && (!UI.place || placesOf(p).includes(UI.place)) && (!isParent() || UI.phase === '전체' || p.status === UI.phase));
   const filters = `${isParent() ? `<label class="muted" style="font-size:12px">아이<select data-u="filter" style="margin-left:4px">${[['', '가족 전체']].concat(S.kids.map(k => [k.id, k.name])).map(([v, t]) => `<option value="${E(v)}"${UI.filter === v ? ' selected' : ''}>${E(t)}</option>`).join('')}</select></label>` : ''}
     <label class="muted" style="font-size:12px">과목<select data-u="subject" style="margin-left:4px"><option value="">전체 과목</option>${subjects.map(s => `<option value="${E(s)}"${UI.subject === s ? ' selected' : ''}>${E(s)}</option>`).join('')}</select></label>
+    <label class="muted" style="font-size:12px">하는 곳<select data-u="place" style="margin-left:4px">${[['', '전체']].concat(PLACES.map(p => [p, p])).map(([v, t]) => `<option value="${E(v)}"${UI.place === v ? ' selected' : ''}>${E(t)}</option>`).join('')}</select></label>
     ${isParent() ? `<label class="muted" style="font-size:12px">상태<select data-u="phase" style="margin-left:4px">${['진행 중', '완료', '일시중단', '전체'].map(s => `<option value="${E(s)}"${UI.phase === s ? ' selected' : ''}>${E(s)}</option>`).join('')}</select></label>` : ''}`;
   return `<div class="section-head"><div><div class="tag">Curriculum</div><h1>${isParent() ? '교육과정' : '나의 공부'}</h1></div>
     ${isParent() ? `<div class="pills">${btn('+ 교재·활동', 'courseForm', '', 'primary')}</div>` : ''}</div>
@@ -257,7 +277,7 @@ function coursesView() {
       const n = doneQty(p), pending = tasksOf(p).filter(t => live(t) && t.status !== 'done').sort((a, b) => a.date.localeCompare(b.date))[0];
       return `<article class="row"><div style="flex:1">
         ${photoTag(p.cover, 'cover', '교재 표지')}
-        ${chip(kidName(p.child), 'line')}${chip(p.subject, 'butter')}${chip(p.status, p.status === '완료' ? 'sage' : p.status === '일시중단' ? 'pink' : '')}
+        ${chip(kidName(p.child), 'line')}${chip(p.subject, 'butter')}${placesOf(p).map(pl => chip(pl, 'place')).join('')}${chip(p.status, p.status === '완료' ? 'sage' : p.status === '일시중단' ? 'pink' : '')}
         <h3 style="margin-top:3px">${E(p.title)}</h3>
         <p class="muted">${E(p.type)} · ${p.finite ? `${n} / ${p.total}${typeUnit(p)} · 목표 ${p.end || '-'}` : `목표일 없는 학습 · 누적 ${n}${typeUnit(p)}`}</p>
         ${p.finite ? bar(n, p.total) : ''}
@@ -272,16 +292,16 @@ function agenda(d) {
   const ts = S.tasks.filter(t => t.date === d && live(t) && mine(t.child));
   const ev = S.events.filter(e => e.date === d && (!e.child || mine(e.child)));
   return [
-    ...ts.map(t => ({ type: 'task', id: t.id, time: t.time, order: t.order, child: t.child, title: taskName(t), detail: descOf(t), done: t.status === 'done' })),
-    ...ev.map(e => ({ type: 'event', id: e.id, time: e.time, order: e.order, child: e.child, kind: e.kind, title: e.title, detail: e.kind, done: false }))
+    ...ts.map(t => ({ type: 'task', id: t.id, time: t.time, endTime: t.endTime, order: t.order, child: t.child, title: taskName(t), detail: descOf(t), places: placesOf(courseOf(t.course)), done: t.status === 'done' })),
+    ...ev.map(e => ({ type: 'event', id: e.id, time: e.time, endTime: e.endTime, order: e.order, child: e.child, kind: e.kind, title: e.title, detail: e.kind, repeat: repeatLabel(e), done: false }))
   ].sort(slotSort);
 }
 function agendaItemHtml(x) {
   const cls = x.type === 'event' ? 'ev' : kidClass(x.child);
   const meta = x.type === 'task'
-    ? [kidName(x.child), x.detail, x.done ? '완료' : ''].filter(Boolean).join(' · ')
-    : [x.child ? kidName(x.child) : x.kind, x.child && x.kind ? x.kind : ''].filter(Boolean).join(' · ');
-  return `<div class="tl-row"><div class="tl-time">${E(x.time || '')}</div>
+    ? [kidName(x.child), (x.places || []).join('·'), x.detail, x.done ? '완료' : ''].filter(Boolean).join(' · ')
+    : [x.child ? kidName(x.child) : x.kind, x.child && x.kind ? x.kind : '', x.repeat ? '↻ ' + x.repeat : ''].filter(Boolean).join(' · ');
+  return `<div class="tl-row"><div class="tl-time">${E(timeRange(x))}</div>
     <button type="button" class="tl-card ${cls} ${x.done ? 'done' : ''}" data-a="agendaDetail" data-id="${x.type}:${E(x.id)}">
       <b>${E(x.title)}</b><small>${E(meta)}</small></button></div>`;
 }
@@ -335,7 +355,7 @@ function weekBoard() {
       <button type="button" class="wk-head" data-a="openDay" data-id="${d}" style="border:0;background:transparent;width:100%" aria-label="${E(fmtKR(d))} 자세히 보기">
         <b>${WD[wdOf(d)]}요일</b><small>${Number(d.slice(5, 7))}/${Number(d.slice(8))}${rest ? ' · 쉼' : ''}</small></button>
       <div class="wk-body">${ag.length ? ag.map(x => `<button type="button" class="wk-item ${x.type === 'event' ? 'ev' : kidClass(x.child)} ${x.done ? 'done' : ''}" data-a="agendaDetail" data-id="${x.type}:${E(x.id)}">
-        <b>${E(x.title)}</b><small>${E([x.time, x.type === 'task' ? kidName(x.child) : (x.child ? kidName(x.child) : x.kind)].filter(Boolean).join(' · '))}</small></button>`).join('') : `<span class="wk-none">${rest ? '쉬어 가는 날' : '비어 있어요'}</span>`}</div></div>`;
+        <b>${E(x.title)}</b><small>${E([timeRange(x, true), x.type === 'task' ? kidName(x.child) : (x.child ? kidName(x.child) : x.kind)].filter(Boolean).join(' · '))}</small></button>`).join('') : `<span class="wk-none">${rest ? '쉬어 가는 날' : '비어 있어요'}</span>`}</div></div>`;
   }).join('')}</div>`;
 }
 function dayDetail(d) {

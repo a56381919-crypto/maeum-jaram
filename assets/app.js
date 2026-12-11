@@ -25,6 +25,55 @@ const UNITS = ['쪽', '강', '단원', '분', '회', '회', '회', '단계'];
 const PORTFOLIOS = ['독서', '체험학습', '프로젝트', '시험·자격증', '관찰·피드백', '기타'];
 const unitOf = p => UNITS[TYPES.indexOf(p?.type)] || '회';
 
+/* ---------- 반복 일정 · 하는 곳 · 시각 ---------- */
+const FREQS = [['none', '반복 안 함'], ['weekly', '매주'], ['biweekly', '격주'], ['monthly', '매달']];
+const FREQ_LABEL = { weekly: '매주', biweekly: '격주', monthly: '매달' };
+const wdOrder = n => (Number(n) + 6) % 7;
+const repeatLabel = e => {
+  const f = e && e.freq;
+  if (!f || f === 'none') return '';
+  if (f === 'monthly') return `매달 ${Number(String(e.date || TODAY()).slice(8))}일`;
+  const days = (Array.isArray(e.days) && e.days.length ? e.days.slice() : [wdOf(e.date || TODAY())]).sort((a, b) => wdOrder(a) - wdOrder(b));
+  return (FREQ_LABEL[f] || '') + ' ' + days.map(d => WD[d]).join('·');
+};
+function repeatDates(start, freq, days, until, limit = 400) {
+  const out = [];
+  if (!start || !until || until < start || !freq || freq === 'none') return out;
+  if (freq === 'monthly') {
+    const dom = Number(start.slice(8));
+    let y = Number(start.slice(0, 4)), m = Number(start.slice(5, 7));
+    while (out.length <= limit) {
+      const dim = new Date(y, m, 0).getDate();
+      const d = `${y}-${pad2(m)}-${pad2(Math.min(dom, dim))}`;
+      if (d > until) break;
+      if (d >= start) out.push(d);
+      if (++m > 12) { m = 1; y++; }
+    }
+    return out;
+  }
+  const want = (Array.isArray(days) && days.length ? days : [wdOf(start)]).map(Number);
+  const w0 = weekStart(start), step = freq === 'biweekly' ? 2 : 1;
+  for (let d = start; d <= until && out.length <= limit; d = addD(d, 1)) {
+    if (!want.includes(wdOf(d))) continue;
+    if (step === 2) {
+      const weeks = Math.round(Math.abs(parseD(weekStart(d)) - parseD(w0)) / 604800000);
+      if (weeks % 2) continue;
+    }
+    out.push(d);
+  }
+  return out;
+}
+const PLACES = ['가정', '학원', '교회', '학교'];
+function placesOf(p) {
+  const list = (p && Array.isArray(p.places) ? p.places : []).filter(x => PLACES.includes(x));
+  return list.length ? list : ['가정'];
+}
+function timeRange(x, tight = false) {
+  const a = x && x.time, b = x && x.endTime;
+  if (!a) return '';
+  return b && b > a ? `${a}${tight ? '~' : ' ~ '}${b}` : a;
+}
+
 /* ---------- 저장 키 · 서버 ---------- */
 const LKEY = 'mj-v3-data';
 const LUI = 'mj-v3-local';
@@ -46,7 +95,7 @@ let S = null;
 let UI = {
   code: '', rev: 0, role: 'parent', studentId: '', localOnly: false,
   tab: 0, day: TODAY(), view: 'week', layout: 'calendar',
-  filter: '', subject: '', phase: '진행 중', week: weekStart(TODAY()),
+  filter: '', subject: '', place: '', phase: '진행 중', week: weekStart(TODAY()),
   sync: 'off', at: 0, busy: false
 };
 const isParent = () => UI.role === 'parent';
@@ -69,6 +118,13 @@ function normalize(d) {
   if (!Array.isArray(out.days) || !out.days.length) out.days = [1, 2, 3, 4, 5];
   if (!out.pin || typeof out.pin !== 'object') out.pin = { on: false, hash: '' };
   if (!out.tombstones || typeof out.tombstones !== 'object') out.tombstones = {};
+  // 예전에 만든 기록도 새 항목(종료 시각·반복·하는 곳)과 어긋나지 않게 채워 둔다
+  out.courses = out.courses.map(p => ({ ...p, endTime: p.endTime || '', places: placesOf(p) }));
+  out.tasks = out.tasks.map(t => ({ ...t, endTime: t.endTime || '' }));
+  out.events = out.events.map(e => ({
+    ...e, endTime: e.endTime || '', freq: e.freq || 'none',
+    days: Array.isArray(e.days) ? e.days : [], until: e.until || '', series: e.series || ''
+  }));
   return out;
 }
 function saveLocalOnly() {
@@ -224,7 +280,7 @@ function planDates(p, start, end, mode = 'fit', pace = 1, skip = new Set()) {
 function pushTasks(p, list) {
   S.tasks.push(...list.map(a => ({
     id: UID(), u: Date.now(), course: p.id, child: p.child, date: a.date, qty: a.qty, actual: 0,
-    status: 'todo', time: a.time ?? p.time ?? '', order: a.order ?? p.order ?? 0, label: a.label ?? '', photo: '', started: 0, finished: ''
+    status: 'todo', time: a.time ?? p.time ?? '', endTime: a.endTime ?? p.endTime ?? '', order: a.order ?? p.order ?? 0, label: a.label ?? '', photo: '', started: 0, finished: ''
   })));
 }
 function syncRepeat(p) {

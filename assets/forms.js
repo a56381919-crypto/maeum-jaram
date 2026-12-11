@@ -212,14 +212,77 @@ FORMS.reply = f => runForm(f, async (fd) => {
 FORMS.event = f => runForm(f, async (fd) => {
   const id = f.dataset.id;
   const old = id ? S.events.find(x => x.id === id) : null;
-  const o = {
-    id: old ? old.id : UID(), u: Date.now(), child: val(fd, 'child'), kind: val(fd, 'kind'),
+  const series = old && old.series;
+  const scope = series ? (val(fd, 'scope') || 'one') : 'all';
+  const base = {
+    u: Date.now(), child: val(fd, 'child'), kind: val(fd, 'kind'),
     title: need(val(fd, 'title'), '일정 이름을 적어 주세요.'), date: need(val(fd, 'date'), '날짜를 골라 주세요.'),
     note: val(fd, 'note'), ...readSlot(fd)
   };
-  if (old) Object.assign(old, o); else S.events.push(o);
-  UI.day = o.date;
-  toast('일정을 저장했어요.');
+  const picked = [...new Set(fd.getAll('days').map(Number))].filter(n => n >= 0 && n <= 6);
+  const chosen = (series && scope === 'one') ? 'none' : (val(fd, 'freq') || 'none');
+  const plan = (start, freq, days, until) => {
+    need(until >= start, '반복 끝나는 날은 시작일과 같거나 그 뒤여야 해요.');
+    need(until <= addD(start, 730), '반복 끝나는 날은 시작일부터 2년 안으로 골라 주세요.');
+    const list = repeatDates(start, freq, days, until, 400);
+    need(list.length, '이 요일에는 반복할 날이 없어요. 요일을 다시 골라 주세요.');
+    need(list.length <= 400, '반복 일정이 너무 많아요. 반복 끝나는 날을 앞당겨 주세요.');
+    return list;
+  };
+  const span = (start, freq, days) => repeatLabel({ freq, days, date: start });
+
+  if (!old) {
+    UI.day = base.date;
+    if (chosen === 'none') {
+      S.events.push({ id: UID(), ...base, freq: 'none', days: [], until: '', series: '' });
+      toast('일정을 저장했어요.');
+    } else {
+      const days = picked.length ? picked : [wdOf(base.date)];
+      const until = val(fd, 'until') || addD(base.date, 90);
+      const list = plan(base.date, chosen, days, until);
+      const sid = UID();
+      list.forEach(date => S.events.push({ id: UID(), ...base, date, series: sid, freq: chosen, days, until }));
+      toast(`${span(base.date, chosen, days)} · ${list.length}건을 만들었어요.`);
+    }
+  } else if (!series || scope === 'one') {
+    UI.day = base.date;
+    if (!series && chosen !== 'none') {
+      const days = picked.length ? picked : [wdOf(base.date)];
+      const until = val(fd, 'until') || addD(base.date, 90);
+      const list = plan(base.date, chosen, days, until);
+      const sid = UID();
+      const fits = list.includes(base.date);
+      Object.assign(old, base, fits
+        ? { series: sid, freq: chosen, days, until }
+        : { series: '', freq: 'none', days: [], until: '' });
+      list.filter(d => d !== base.date).forEach(date => S.events.push({ id: UID(), ...base, date, series: sid, freq: chosen, days, until }));
+      toast(`${span(base.date, chosen, days)} · ${list.length}건으로 반복을 시작했어요.`);
+    } else {
+      Object.assign(old, base);
+      if (series) old.detached = 1;
+      toast(series ? '이 일정만 고쳤어요.' : '일정을 고쳤어요.');
+    }
+  } else {
+    const anchor = old.date;
+    const sib = S.events.filter(e => e.series === old.series);
+    const doomed = sib.filter(e => e.date >= anchor && !e.detached);
+    const keptDates = new Set(sib.filter(e => !doomed.includes(e)).map(e => e.date));
+    const drop = () => doomed.forEach(e => removeRec('events', e.id));
+    UI.day = base.date;
+    if (chosen === 'none') {
+      drop();
+      S.events.push({ id: UID(), ...base, series: '', freq: 'none', days: [], until: '' });
+      toast(`${fmtMD(anchor)}부터는 반복을 멈췄어요.`);
+    } else {
+      const days = picked.length ? picked : [wdOf(base.date)];
+      const until = val(fd, 'until') || addD(base.date, 90);
+      const list = plan(base.date, chosen, days, until).filter(d => !keptDates.has(d));
+      need(list.length, '바꾼 조건으로는 생기는 날이 없어요. 요일이나 끝나는 날을 확인해 주세요.');
+      drop();
+      list.forEach(date => S.events.push({ id: UID(), ...base, date, series: old.series, freq: chosen, days, until }));
+      toast(`이후 ${list.length}건을 ${span(base.date, chosen, days)}로 바꿨어요.`);
+    }
+  }
   save();
 });
 
@@ -281,8 +344,10 @@ function readCourse(fd, old) {
     start: need(val(fd, 'start'), '시작일을 골라 주세요.'), end: val(fd, 'end'),
     initial: num(fd, 'initial'), total: num(fd, 'total'), daily: Math.max(1, num(fd, 'daily')),
     days: fd.getAll('days').map(Number), link: val(fd, 'link'),
+    places: (fd.getAll('places').filter(v => PLACES.includes(v))),
     generated: old ? old.generated : '', ...readSlot(fd)
   };
+  if (!o.places.length) o.places = ['가정'];
   need(o.days.length, '학습 요일을 하나 이상 골라 주세요.');
   if (o.finite) {
     need(o.end >= o.start && o.end <= addD(o.start, 1100), '목표일은 시작일 이후 3년 안으로 골라 주세요.');
@@ -306,11 +371,12 @@ function courseForm(id, copy = false) {
   const p = old || {
     child: UI.filter || S.kids[0]?.id || '', type: TYPES[0], subject: '', title: '', status: '진행 중',
     finite: true, start: TODAY(), end: addD(TODAY(), 27), initial: 0, total: 30, daily: 1,
-    days: S.days, link: '', cover: '', time: '', order: 0
+    days: S.days, link: '', cover: '', time: '', endTime: '', order: 0, places: ['가정']
   };
   const fields = selF('아이', 'child', people(), p.child) +
     `<div class="cols">${fld('과목', 'subject', p.subject, 'text', 'maxlength="40" required placeholder="예: 국어, 수학"')}${selF('학습 유형', 'type', TYPES, p.type)}</div>` +
     fld('교재명 또는 활동 이름', 'title', p.title, 'text', 'maxlength="100" required') +
+    placesF(p.places) +
     selF('배정 방식', 'finite', [['1', '목표일까지 전체 분량 나누기'], ['0', '목표일 없이 반복하기']], p.finite ? '1' : '0') +
     `<div class="cols">${fld('시작일', 'start', copy ? TODAY() : p.start, 'date', 'required')}${fld('목표일', 'end', copy ? addD(TODAY(), 27) : p.end, 'date')}</div>` +
     `<div class="cols">${fld('전체 분량', 'total', p.total, 'number', 'min="1" max="10000" step="1"')}${fld('등록 전에 마친 분량', 'initial', copy ? 0 : p.initial, 'number', 'min="0" max="9999" step="1"')}</div>` +
@@ -376,13 +442,77 @@ function replySheet(r) {
   });
 }
 function eventSheet(id) {
-  const v = (id && S.events.find(x => x.id === id)) || { child: '', kind: '가족 수업', title: '', date: UI.tab === 2 ? UI.day : TODAY(), time: '', order: 0, note: '' };
+  const old = (id && S.events.find(x => x.id === id)) || null;
+  const v = old || {
+    child: '', kind: '가족 수업', title: '', date: UI.tab === 2 ? UI.day : TODAY(),
+    time: '', endTime: '', order: 0, note: '', freq: 'none', days: [], until: '', series: ''
+  };
+  const series = !!(old && old.series);
+  const freq = series ? (old.freq || 'none') : 'none';
+  const days = Array.isArray(old && old.days) && old.days.length ? old.days : [wdOf(v.date)];
+  const until = (old && old.until) || addD(v.date, 90);
+  const repeatBox = `<div id="repeatBox">
+      <div class="cols">${selF('반복', 'freq', FREQS, freq)}${fld('반복 끝나는 날', 'until', until, 'date')}</div>
+      <div id="repeatDays">${weekdaysF(days, '반복 요일')}</div>
+      <small class="muted" id="repeatHint"></small>
+      <p class="note" id="repeatCalc" aria-live="polite"></p>
+    </div>`;
+  const scopeBox = series ? `<fieldset id="scopeBox"><legend>어디까지 바꿀까요?</legend><div class="checks">
+      <label><input type="radio" name="scope" value="one" checked> 이 일정만</label>
+      <label><input type="radio" name="scope" value="all"> 이후 반복 일정 모두</label></div>
+      <small class="muted">이후 모두를 고르면 반복 요일·주기와 시각도 함께 바꿀 수 있어요.</small></fieldset>` : '';
   formSheet(id ? '일정 고치기' : '가족·외부 일정 더하기',
     selF('대상', 'child', people(true), v.child) + selF('종류', 'kind', ['가족 수업', '학원', '운동', '여행', '체험학습', '기타'], v.kind) +
     fld('일정 이름', 'title', v.title, 'text', 'maxlength="100" required') + fld('날짜', 'date', v.date, 'date', 'required') +
-    slotF(v) + areaF('메모', 'note', v.note) +
+    slotF(v) + repeatBox + scopeBox + areaF('메모', 'note', v.note) +
     (id ? `<div class="dialog-foot" style="justify-content:flex-start"><button type="button" class="danger sm" data-a="deleteEvent" data-id="${E(id)}">이 일정 삭제</button></div>` : ''),
-    '저장', 'event', { onMount: d => { const f = d.querySelector('form'); if (id) f.dataset.id = id; } });
+    '저장', 'event', {
+      onMount: d => {
+        const f = d.querySelector('form'); if (id) f.dataset.id = id;
+        const box = f.querySelector('#repeatBox'), rd = f.querySelector('#repeatDays');
+        const untilEl = f.elements.until, hint = f.querySelector('#repeatHint'), calc = f.querySelector('#repeatCalc');
+        const oneOnly = () => {
+          if (!series) return false;
+          const sc = f.querySelector('[name=scope]:checked');
+          return !sc || sc.value === 'one';
+        };
+        const paint = () => {
+          const one = oneOnly();
+          box.style.display = one ? 'none' : '';
+          if (one) return;
+          const fr = f.elements.freq.value;
+          rd.style.display = (fr === 'weekly' || fr === 'biweekly') ? '' : 'none';
+          untilEl.closest('label').style.display = fr === 'none' ? 'none' : '';
+          hint.textContent = fr === 'none' ? '반복하지 않는 한 번짜리 일정이에요.'
+            : fr === 'monthly' ? '매달 같은 날짜에 생겨요. 그 달에 없는 날이면 말일로 맞춰요.'
+            : '고른 요일마다 반복해요. 격주는 이번 주를 기준으로 한 주씩 걸러 생겨요.';
+          if (fr === 'none') { calc.style.display = 'none'; return; }
+          calc.style.display = '';
+          const start = f.elements.date.value;
+          const u = untilEl.value || (start ? addD(start, 90) : '');
+          const ds = [...f.querySelectorAll('[name=days]:checked')].map(x => Number(x.value));
+          if (!start || !u) { calc.textContent = '날짜를 고르면 몇 번 반복되는지 알려 드려요.'; return; }
+          if (u < start) { calc.textContent = '반복 끝나는 날은 시작일과 같거나 그 뒤여야 해요.'; return; }
+          const list = repeatDates(start, fr, ds, u, 400);
+          calc.textContent = !list.length ? '이 요일에는 반복할 날이 없어요. 요일을 다시 골라 주세요.'
+            : list.length > 400 ? '반복 일정이 너무 많아요. 끝나는 날을 앞당겨 주세요.'
+            : `${fmtMD(list[0])}부터 ${fmtMD(list[list.length - 1])}까지 ${list.length}번 생겨요.`;
+        };
+        f.addEventListener('change', paint); f.addEventListener('input', paint); paint();
+      }
+    });
+}
+function deleteEventSheet(e) {
+  if (!e) return;
+  const later = e.series ? S.events.filter(x => x.series === e.series && x.date >= e.date).length : 0;
+  openSheet('일정을 지울까요?', `<p style="margin-bottom:4px"><b>${E(e.title)}</b></p>
+    <p class="muted" style="font-size:13px;margin-bottom:12px">${E(fmtKR(e.date))}${timeRange(e) ? ' · ' + E(timeRange(e)) : ''}${e.series ? ' · ' + E(repeatLabel(e) + ' 반복') : ''}</p>
+    ${e.series ? `<fieldset><legend>어디까지 지울까요?</legend><div class="pills" style="margin:2px 0 0">
+      <button type="button" class="danger sm" data-a="deleteEventOne" data-id="${E(e.id)}">이 일정만</button>
+      <button type="button" class="danger sm" data-a="deleteEventAfter" data-id="${E(e.id)}">이후 반복 ${later}건 모두</button></div>
+      <small class="muted">이후 모두를 고르면 이 날짜부터 뒤에 생긴 반복 일정이 함께 지워져요.</small></fieldset>` : ''}
+    <div class="dialog-foot" style="margin-top:12px"><button type="button" data-a="close">취소</button>
+      ${e.series ? '' : `<button type="button" class="danger" data-a="deleteEventOne" data-id="${E(e.id)}">지우기</button>`}</div>`);
 }
 function breakSheet() {
   formSheet('휴일 · 방학 · 여행 등록',
@@ -529,7 +659,7 @@ FORMS.replan = f => runForm(f, async (fd) => {
   const meta = new Map(tasksOf(p).filter(unstarted).map(t => [t.date, t]));
   S.tasks = S.tasks.filter(t => t.course !== p.id || !unstarted(t));
   tasksOf(p).filter(t => t.status === 'partial').forEach(t => { t.qty = t.actual; t.u = Date.now(); });
-  pushTasks(p, pick.list.map(x => { const o = meta.get(x.date); return o ? { ...x, time: o.time, order: o.order, label: o.label } : x; }));
+  pushTasks(p, pick.list.map(x => { const o = meta.get(x.date); return o ? { ...x, time: o.time, endTime: o.endTime, order: o.order, label: o.label } : x; }));
   if (p.finite) p.end = pick.goal; else p.generated = pick.goal;
   p.u = Date.now();
   toast('완료한 기록은 남기고 남은 분량을 다시 나눴어요.');
@@ -678,11 +808,22 @@ const ACTIONS = {
   closeReq: id => { const r = S.requests.find(x => x.id === id); if (r) { r.closed = true; r.u = Date.now(); closeSheet(); toast('확인했어요.'); save(); } },
   agendaDetail: key => {
     const [type, id] = key.split(':');
-    if (type === 'task') { const t = S.tasks.find(x => x.id === id); if (t) openSheet('학습 자세히', `<article class="task">${`<div class="task-title">${E(taskName(t))}</div><div class="task-meta">${E([kidName(t.child), t.time, descOf(t), t.status === 'done' ? '완료' : '예정'].filter(Boolean).join(' · '))}</div>`}</article><div class="pills" style="margin-top:12px">${isParent() ? btn('이날 학습 조정', 'taskEdit', t.id, 'sm') : btn('학습 기록', 'record', t.id, 'primary sm')}${btn('기록 보기', 'goto', 3, 'sm ghost')}</div>`); }
-    else { const e = S.events.find(x => x.id === id); if (e) openSheet('일정 자세히', `<h3>${E(e.title)}</h3><p class="muted">${E([fmtKR(e.date), e.time, e.child ? kidName(e.child) : e.kind, e.note].filter(Boolean).join(' · '))}</p><div class="pills" style="margin-top:12px">${isParent() ? btn('고치기', 'eventForm', e.id, 'sm') : ''}</div>`); }
+    if (type === 'task') { const t = S.tasks.find(x => x.id === id); if (t) { const p = courseOf(t.course); openSheet('학습 자세히', `<article class="task">${`<div class="task-title">${E(taskName(t))}</div><div class="task-meta">${E([kidName(t.child), timeRange(t), placesOf(p).join('·'), descOf(t), t.status === 'done' ? '완료' : '예정'].filter(Boolean).join(' · '))}</div>`}</article><div class="pills" style="margin-top:12px">${isParent() ? btn('이날 학습 조정', 'taskEdit', t.id, 'sm') : btn('학습 기록', 'record', t.id, 'primary sm')}${btn('기록 보기', 'goto', 3, 'sm ghost')}</div>`); } }
+    else { const e = S.events.find(x => x.id === id); if (e) openSheet('일정 자세히', `<h3>${E(e.title)}</h3><p class="muted">${E([fmtKR(e.date), timeRange(e), e.child ? kidName(e.child) : e.kind, e.note].filter(Boolean).join(' · '))}</p>${e.series ? `<p class="muted" style="font-size:13px">↻ ${E(repeatLabel(e))} 반복 · ${E(e.until)}까지</p>` : ''}<div class="pills" style="margin-top:12px">${isParent() ? btn('고치기', 'eventForm', e.id, 'sm') : ''}</div>`); }
   },
   eventForm: id => eventSheet(id),
-  deleteEvent: id => confirmDialog('일정을 지울까요?', '고른 일정만 지워져요.', '지우기', () => { removeRec('events', id); toast('일정을 지웠어요.'); save(); }, true),
+  deleteEvent: id => deleteEventSheet(S.events.find(x => x.id === id)),
+  deleteEventOne: id => {
+    removeRec('events', id); closeSheet();
+    toast('일정을 지웠어요.'); save();
+  },
+  deleteEventAfter: id => {
+    const e = S.events.find(x => x.id === id); if (!e) { closeSheet(); return; }
+    const list = S.events.filter(x => x.series === e.series && x.date >= e.date);
+    list.forEach(x => removeRec('events', x.id));
+    closeSheet();
+    toast(`이후 반복 ${list.length}건을 지웠어요.`); save();
+  },
   breakForm: () => breakSheet(),
   deleteBreak: id => { removeRec('breaks', id); toast('휴일을 지웠어요.'); save(); },
   noteForm: id => noteSheet(id),
