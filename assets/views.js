@@ -329,7 +329,7 @@ function weekBoard() {
   return `<div class="week-board">${Array.from({ length: 7 }, (_, i) => {
     const d = addD(start, i), ag = agenda(d), rest = pausedOn(d);
     return `<div class="week-day ${d === TODAY() ? 'today' : ''}">
-      <button type="button" class="wk-head" data-a="pickDay" data-id="${d}" style="border:0;background:transparent;width:100%">
+      <button type="button" class="wk-head" data-a="openDay" data-id="${d}" style="border:0;background:transparent;width:100%" aria-label="${E(fmtKR(d))} 자세히 보기">
         <b>${WD[wdOf(d)]}요일</b><small>${Number(d.slice(5, 7))}/${Number(d.slice(8))}${rest ? ' · 쉼' : ''}</small></button>
       <div class="wk-body">${ag.length ? ag.map(x => `<button type="button" class="wk-item ${x.type === 'event' ? 'ev' : kidClass(x.child)} ${x.done ? 'done' : ''}" data-a="agendaDetail" data-id="${x.type}:${E(x.id)}">
         <b>${E(x.title)}</b><small>${E([x.time, x.type === 'task' ? kidName(x.child) : (x.child ? kidName(x.child) : x.kind)].filter(Boolean).join(' · '))}</small></button>`).join('') : `<span class="wk-none">${rest ? '쉬어 가는 날' : '비어 있어요'}</span>`}</div></div>`;

@@ -652,6 +652,7 @@ const ACTIONS = {
     saveLocalOnly(); render();
   },
   pickDay: id => { UI.day = id; saveLocalOnly(); render(); },
+  openDay: id => { UI.day = id; UI.view = 'day'; saveLocalOnly(); render({ keepScroll: true }); },
   week: n => { UI.week = addD(UI.week, 7 * Number(n)); saveLocalOnly(); render(); },
   print: () => doPrint(),
   courseForm: id => courseForm(id),
