@@ -1,0 +1,114 @@
+{
+ "step": [
+  {
+   "name": "배포본 app.js 가 저장소와 같음(내려받아 SHA-256 확인)",
+   "ok": true,
+   "extra": "https://maeum-jaram.vercel.app/"
+  },
+  {
+   "name": "배포본이 이번 단계 코드를 불러옴",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "부모 홈에 '+ 교육 목표' 바로가기",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 목표 폼에 구분 7가지",
+   "ok": true,
+   "extra": "['연간 목표', '학기 목표', '검정고시', '한능검', '영어 시험', '프로젝트', '기타']"
+  },
+  {
+   "name": "배포본에서 목표 등록",
+   "ok": true,
+   "extra": "중졸 검정고시 대비"
+  },
+  {
+   "name": "등록 뒤 목표 상세·0% 진행률",
+   "ok": true,
+   "extra": "중졸 검정고시 대비\n✕\n검정고시\n가족 공용\nD-60\n\n2026년 12월 12일 토요일 시작 · 시험일 2027년 2월 10일 수요일\n\n목표 달성 진행률\n0%\n연결된 교재·활동 0\n\n아직 연결된 교재·활동이 없어요. "
+  },
+  {
+   "name": "목표 상세의 새 교재가 목표를 미리 고름",
+   "ok": true,
+   "extra": "mxkjd9lhibf21d"
+  },
+  {
+   "name": "배포본에서 교재를 목표에 연결",
+   "ok": true,
+   "extra": "{'courses': 1, 'total': 60, 'pct': 0, 'd': 'D-60', 'goalId': 'mxkjd9lhibf21d'}"
+  },
+  {
+   "name": "배포본 목표 카드 D-day",
+   "ok": true,
+   "extra": "D-60"
+  },
+  {
+   "name": "배포본 교육과정 목표별 보기",
+   "ok": true,
+   "extra": "{'text': '검정고시\\n가족 공용\\nD-60\\n중졸 검정고시 대비\\n12월 12일 ~ 시험일 2월 10일 · 교재 1개\\n0 / 60\\n0%', 'rows': 1}"
+  },
+  {
+   "name": "배포본 학습 완료로 목표 진행률이 오름",
+   "ok": true,
+   "extra": "{'pct': 17, 'badge': 'D-60'}"
+  },
+  {
+   "name": "배포본 목표 템플릿 5종",
+   "ok": true,
+   "extra": "{'opts': 5, 'rows': 6}"
+  },
+  {
+   "name": "배포본 템플릿을 바꾸면 교재 묶음이 바뀜(독서 2개)",
+   "ok": true,
+   "extra": "2"
+  },
+  {
+   "name": "배포본 목표 복제 시트",
+   "ok": true,
+   "extra": "{'title': '중졸 검정고시 대비 (복제)', 'n': 1}"
+  },
+  {
+   "name": "배포본 목표 복제(완료 기록 없음)",
+   "ok": true,
+   "extra": "{'courses': 1, 'actual': [0]}"
+  },
+  {
+   "name": "배포본 아이 홈에 나의 목표(D-day·%)",
+   "ok": true,
+   "extra": "자람교실 · 12월 12일 (토)\n하민의 오늘\n\n작은 한 걸음도 배움이에요. 차근차근 해볼까요?\n\n마음이와 자람이가 응원해요.\n\n오늘 학습\n2\n완료\n1\n도움 요청\n0\n나의 목표\nD-day와 진행률을 볼 수 있어요\n검정고시\n가족 공용\nD-60\n중졸 검정고시 대비\n12월 12일 ~ 시험일 "
+  },
+  {
+   "name": "배포본 아이 화면에 목표 관리 버튼 없음",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "배포본에서 아이는 목표를 만들 수 없음",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 아이패드 목표별 보기 넘침 0",
+   "ok": true,
+   "extra": "0"
+  }
+ ],
+ "console": [],
+ "page_errors": [],
+ "shots": [
+  "screenshots/deploy-goals-detail-iphone.png",
+  "screenshots/deploy-goals-goalview-iphone.png",
+  "screenshots/deploy-goals-template-iphone.png",
+  "screenshots/deploy-goals-student-iphone.png",
+  "screenshots/deploy-goals-goalview-ipad.png"
+ ],
+ "console_errors": [],
+ "summary": {
+  "pass": 19,
+  "fail": 0,
+  "page_errors": []
+ }
+}

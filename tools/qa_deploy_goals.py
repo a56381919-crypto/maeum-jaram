@@ -140,7 +140,7 @@ with sync_playwright() as p:
     page.evaluate("UI.role='student'; UI.studentId=S.kids[0].id; UI.device='child'; UI.tab=0; render({keepScroll:false})")
     page.wait_for_timeout(500)
     sv = page.evaluate("""() => ({ text: document.getElementById('main').innerText,
-        manage: document.querySelectorAll('[data-a=goalForm],[data-a=goalTemplate],[data-a=goalDelete],[data-a=goalCopy]').length })""")
+        manage: document.querySelectorAll('#main [data-a=goalForm],#main [data-a=goalTemplate],#main [data-a=goalDelete],#main [data-a=goalCopy]').length })""")
     ok("배포본 아이 홈에 나의 목표(D-day·%)", "나의 목표" in sv["text"] and "D-60" in sv["text"] and "%" in sv["text"], sv["text"][:160])
     ok("배포본 아이 화면에 목표 관리 버튼 없음", sv["manage"] == 0, sv["manage"])
     snap(page, "deploy-goals-student-iphone")

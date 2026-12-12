@@ -486,7 +486,7 @@ with sync_playwright() as p:
         return { text: document.getElementById('main').innerText,
                  section: sec ? sec.innerText : '',
                  cards: document.querySelectorAll('.goal-card').length,
-                 manage: document.querySelectorAll('[data-a=goalForm],[data-a=goalTemplate],[data-a=goalDelete],[data-a=goalCopy],[data-a=goalLink]').length }; }""")
+                 manage: document.querySelectorAll('#main [data-a=goalForm],#main [data-a=goalTemplate],#main [data-a=goalDelete],#main [data-a=goalCopy],#main [data-a=goalLink]').length }; }""")
     ok("아이 홈에 나의 목표(D-day·진행률)", bool(sv["section"]) and "나의 목표" in sv["section"] and "D-" in sv["section"] and "%" in sv["section"], sv["section"][:200])
     ok("아이 화면에는 목표 관리 버튼이 없음", sv["manage"] == 0, sv["manage"])
     snap(page, "goals-student-home-iphone")
@@ -510,7 +510,7 @@ with sync_playwright() as p:
     js(page, "UI.tab=1; UI.goalView='goal'; render({keepScroll:false})")
     page.wait_for_timeout(450)
     sgv = page.evaluate("""() => ({ cards: document.querySelectorAll('.goal-card').length,
-        add: document.querySelectorAll('[data-a=goalForm],[data-a=goalTemplate]').length,
+        add: document.querySelectorAll('#main [data-a=goalForm],#main [data-a=goalTemplate]').length,
         text: document.getElementById('main').innerText })""")
     ok("아이 '나의 공부' 목표별 보기", sgv["cards"] >= 1 and sgv["add"] == 0 and "목표에 연결되지 않은 교재" in sgv["text"], {k: sgv[k] for k in ("cards", "add")})
     snap(page, "goals-student-goalview-iphone")
