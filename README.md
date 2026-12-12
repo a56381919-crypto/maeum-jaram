@@ -53,6 +53,7 @@
 - **시간표**: 일간·주간·월간. 월간 달력은 월~일 요일 머리글과 날짜 칸·일정 점 표시, 휴식일 표시. 주간은 7일 보드(요일을 누르면 그날 자세히).
 - **성장기록**: 주간 배움 리포트, 배움 이야기(독서·체험·프로젝트 기록), 교재별 배움 기록 자동 집계. 제목·과목·메모·기록 내용으로 찾을 수 있습니다. `인쇄 · PDF`로 A4 문서(아이별 요약 · 교재별 표 · 배움 이야기 표)를 만들 수 있습니다.
 - **자람책장**: 부모·아이 홈의 카드에 `자람책장 · 책과 함께 자라는 나의 세상`과 책 읽는 마음이·자람이, `읽을 예정 N권 · 읽는 중 N권 · 완독 N권` 세 칸, `지금 읽고 있어요`(표지·제목·`32 / 80쪽`·진행 바·`읽는 중` 배지, 최대 3권, 누르면 그 책 상세)가 보입니다. 표지 중심 책장 화면에 `읽는 중 / 읽을 예정 / 완독` 세 칸과 아이별·가족 공용 책장. 제목·저자·출판사·ISBN·전체 쪽수·분야·표지(파일 또는 검색 결과 표지 URL)를 담고, `도서·ISBN 검색`으로 등록 정보를 자동으로 채웁니다. 독서 방식은 `목표일까지 나누기 / 하루 쪽수 / 하루 시간(분) / 하루 장(챕터) / 자유독서` — 계획을 세우면 교육과정에 `독서` 교재 하나(`course.bookId`)와 시간표 학습이 함께 생기고, `읽은 데까지 기록`(마지막 쪽·장)이 진도와 오늘 학습에 바로 이어집니다. 완독·독후활동은 성장기록에 자동으로 남되 책마다 한 번만 남습니다(중복 방지). 부모·아이 홈에 `자람책장` 바로가기 카드가 있습니다.
+- **학습 평가·복습**: 아이가 완료한 학습에서 `채점 요청`을 보내면 자람교무실 홈 요약에 `채점 대기 N`과 `채점을 기다리는 학습` 목록, 아이 학습 줄에 `채점 요청됨` 배지가 뜹니다. 부모는 `정답 수`·`전체 문제 수`(정답률 자동 계산), `오답 번호`(예: 3, 7, 12), `오답 사진`, `부모 피드백`을 적어 `채점 완료`로 처리합니다. 오답이 있으면(또는 `항상 배정`을 고르면) `내일 1회 / 1·3·7일 간격 / 직접 지정 날짜` 중 고른 방식대로 원본 교재명과 오답 번호가 붙은 **복습 학습**이 아이의 오늘의 학습·시간표에 자동 배정되고, 아이가 체크하면 `복습 완료` 상태·완료 시각·복습 메모가 남습니다. 단원평가·모의고사·검정고시·한능검·영어 기출 같은 **시험 결과**는 시험명·날짜·아이·과목·교육 목표·점수(또는 정답 수/전체 문제 수)·오답 번호·오답 사진·메모와 함께 따로 기록하고, 성장기록과 목표 상세, 성장기록 인쇄물에서도 함께 봅니다. 채점·시험 결과를 만들고 고치는 일은 자람교무실(부모)만 할 수 있고, 아이는 자기 채점 결과·오답·부모 피드백·복습 상태를 읽기만 합니다.
 - **백업**: 설정에서 사진까지 담은 JSON 백업을 내려받고 되살릴 수 있습니다. 기기에도 항상 저장돼 인터넷이 끊겨도 이어 씁니다.
 
 ## 구조
@@ -83,6 +84,21 @@ screenshots/            아이폰 375x812 · 아이패드 768x1024 화면 캡처
 - 저장은 `rev`(버전) 검사를 거칩니다. 두 기기가 동시에 고치면 서버가 충돌을 알려 주고, 앱이 레코드 단위(`u` 타임스탬프)로 합친 뒤 다시 저장합니다. 삭제는 tombstone으로 남겨 다른 기기에서 되살아나지 않습니다.
 - 5초마다 `mj_rev`만 확인하고 바뀌었을 때만 전체를 받아오며, 내 변경은 0.7초 디바운스로 올립니다. 오프라인이면 기기에 저장해 두었다가 다시 연결되면 올립니다.
 - 사진(인증 사진·표지·프로필)은 `mj_photos`에 따로 보관하고 본문에는 `p:<id>` 참조만 둡니다(`mj_photo_put / mj_photo_get`). 그래서 기록이 쌓여도 동기화 용량이 커지지 않습니다. 사진을 올리지 못하는 상황에서는 예전처럼 본문에 직접 담습니다.
+
+## 점검 기록 (2026-12-13 · 4순위 학습 평가 및 복습)
+
+- **채점 요청**: 아이(`자람교실`)가 학습을 체크해 마치면 그 줄에 `채점 요청하기`가 나타나고, 상세 기록(`⋯`)의 `질문·도움 요청`에서 `채점 요청`을 골라도 됩니다. 요청은 전체 문제 수·남길 말과 함께 `S.requests`에 `채점 요청`으로 남고, 학습에는 `gradeStatus:'requested'`가 붙습니다. 부모 홈 요약은 `오늘 학습 · 완료 · 확인 요청 · 채점 대기` 네 칸이 되고, `채점을 기다리는 학습 N` 목록과 `채점 요청됨` 배지가 보입니다.
+- **채점**: `채점하기`에서 `정답 수`·`전체 문제 수`를 적으면 `정답률 70% · 7 / 10문제`가 바로 계산됩니다. 오답 번호는 `3,7,12`처럼 어떻게 적어도 숫자만 모아 `3, 7, 12`로 정리하고, 오답 사진은 기존 사진 보관함(`mj_photos`, `p:<id>` 참조)에 올라갑니다. 부모 피드백을 남겨 `채점 완료`로 처리하면 연결된 채점 요청이 그 답과 함께 닫히고, 채점일이 기록됩니다.
+- **부모 피드백·아이 화면**: 아이 홈 새 `나의 채점 결과`와 `나의 성장 → 채점 기록`에서 정답률·오답 번호·오답 사진·부모 피드백·복습 상태를 봅니다. 채점·시험 결과의 생성·수정·삭제·채점 지우기는 `자람교무실`만 할 수 있고, 아이 기기에서 동작으로 불러도 `채점은 부모님(자람교무실)만 할 수 있어요`로 막힙니다.
+- **시험 결과**: `S.exams` 컬렉션을 더했습니다. 기록 화면은 단원평가·모의고사·검정고시·한능검·영어 기출·기타, 시험명, 날짜, 아이(가족 공용 포함), 과목, 교육 목표(`goalId`), 점수 방식(`점수/만점` 또는 `정답 수/전체 문제 수`), 오답 번호, 오답 사진, 부모 피드백, 메모를 담습니다. 성장기록의 `시험 결과` 섹션, 목표 상세의 `시험 결과 N`(목표 상세의 `+ 시험 결과`는 목표·아이를 미리 골라 둠), 성장기록 인쇄물의 표에서 함께 조회합니다.
+- **복습 자동 배정**: 채점·시험 결과에서 `복습 일정`을 `오답이 있을 때만 / 항상 배정 / 배정 안 함` 중 고르고 방식(`내일 1회 / 1·3·7일 간격 / 직접 지정 날짜` — 세 날짜까지)을 정합니다. 배정된 복습은 `personal` 학습으로 아이의 오늘의 학습·시간표에 `복습 · <원본 교재/시험명>`과 `오답 3, 7, 12`로 들어가고, 같은 결과에 같은 날짜가 두 번 생기지 않습니다. 오답이 없을 때 `오답이 있을 때만`은 복습을 만들지 않고, `항상 배정`은 오답이 없어도 만듭니다.
+- **복습 완료**: 복습 학습의 체크를 한 번 누르거나 `복습 완료 기록` 시트에서 `복습 완료`+`복습 메모`를 저장하면 `reviewDone`·`reviewAt`(완료 시각)·`reviewMemo`가 남고, 채점 결과·시험 상세·성장기록 채점/시험 이력에 `복습 1/3`, `복습 완료`로 표시됩니다. 완료를 취소하면 완료 시각이 지워지고 메모는 남습니다.
+- **데이터**: `exams`를 `blankState`·`normalize`·`mergeState`·백업에 포함하고, 학습에는 `gradeStatus·correct·totalQ·wrongNums·gradePhoto·feedback·gradedAt·gradeReqAt·reviewOf·reviewTitle·reviewNums·reviewDone·reviewAt·reviewMemo·reviewPlan`을 더했습니다. `exams`가 없는 예전 가족 데이터는 `exams: []`로, 학습의 새 필드도 빈 값으로 그대로 이어지며, 기기 병합에서 시험 결과·채점·복습 연결이 유지됩니다.
+- **점검**: `tools/qa_exam.py` **122/122 통과** — 아이 채점 요청(체크 뒤 요청·상세 기록의 채점 요청 두 경로), 부모 대기 배지·목록, 정답률 자동 계산(70%·80%·100%), 오답 번호 정리·오답 사진 보관함 저장, 피드백·채점 요청 닫힘, 복습 1·3·7일/내일/직접 지정 배정과 중복 방지, 오답 없음·항상 배정 분기, 복습 완료 상태·시각·메모와 취소, 아이 시간표·오늘의 학습 노출, 시험 결과 등록·수정(점수 방식)·삭제(미완료 복습 정리)·목표 연결·성장기록/목표 상세/인쇄물 조회, 아이 화면 조회와 교무실 기능 차단, 예전 데이터·기기 병합, PIN·원터치 완료·목표 템플릿·교육과정 검색·책장·백업 회귀, 아이폰·아이패드 넘침 0, 콘솔/페이지 오류 0 — `screenshots/exams-report.json`
+- **회귀**: `tools/qa_goals.py` 85/85, `tools/qa_pin.py` 34/34, `tools/qa_learn.py` 64/68, `tools/qa_books.py` 58/60, `tools/qa_repeat.py --base local` 56/65. 날짜에 따라 갈리는 항목(토요일·월수 반복 등)은 HEAD(`915013a`) 워크트리에서 같은 결과임을 확인했습니다.
+- **배포본**: `tools/qa_deploy_exam.py` **28/28 통과** — 배포 URL에서 파일을 그대로 내려받아(`tools/deploy_copy.py`, app.js SHA-256 일치) 이 환경에서 띄우고 '이 기기에만 쓰기'로 채점 요청→대기→채점(80%)→복습 3일→시간표→복습 완료→시험 결과(75%·목표 연결)→목표 상세→아이 차단까지 눌러 봤습니다(서버에 쓰지 않음) — `screenshots/deploy-exams-report.json`
+- 화면(375×812·768×1024): `exam-parent-waiting-iphone.png`·`exam-parent-graded-iphone.png`(대기·채점 뒤), `exam-grade-form-iphone.png`·`exam-grade-result-iphone.png`·`exam-grade-result-ipad.png`, `exam-child-request-iphone.png`·`exam-child-home-iphone.png`·`exam-child-home-ipad.png`·`exam-child-review-timetable-iphone.png`·`exam-child-growth-iphone.png`, `exam-form-iphone.png`·`exam-form-ipad.png`·`exam-detail-iphone.png`, `exam-growth-graded-iphone.png`·`exam-growth-list-iphone.png`, `exam-goal-detail-iphone.png`·`exam-goal-detail-ipad.png`·`exam-parent-home-ipad.png`, 배포본 `deploy-exam-*`.
+- 이번 단계에서는 5~6순위(AI 자람교무실, 성장기록 리포트)를 구현하지 않았습니다.
 
 ## 점검 기록 (2026-12-12 · 3순위 목표 중심 교육과정)
 
@@ -165,7 +181,7 @@ screenshots/            아이폰 375x812 · 아이패드 768x1024 화면 캡처
 - 사진 보관함 업로드·다른 기기 표시 확인 — `screenshots/photo-second-device.png`
 - 인쇄 결과 PDF — `screenshots/iphone-growth-print.pdf`, `ipad-growth-print.pdf`
 
-점검 스크립트는 `tools/verify.py`, `tools/functional.py`, `tools/join_test.py`, `tools/photo_test.py`, `tools/qa_repeat.py`, `tools/shots_repeat.py`, `tools/qa_pin.py`, `tools/qa_books.py`, `tools/shots_books.py`, `tools/qa_learn.py`, `tools/shots_learn.py`, `tools/qa_goals.py`, `tools/qa_deploy.py`, `tools/qa_deploy_books.py`, `tools/qa_deploy_learn.py`, `tools/qa_deploy_goals.py`, `tools/shots_deploy.py`, `tools/font_check.py`, `tools/measure_hero.py` 이며,
+점검 스크립트는 `tools/verify.py`, `tools/functional.py`, `tools/join_test.py`, `tools/photo_test.py`, `tools/qa_repeat.py`, `tools/shots_repeat.py`, `tools/qa_pin.py`, `tools/qa_books.py`, `tools/shots_books.py`, `tools/qa_learn.py`, `tools/shots_learn.py`, `tools/qa_goals.py`, `tools/qa_exam.py`, `tools/qa_deploy.py`, `tools/qa_deploy_books.py`, `tools/qa_deploy_learn.py`, `tools/qa_deploy_goals.py`, `tools/qa_deploy_exam.py`, `tools/shots_deploy.py`, `tools/font_check.py`, `tools/measure_hero.py` 이며,
 `LD_LIBRARY_PATH=/workspace/.libs-all` 로 실행합니다(이번에는 Chromium 의존 라이브러리를 `/workspace/.libs` 에 받아 같은 방식으로 실행).
 
 ## 알아 둘 점

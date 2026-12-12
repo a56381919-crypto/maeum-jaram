@@ -172,6 +172,7 @@ with sync_playwright() as p:
     page.fill('form[data-form=exam] input[name=totalQ]', "20")
     page.fill('form[data-form=exam] input[name=wrongNums]', "1,6,11,17,20")
     page.fill('form[data-form=exam] textarea[name=feedback]', "서술형 계산 과정을 적어 보자")
+    page.select_option('form[data-form=exam] select[name=reviewMode]', "tomorrow")
     page.wait_for_timeout(150)
     snap(page, "deploy-exam-form-iphone")
     page.click('form[data-form=exam] [type=submit]')
@@ -218,6 +219,8 @@ with sync_playwright() as p:
     br.close()
 
 res["console_errors"] = [c for c in res["console"] if c]
+ok("배포본 콘솔 오류 0건", not res["console_errors"], res["console_errors"][:2])
+ok("배포본 페이지 오류 0건", not res["page_errors"], res["page_errors"][:2])
 fails = [s for s in res["step"] if not s["ok"]]
 res["summary"] = {"pass": len(res["step"]) - len(fails), "fail": len(fails), "page_errors": res["page_errors"]}
 with open(os.path.join(HERE, "screenshots", "deploy-exams-report.json"), "w", encoding="utf-8") as fh:

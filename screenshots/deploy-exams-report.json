@@ -1,0 +1,163 @@
+{
+ "step": [
+  {
+   "name": "배포본 app.js 가 저장소와 같음(내려받아 SHA-256 확인)",
+   "ok": true,
+   "extra": "https://maeum-jaram.vercel.app/"
+  },
+  {
+   "name": "배포본이 이번 단계 코드를 불러옴",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본에서 교재·오늘 학습 준비",
+   "ok": true,
+   "extra": "mxl09xfnd306og"
+  },
+  {
+   "name": "배포본 아이가 체크로 완료",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 완료 줄에 채점 요청하기",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 채점 요청 저장",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 아이 화면 채점 요청됨 배지",
+   "ok": true,
+   "extra": "자람교실 · 12월 13일 (일)\n하민의 오늘\n\n작은 한 걸음도 배움이에요. 차근차근 해볼까요?\n\n마음이와 자람이가 응원해요.\n\n오늘 학습\n1\n완료\n1\n도움 요청\n1\n나의 목표\nD-day와 진행률을 볼 수 있어요\n연간 목표\n가족 공용\nD-60\n중졸 검"
+  },
+  {
+   "name": "배포본 부모 홈 채점 대기",
+   "ok": true,
+   "extra": "자람교무실 · 12월 13일 (일)\n오늘도 자라는 아이들\n\n하민의 배움이 자라고 있어요.\n\n🔒\n자람교무실을 잠가 둘까요?\n부모님 PIN 네 자리를 정하면 아이는 교무실에 들어올 수 없어요.\nPIN 정하기\n오늘 학습\n1\n완료\n1\n확인 요청\n1\n채점 대기\n1\n🌱\n하민\n오늘 학습 완료\n1/1\n채점을 기다리는 학습 1\n아이가 채점을 요청했어요\n하민채점 요청됨전체 "
+  },
+  {
+   "name": "배포본 채점 시트(정답·전체·오답·피드백·복습)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 정답률 미리보기(80%)",
+   "ok": true,
+   "extra": "정답률 80% · 8 / 10문제"
+  },
+  {
+   "name": "배포본 채점 완료(80%·오답 4, 9)",
+   "ok": true,
+   "extra": "{'grade': 'done', 'pct': 80, 'wrong': '4, 9', 'feedback': '4번은 다시 풀어 보자', 'n': 3, 'dates': ['2026-12-14', '2026-12-16', '2026-12-20']}"
+  },
+  {
+   "name": "배포본 복습 3일 자동 배정",
+   "ok": true,
+   "extra": "{'grade': 'done', 'pct': 80, 'wrong': '4, 9', 'feedback': '4번은 다시 풀어 보자', 'n': 3, 'dates': ['2026-12-14', '2026-12-16', '2026-12-20']}"
+  },
+  {
+   "name": "배포본 채점 결과 시트",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 아이 시간표에 복습 학습",
+   "ok": true,
+   "extra": "CALENDAR\n시간표\n일간\n주간\n월간\n오늘\n‹ 이전\n2026년 12월 14일 월요일\n다음 ›\n2026년 12월 14일 월요일\n순서대로 · 시간 미지정\n검정고시 수학\n하민 · 가정 · 2쪽\n복습 · 검정고시 수학\n하민 · 복습 · 오답 4, 9\n하민\n가족 공통\n외부 일정\n휴식일"
+  },
+  {
+   "name": "배포본 복습 완료·시각·메모",
+   "ok": true,
+   "extra": "{'done': 1, 'at': '2026-12-12T22:48:08.498Z', 'memo': '4번 다시 풀었어요'}"
+  },
+  {
+   "name": "배포본 성장기록에 채점 기록·시험 결과",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 시험 결과 폼",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 시험 결과 저장(75%·목표 연결)",
+   "ok": true,
+   "extra": "{'pct': 75, 'goalId': 'mxl09w7xd0y8na', 'n': 1}"
+  },
+  {
+   "name": "배포본 시험 상세 시트",
+   "ok": true,
+   "extra": "중졸 검정고시 모의평가\n✕\n검정고시\n하민\n수학\n🎯 중졸 검정고시 대비\n복습 0/1\n\n2026년 12월 13일 일요일\n\n정답\n15 / 20 · 75%\n\n오답 번호 1, 6, 11, 17, 20\n\n💬 서술형 계산 과정을 적어 보자\n\n12월 14일 복습\n\n아직 안 했어요\n\n시험 결과 고치기\n"
+  },
+  {
+   "name": "배포본 성장기록 '시험 결과 1'",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 목표 상세에 시험 결과 연결",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 아이 홈에 나의 채점 결과",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 아이는 채점할 수 없음",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 아이는 시험 결과를 만들 수 없음",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 아이패드 성장기록 넘침 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "배포본 아이패드 시험 폼 시트 넘침 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "배포본 콘솔 오류 0건",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "name": "배포본 페이지 오류 0건",
+   "ok": true,
+   "extra": "[]"
+  }
+ ],
+ "console": [],
+ "page_errors": [],
+ "shots": [
+  "screenshots/deploy-exam-child-request-iphone.png",
+  "screenshots/deploy-exam-parent-waiting-iphone.png",
+  "screenshots/deploy-exam-grade-form-iphone.png",
+  "screenshots/deploy-exam-grade-result-iphone.png",
+  "screenshots/deploy-exam-child-review-iphone.png",
+  "screenshots/deploy-exam-form-iphone.png",
+  "screenshots/deploy-exam-detail-iphone.png",
+  "screenshots/deploy-exam-child-home-iphone.png",
+  "screenshots/deploy-exam-growth-ipad.png"
+ ],
+ "console_errors": [],
+ "summary": {
+  "pass": 28,
+  "fail": 0,
+  "page_errors": []
+ }
+}

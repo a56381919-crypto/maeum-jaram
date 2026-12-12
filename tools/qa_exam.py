@@ -544,6 +544,65 @@ with sync_playwright() as p:
     ok("시험 결과를 지우면 목록에서 사라짐", dele["gone"] and dele["exams"] == 2, dele)
     ok("지운 시험의 복습 일정도 함께 정리(채점 복습은 유지)", dele["left"] == 0 and dele["kept"] == 3, dele)
 
+    # ---------- 복습 배정 옵션 · 요청 시트 경로 ----------
+    js(page, "ACTIONS.courseForm('')")
+    page.wait_for_timeout(400)
+    page.select_option('form[data-form=course] select[name=child]', hamin)
+    page.select_option('form[data-form=course] select[name=assign]', "free")
+    page.fill('form[data-form=course] input[name=subject]', "수학")
+    page.fill('form[data-form=course] input[name=title]', "수학 익힘")
+    page.fill('form[data-form=course] input[name=start]', TODAY)
+    fill_all_days(page)
+    page.wait_for_timeout(150)
+    page.click('form[data-form=course] [type=submit]')
+    page.wait_for_timeout(800)
+    t2 = js(page, "(() => { const c = S.courses.find(c => c.title === '수학 익힘'); const t = c && S.tasks.find(t => t.course === c.id && t.date === '%s'); return t ? t.id : ''; })()" % TODAY)
+    ok("자유 학습 교재로 두 번째 학습 준비", bool(t2), t2)
+    js(page, "UI.role='student'; UI.studentId='%s'; UI.device='child'; UI.tab=0; render({keepScroll:false})" % hamin)
+    page.wait_for_timeout(450)
+    js(page, "ACTIONS.toggleDone('%s'); ACTIONS.request('%s')" % (t2, t2))
+    page.wait_for_timeout(450)
+    page.select_option('form[data-form=request] select[name=kind]', "채점 요청")
+    page.fill('form[data-form=request] textarea[name=text]', "수학도 채점해 주세요")
+    page.click('form[data-form=request] [type=submit]')
+    page.wait_for_timeout(700)
+    rq2 = js(page, """(id) => ({ grade: S.tasks.find(t => t.id === id).gradeStatus,
+        req: S.requests.filter(r => r.taskId === id).map(r => ({ kind: r.kind, text: r.text, closed: r.closed })) })""", t2)
+    ok("상세 기록의 '채점 요청'도 대기 상태로 연결", rq2["grade"] == "requested" and rq2["req"] and rq2["req"][0]["kind"] == "채점 요청" and rq2["req"][0]["closed"] is False, rq2)
+    js(page, "UI.role='parent'; UI.studentId=''; UI.device='parent'; UI.tab=0; render({keepScroll:false})")
+    page.wait_for_timeout(400)
+    js(page, "ACTIONS.gradeForm('%s')" % t2)
+    page.wait_for_timeout(400)
+    page.fill('form[data-form=grade] input[name=correct]', "10")
+    page.fill('form[data-form=grade] input[name=totalQ]', "10")
+    page.wait_for_timeout(200)
+    page.click('form[data-form=grade] [type=submit]')
+    page.wait_for_timeout(800)
+    nr = js(page, "(id) => ({ grade: gradePct(S.tasks.find(t => t.id === id)), wrong: S.tasks.find(t => t.id === id).wrongNums, rv: reviewState('grade', id).n })", t2)
+    ok("오답이 없으면 '오답이 있을 때만'은 복습을 만들지 않음", nr["grade"] == 100 and nr["wrong"] == "" and nr["rv"] == 0, nr)
+    js(page, "ACTIONS.gradeForm('%s')" % t2)
+    page.wait_for_timeout(400)
+    page.select_option('form[data-form=grade] select[name=reviewWhen]', "always")
+    page.select_option('form[data-form=grade] select[name=reviewMode]', "tomorrow")
+    page.wait_for_timeout(200)
+    page.click('form[data-form=grade] [type=submit]')
+    page.wait_for_timeout(800)
+    ar = js(page, "(id) => { const rv = reviewState('grade', id); return { n: rv.n, dates: rv.list.map(x => x.date), when: (S.tasks.find(t => t.id === id).reviewPlan || {}).when }; }", t2)
+    ok("'항상 배정'이면 오답이 없어도 내일 복습을 만듦", ar["n"] == 1 and ar["dates"] == [add(TODAY, 1)] and ar["when"] == "always", ar)
+    # 아이가 오답 사진을 보는지
+    js(page, "UI.role='student'; UI.studentId='%s'; UI.device='child'; UI.tab=0; render({keepScroll:false})" % hamin)
+    page.wait_for_timeout(450)
+    js(page, "ACTIONS.gradeResult('%s')" % today_task)
+    page.wait_for_timeout(500)
+    ok("아이 채점 결과에 오답 사진이 보임", js(page, "!!document.querySelector('#modal img[alt=\"오답 사진\"]')"))
+    js(page, "ACTIONS.close()")
+    page.wait_for_timeout(200)
+    # 인쇄물에도 시험 결과
+    js(page, "UI.role='parent'; UI.studentId=''; UI.device='parent'; UI.tab=3; render({keepScroll:false}); buildPrintView();")
+    page.wait_for_timeout(300)
+    pr = js(page, "document.getElementById('printView').innerText")
+    ok("성장기록 인쇄물에 시험 결과 표", "시험 결과" in pr and "12월 모의고사" in pr and "85 / 100점 (85%)" in pr, pr[:300])
+
     # ---------- (5-2) 아이 화면: 결과·오답·피드백 조회, 교무실 기능 차단 ----------
     js(page, "UI.role='student'; UI.studentId='%s'; UI.device='child'; UI.tab=0; UI.day='%s'; saveLocalOnly(); render({keepScroll:false})" % (hamin, TODAY))
     page.wait_for_timeout(500)
@@ -750,6 +809,8 @@ with sync_playwright() as p:
 
 res["console_errors"] = [c for c in res["console"] if c]
 res["console"] = res["console"][:20]
+ok("콘솔 오류 0건", not res["console_errors"], res["console_errors"][:2])
+ok("페이지 오류 0건", not res["page_errors"], res["page_errors"][:2])
 fails = [s for s in res["step"] if not s["ok"]]
 res["summary"] = {"pass": len(res["step"]) - len(fails), "fail": len(fails), "page_errors": res["page_errors"]}
 with open(os.path.join(HERE, "screenshots", "exams-report.json"), "w", encoding="utf-8") as fh:
