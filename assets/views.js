@@ -8,6 +8,8 @@ function openSheet(title, html, opts = {}) {
     ${html}</div>`;
   if (!d.open) d.showModal();
   if (opts.onMount) opts.onMount(d);
+  /* 시트 안의 사진(오답 사진·표지)도 사진 보관함에서 바로 불러온다 */
+  setTimeout(() => { if (typeof loadPhotos === 'function') loadPhotos(); }, 80);
   setTimeout(() => {
     if (opts.noFocus) return;
     const f = d.querySelector('.sheet input:not([type=hidden]):not([type=file]),.sheet select,.sheet textarea');

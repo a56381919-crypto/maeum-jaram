@@ -1940,6 +1940,7 @@ const ACTIONS = {
     const n = goalCourses(g).length;
     confirmDialog('목표를 지울까요?', `「${g.title}」 목표를 지워요.${n ? ` 연결된 교재 ${n}개는 그대로 남고 목표 연결만 풀려요.` : ''} 학습 기록은 지우지 않아요.`, '지우기', () => {
       goalCourses(g).forEach(p => { p.goalId = ''; p.u = Date.now(); });
+      S.exams.filter(e => e.goalId === id).forEach(e => { e.goalId = ''; e.u = Date.now(); });
       removeRec('goals', id);
       toast('목표를 지웠어요.');
       save();

@@ -447,6 +447,14 @@ with sync_playwright() as p:
     snap(page, "exam-detail-iphone")
     js(page, "ACTIONS.close()")
     page.wait_for_timeout(200)
+    # 사진 보관함을 비운 뒤 시트를 열어도 오답 사진을 불러오는지
+    js(page, "PHOTO_MEM.clear()")
+    js(page, "ACTIONS.examDetail('%s')" % ex["id"])
+    page.wait_for_timeout(900)
+    ok("시트를 열면 사진 보관함에서 오답 사진을 불러옴",
+       str(js(page, "(document.querySelector('#modal img[alt=\"오답 사진\"]') || {}).src || ''")).startswith("data:image"))
+    js(page, "ACTIONS.close()")
+    page.wait_for_timeout(200)
 
     # 시험 결과 고치기 (점수 방식으로)
     js(page, "ACTIONS.examForm('%s')" % ex["id"])
@@ -650,6 +658,17 @@ with sync_playwright() as p:
     ok("목표 템플릿 5종 유지(회귀)", js(page, "document.querySelectorAll('form[data-form=goalTemplate] select[name=tplKey] option').length") == 5 and tpl == 6, tpl)
     js(page, "ACTIONS.close()")
     page.wait_for_timeout(200)
+    gdchk = page.evaluate("""(today) => {
+      S.goals.push({ id: 'tmpg', u: 1, title: '임시 목표', child: '', kind: '기타', start: today, end: '' });
+      S.exams.push({ id: 'tmpe', u: 1, child: '', title: '임시 시험', kind: '단원평가', date: today, mode: 'count', correct: 1, totalQ: 2, goalId: 'tmpg' });
+      save();
+      ACTIONS.goalDelete('tmpg');
+      document.querySelector('[data-a=confirmOk]').click();
+      const e = S.exams.find(x => x.id === 'tmpe');
+      const out = { goal: !S.goals.some(g => g.id === 'tmpg'), examGoal: e ? e.goalId : 'missing' };
+      removeRec('exams', 'tmpe'); save();
+      return out; }""", TODAY)
+    ok("목표를 지우면 시험 결과의 목표 연결도 풀림", gdchk["goal"] and gdchk["examGoal"] == "", gdchk)
     js(page, "UI.goalView='course'; UI.courseQuery=''; render({keepScroll:false})")
     page.wait_for_timeout(350)
     n_all = js(page, "document.querySelectorAll('#main article.row').length")
