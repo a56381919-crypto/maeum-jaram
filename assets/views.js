@@ -205,6 +205,7 @@ function homeParent() {
         <span class="kid-top"><span class="avatar">${k.photo ? photoTag(k.photo, '', '아이 사진') : '🌱'}</span>
         <span><strong>${E(k.name)}</strong><small>${E(lead)}</small></span><span class="right">${n}/${all.length}</span></span>${bar(n, all.length, S.kids.indexOf(k) % 2 ? 'butter' : '')}</button>`;
     }).join('')}</div>
+    ${goalHomeSection()}
     ${bookShortcut()}
     ${S.courses.length ? '' : `<section class="section"><div class="card" style="background:#FFFAE8;border-color:#F1E3B8">
       <h3>아직 등록한 교재가 없어요</h3>
@@ -227,7 +228,7 @@ function homeParent() {
       <div class="card">${overdue.map(p => `<div class="row"><div><b>${E(p.title)}</b><p class="muted">${E(kidName(p.child))} · 남은 ${remainQty(p)}${typeUnit(p)}</p></div>
       <div class="actions">${btn('재배정', 'replan', p.id, 'sm soft')}</div></div>`).join('')}</div></section>` : ''}
     <section class="section">${sectionHead('바로 하기')}
-      <div class="pills">${btn('+ 교재·활동', 'courseForm', '', 'primary')}${btn('+ 책 등록', 'bookForm', '', '')}${btn('+ 성장기록', 'noteForm', '')}${btn('+ 휴일·방학', 'breakForm', '')}${btn('성장기록 인쇄', 'print', '', '')}</div></section>`;
+      <div class="pills">${btn('+ 교재·활동', 'courseForm', '', 'primary')}${btn('+ 교육 목표', 'goalForm', '')}${btn('목표 템플릿', 'goalTemplate', '')}${btn('+ 책 등록', 'bookForm', '', '')}${btn('+ 성장기록', 'noteForm', '')}${btn('+ 휴일·방학', 'breakForm', '')}${btn('성장기록 인쇄', 'print', '', '')}</div></section>`;
 }
 
 function homeStudent() {
@@ -251,6 +252,7 @@ function homeStudent() {
       <div><small>완료</small><b>${doneN}</b></div>
       <div><small>도움 요청</small><b>${myReq}</b></div>
     </div>
+    ${studentGoalSection(k)}
     <section class="section">${sectionHead('오늘의 학습', btn('+ 개인 학습 추가', 'personalForm', k.id, 'sm soft'))}
       ${rest.length ? `<p class="timebox"><img class="rest-art" src="assets/pose-rest.webp" alt="">${E(rest.map(b => b.title).join(' / '))} · 오늘은 쉬어 가는 날이에요.</p>` : ''}
       <div class="study-card">
@@ -289,37 +291,90 @@ function studentTaskCard(t, idx = 0, list = []) {
   </article>`;
 }
 
+/* ---------- 교육 목표 조각 ---------- */
+function goalCard(g, opts = {}) {
+  const st = goalStats(g), d = goalDday(g), cs = goalCourses(g);
+  const dates = [g.start ? fmtMD(g.start) : '', g.end ? `${goalDateLabel(g)} ${fmtMD(g.end)}` : ''].filter(Boolean).join(' ~ ');
+  return `<button type="button" class="goal-card" data-a="goalDetail" data-id="${E(g.id)}" aria-label="${E(g.title)} 목표 자세히 보기">
+    <span class="goal-top"><span class="goal-kind">${E(goalKindOf(g))}</span>${chip(goalChildName(g), 'line')}<span class="goal-dday ${d.cls}">${E(d.text)}</span></span>
+    <b class="goal-title">${E(g.title)}</b>
+    <small class="goal-meta">${E([dates, `교재 ${cs.length}개`].filter(Boolean).join(' · '))}</small>
+    ${bar(st.done, st.total, st.pct >= 100 ? 'sage' : '')}
+    <span class="goal-foot"><small>${st.total ? `${st.done} / ${st.total}` : '아직 연결된 학습이 없어요'}</small><b>${st.pct}%</b></span>
+  </button>`;
+}
+function goalHomeSection() {
+  if (!S.goals.length) return '';
+  const goals = S.goals.filter(g => !g.child || !UI.filter || g.child === UI.filter).slice().sort(goalSort);
+  return `<section class="section">${sectionHead('교육 목표', btn('+ 목표', 'goalForm', '', 'sm') + btn('템플릿', 'goalTemplate', '', 'sm soft'))}
+    <div class="goal-list">${goals.map(g => goalCard(g)).join('')}</div></section>`;
+}
+function studentGoalSection(k) {
+  const goals = S.goals.filter(g => !g.child || g.child === k.id).slice().sort(goalSort);
+  if (!goals.length) return '';
+  return `<section class="section">${sectionHead('나의 목표', `<small class="muted" style="font-size:12px">D-day와 진행률을 볼 수 있어요</small>`)}
+    <div class="goal-list">${goals.map(g => goalCard(g)).join('')}</div></section>`;
+}
+
 /* ---------- 교육과정 ---------- */
 function courseMatches(p, q) {
   if (!q) return true;
   const s = [p.title, p.subject, p.memo, p.link, assignLabel(p), p.type, kidName(p.child)].join(' ').toLowerCase();
   return s.includes(q.toLowerCase());
 }
+function courseRow(p) {
+  const n = doneQty(p), pending = tasksOf(p).filter(t => live(t) && t.status !== 'done').sort((a, b) => a.date.localeCompare(b.date))[0];
+  const g = p.goalId ? goalOf(p.goalId) : null;
+  return `<article class="row"><div style="flex:1">
+    ${photoTag(p.cover, 'cover', '교재 표지')}
+    ${chip(kidName(p.child), 'line')}${chip(p.subject, 'butter')}${g ? chip('🎯 ' + goalLabel(g), 'goal') : ''}${placesOf(p).map(pl => chip(pl, 'place')).join('')}${chip(p.status, p.status === '완료' ? 'sage' : p.status === '일시중단' ? 'pink' : '')}
+    <h3 style="margin-top:3px">${E(p.title)}</h3>
+    <p class="muted">${E([p.type, assignLabel(p), p.minutes ? `약 ${p.minutes}분` : '', p.finite ? `${n} / ${p.total}${typeUnit(p)} · 목표 ${p.end || '-'}` : `목표일 없는 학습 · 누적 ${n}${typeUnit(p)}`].filter(Boolean).join(' · '))}</p>
+    ${p.memo ? `<p class="muted" style="font-size:12.5px">${E(p.memo)}</p>` : ''}
+    ${p.finite ? bar(n, p.total) : ''}
+    ${!isParent() && pending ? `<small class="muted">다음 학습: ${E(fmtMD(pending.date) + ' · ' + descOf(pending))}</small>` : ''}
+    ${p.link ? `<p style="margin-top:4px"><a href="${E(p.link)}" target="_blank" rel="noopener">교재 열기 ↗</a></p>` : ''}</div>
+    <div class="actions">${isParent() ? btn('관리', 'courseMenu', p.id, 'sm') : (pending ? btn('오늘 기록', 'record', pending.id, 'sm primary') : '')}</div></article>`;
+}
+/* 목표별 보기 — 목표 카드 아래에 연결된 교재를 묶고, 연결되지 않은 교재는 따로 모은다 */
+function goalGroups(list, q) {
+  const childOk = g => isParent() ? (!UI.filter || !g.child || g.child === UI.filter) : (!g.child || g.child === UI.studentId);
+  /* 목표 안의 교재는 상태(진행 중/완료)와 관계없이 다 보여 준다 — 진행률이 목표 전체를 말해 주어야 하므로 */
+  const pass = p => mine(p.child) && (!UI.subject || p.subject === UI.subject) && (!UI.place || placesOf(p).includes(UI.place)) && courseMatches(p, q);
+  const ownOf = g => S.courses.filter(p => p.goalId === g.id && pass(p));
+  const hard = !!q || !!UI.subject || !!UI.place;
+  const goals = S.goals.filter(childOk).filter(g => {
+    const selfHit = !q || [g.title, g.kind, g.memo, goalChildName(g)].join(' ').toLowerCase().includes(String(q).toLowerCase());
+    return selfHit && (ownOf(g).length || !hard);
+  }).sort(goalSort);
+  const linked = new Set(S.courses.filter(p => p.goalId && goalOf(p.goalId)).map(p => p.id));
+  const loose = list.filter(p => !linked.has(p.id));
+  const groups = goals.map(g => `<div class="goal-group">${goalCard(g)}
+    ${ownOf(g).length ? `<div class="card goal-courses">${ownOf(g).map(courseRow).join('')}</div>` : ''}</div>`).join('');
+  return `<div class="section">${groups || `<div class="card">${emptyBox(S.goals.length ? (hard ? '이 조건에 맞는 목표가 없어요.' : '아직 교육 목표가 없어요.') : '아직 교육 목표가 없어요. 목표를 만들면 교재를 묶어 진행률을 볼 수 있어요.')}
+    ${isParent() ? `<div class="pills">${btn('+ 목표 만들기', 'goalForm', '', 'primary sm')}${btn('템플릿으로 시작', 'goalTemplate', '', 'sm soft')}</div>` : ''}</div>`}</div>
+    <section class="section">${sectionHead(`목표에 연결되지 않은 교재 ${loose.length}`, isParent() && loose.length ? `<small class="muted" style="font-size:12px">교재 관리에서 목표를 고를 수 있어요</small>` : '')}
+      <div class="card">${loose.length ? loose.map(courseRow).join('') : emptyBox(linked.size ? '모든 교재가 목표에 연결돼 있어요.' : '교재를 등록하면 여기에 모여요.')}</div></section>`;
+}
 function coursesView() {
   const subjects = Array.from(new Set(S.courses.filter(p => mine(p.child)).map(p => p.subject))).sort();
   const q = (UI.courseQuery || '').trim();
   const list = S.courses.filter(p => mine(p.child) && (!UI.subject || p.subject === UI.subject) && (!UI.place || placesOf(p).includes(UI.place)) && (!isParent() || UI.phase === '전체' || p.status === UI.phase) && courseMatches(p, q));
-  const filters = `${isParent() ? `<label class="muted" style="font-size:12px">아이<select data-u="filter" style="margin-left:4px">${[['', '가족 전체']].concat(S.kids.map(k => [k.id, k.name])).map(([v, t]) => `<option value="${E(v)}"${UI.filter === v ? ' selected' : ''}>${E(t)}</option>`).join('')}</select></label>` : ''}
+  const goalView = UI.goalView === 'goal';
+  const filters = `<div class="view-tabs">${btn('교재별', 'goalView', 'course', goalView ? 'sm' : 'butter sm')}${btn('목표별', 'goalView', 'goal', goalView ? 'butter sm' : 'sm')}</div>
+    ${isParent() ? `<label class="muted" style="font-size:12px">아이<select data-u="filter" style="margin-left:4px">${[['', '가족 전체']].concat(S.kids.map(k => [k.id, k.name])).map(([v, t]) => `<option value="${E(v)}"${UI.filter === v ? ' selected' : ''}>${E(t)}</option>`).join('')}</select></label>` : ''}
     <label class="muted" style="font-size:12px">과목<select data-u="subject" style="margin-left:4px"><option value="">전체 과목</option>${subjects.map(s => `<option value="${E(s)}"${UI.subject === s ? ' selected' : ''}>${E(s)}</option>`).join('')}</select></label>
     <label class="muted" style="font-size:12px">하는 곳<select data-u="place" style="margin-left:4px">${[['', '전체']].concat(PLACES.map(p => [p, p])).map(([v, t]) => `<option value="${E(v)}"${UI.place === v ? ' selected' : ''}>${E(t)}</option>`).join('')}</select></label>
     ${isParent() ? `<label class="muted" style="font-size:12px">상태<select data-u="phase" style="margin-left:4px">${['진행 중', '완료', '일시중단', '전체'].map(s => `<option value="${E(s)}"${UI.phase === s ? ' selected' : ''}>${E(s)}</option>`).join('')}</select></label>` : ''}
     <label class="find"><input type="search" data-u="courseQuery" value="${E(UI.courseQuery || '')}" placeholder="교재·과목·메모 찾기" aria-label="교재 찾기"></label>`;
+  const headPills = isParent()
+    ? (goalView ? `${btn('+ 목표', 'goalForm', '', 'primary')}${btn('템플릿', 'goalTemplate', '')}` : btn('+ 교재·활동', 'courseForm', '', 'primary'))
+    : '';
+  const body = goalView ? goalGroups(list, q) : `<div class="section">${list.length ? list.map(courseRow).join('') : `<div class="card">${emptyBox(q ? '찾는 말이 들어간 교재가 없어요.' : isParent() ? '이 조건에 맞는 교재가 없어요. 첫 교재나 활동을 더해 보세요.' : '아직 등록된 공부가 없어요.')}</div>`}</div>`;
   return `<div class="section-head"><div class="title-row"><div><div class="tag">Curriculum</div><h1>${isParent() ? '교육과정' : '나의 공부'}</h1></div><img class="title-art" src="assets/pose-write-jarami.webp" alt=""></div>
-    ${isParent() ? `<div class="pills">${btn('+ 교재·활동', 'courseForm', '', 'primary')}</div>` : ''}</div>
+    ${headPills ? `<div class="pills">${headPills}</div>` : ''}</div>
     <div class="pills">${filters}</div>
-    <div class="section">${list.length ? list.map(p => {
-      const n = doneQty(p), pending = tasksOf(p).filter(t => live(t) && t.status !== 'done').sort((a, b) => a.date.localeCompare(b.date))[0];
-      return `<article class="row"><div style="flex:1">
-        ${photoTag(p.cover, 'cover', '교재 표지')}
-        ${chip(kidName(p.child), 'line')}${chip(p.subject, 'butter')}${placesOf(p).map(pl => chip(pl, 'place')).join('')}${chip(p.status, p.status === '완료' ? 'sage' : p.status === '일시중단' ? 'pink' : '')}
-        <h3 style="margin-top:3px">${E(p.title)}</h3>
-        <p class="muted">${E([p.type, assignLabel(p), p.minutes ? `약 ${p.minutes}분` : '', p.finite ? `${n} / ${p.total}${typeUnit(p)} · 목표 ${p.end || '-'}` : `목표일 없는 학습 · 누적 ${n}${typeUnit(p)}`].filter(Boolean).join(' · '))}</p>
-        ${p.memo ? `<p class="muted" style="font-size:12.5px">${E(p.memo)}</p>` : ''}
-        ${p.finite ? bar(n, p.total) : ''}
-        ${!isParent() && pending ? `<small class="muted">다음 학습: ${E(fmtMD(pending.date) + ' · ' + descOf(pending))}</small>` : ''}
-        ${p.link ? `<p style="margin-top:4px"><a href="${E(p.link)}" target="_blank" rel="noopener">교재 열기 ↗</a></p>` : ''}</div>
-        <div class="actions">${isParent() ? btn('관리', 'courseMenu', p.id, 'sm') : (pending ? btn('오늘 기록', 'record', pending.id, 'sm primary') : '')}</div></article>`;
-    }).join('') : `<div class="card">${emptyBox(q ? '찾는 말이 들어간 교재가 없어요.' : isParent() ? '이 조건에 맞는 교재가 없어요. 첫 교재나 활동을 더해 보세요.' : '아직 등록된 공부가 없어요.')}</div>`}</div>`;
+    ${body}`;
 }
 
 /* ---------- 시간표 ---------- */

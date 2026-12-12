@@ -38,6 +38,12 @@ const assignLabel = p => (ASSIGNS.find(a => a[0] === assignOf(p)) || ASSIGNS[0])
 const PORTFOLIOS = ['독서', '체험학습', '프로젝트', '시험·자격증', '관찰·피드백', '기타'];
 const unitOf = p => UNITS[TYPES.indexOf(p?.type)] || '회';
 
+/* ---------- 교육 목표 — 연간·학기·검정고시·한능검·영어 시험·프로젝트 ---------- */
+const GOAL_KINDS = ['연간 목표', '학기 목표', '검정고시', '한능검', '영어 시험', '프로젝트', '기타'];
+/* 시험일이 정해지는 목표 — 날짜 옆에 '시험일'이라고 적어 준다 */
+const GOAL_EXAM_KINDS = ['검정고시', '한능검', '영어 시험'];
+const goalKindOf = g => (g && GOAL_KINDS.includes(g.kind) ? g.kind : '기타');
+
 /* ---------- 반복 일정 · 하는 곳 · 시각 ---------- */
 const FREQS = [['none', '반복 안 함'], ['weekly', '매주'], ['biweekly', '격주'], ['monthly', '매달']];
 const FREQ_LABEL = { weekly: '매주', biweekly: '격주', monthly: '매달' };
@@ -97,18 +103,18 @@ const FAMILY_HINT = '가족 코드는 가족끼리만 나누는 열쇠예요. �
 function blankState() {
   return {
     v: 3, school: '마음자람홈스쿨', term: '', days: [1, 2, 3, 4, 5],
-    kids: [], courses: [], tasks: [], events: [], notes: [], requests: [], breaks: [], books: [],
+    kids: [], courses: [], goals: [], tasks: [], events: [], notes: [], requests: [], breaks: [], books: [],
     pin: { on: false, hash: '' },
     tombstones: {}, stamp: Date.now()
   };
 }
-const COLLECTIONS = ['kids', 'courses', 'tasks', 'events', 'notes', 'requests', 'breaks', 'books'];
+const COLLECTIONS = ['kids', 'courses', 'goals', 'tasks', 'events', 'notes', 'requests', 'breaks', 'books'];
 
 let S = null;
 let UI = {
   code: '', rev: 0, role: 'parent', studentId: '', localOnly: false, device: '',
   tab: 0, page: '', day: TODAY(), view: 'week', layout: 'calendar',
-  filter: '', subject: '', place: '', phase: '진행 중', week: weekStart(TODAY()),
+  filter: '', subject: '', place: '', phase: '진행 중', week: weekStart(TODAY()), goalView: 'course',
   bkChild: '', bkStatus: '전체', bkQuery: '', courseQuery: '', growQuery: '',
   sync: 'off', at: 0, busy: false
 };
@@ -136,6 +142,12 @@ function normalize(d) {
   const out = { ...b, ...d };
   out.kids = Array.isArray(out.kids) ? out.kids : [];
   COLLECTIONS.forEach(k => { if (!Array.isArray(out[k])) out[k] = []; });
+  // 교육 목표가 없던 예전 가족 데이터도 목표 없이 그대로 이어진다
+  out.goals = out.goals.filter(g => g && g.id).map(g => ({
+    ...g, child: g.child || '', title: String(g.title || '').trim() || '교육 목표',
+    kind: goalKindOf(g), start: g.start || TODAY(), end: g.end || '', memo: g.memo || '',
+    u: Number(g.u) || Date.now()
+  }));
   if (!Array.isArray(out.days) || !out.days.length) out.days = [1, 2, 3, 4, 5];
   if (!out.pin || typeof out.pin !== 'object') out.pin = { on: false, hash: '' };
   out.pin = { on: !!out.pin.on && !!out.pin.hash, hash: String(out.pin.hash || '') };
@@ -145,6 +157,7 @@ function normalize(d) {
     const assign = assignOf(p);
     return {
       ...p, endTime: p.endTime || '', places: placesOf(p), assign,
+      goalId: p.goalId || '',
       weekly: Math.max(0, Number(p.weekly) || (assign === 'unit' ? 1 : 0)),
       minutes: Math.max(0, Number(p.minutes) || 0), memo: p.memo || ''
     };
@@ -327,6 +340,112 @@ const taskMinLabel = t => {
   if (p && Number(p.minutes)) return `약 ${p.minutes}분`;
   return t && Number(t.minutes) ? `${t.minutes}분` : '';
 };
+
+/* ---------- 교육 목표 계산 ---------- */
+const goalOf = id => ((S && id) ? S.goals.find(g => g.id === id) : null) || null;
+const goalCourses = g => (S && g ? S.courses.filter(p => p.goalId === g.id) : []);
+/* 목표에 연결할 수 있는 교재 — 목표 아이가 정해져 있으면 그 아이의 교재와 가족 공용 교재 */
+function goalCourseFits(g, p) {
+  if (!g || !p) return false;
+  return !g.child || p.child === g.child || !p.child;
+}
+/* 교재 하나의 진행 — 분량이 있는 교재는 쪽(강·단원)으로, 기간 없는 학습은 목표 기간 안의 학습 날로 센다 */
+function courseStats(p, goalEnd) {
+  const unit = typeUnit(p);
+  if (p && p.finite && Number(p.total) > 0) {
+    const done = Math.min(doneQty(p), Number(p.total));
+    return { done, total: Number(p.total), unit, remain: remainQty(p), pct: clamp(Math.round(done / Number(p.total) * 100), 0, 100) };
+  }
+  const ts = tasksOf(p).filter(t => !goalEnd || t.date <= goalEnd);
+  const done = ts.filter(t => t.status === 'done' || Number(t.actual) > 0).length;
+  return { done, total: ts.length, unit: '일', remain: Math.max(0, ts.length - done), pct: ts.length ? clamp(Math.round(done / ts.length * 100), 0, 100) : 0 };
+}
+/* 목표 달성 진행률 — 연결된 교재·활동의 실제 완료 분량 / 전체 목표 분량 (분량이 없으면 학습 날 비중) */
+function goalStats(g) {
+  if (!g) return { done: 0, total: 0, pct: 0, courses: 0 };
+  const list = goalCourses(g);
+  const acc = list.map(p => courseStats(p, g.end));
+  const done = sum(acc, s => s.done), total = sum(acc, s => s.total);
+  return { done, total, pct: total ? clamp(Math.round(done / total * 100), 0, 100) : 0, courses: list.length };
+}
+function goalDday(g) {
+  const st = goalStats(g);
+  if (st.total > 0 && st.pct >= 100) return { text: '달성 완료', cls: 'sage', days: 0 };
+  const end = g && g.end;
+  if (!end) return { text: '기간 없음', cls: '', days: null };
+  const days = Math.round((parseD(end) - parseD(TODAY())) / 86400000);
+  if (days === 0) return { text: 'D-Day', cls: 'butter', days };
+  if (days > 0) return { text: `D-${days}`, cls: days <= 30 ? 'butter' : '', days };
+  return { text: `D+${-days}`, cls: 'pink', days };
+}
+const goalChildName = g => (g && g.child ? kidName(g.child) : '가족 공용');
+const goalLabel = g => (g ? g.title : '');
+function goalSort(a, b) {
+  const t = TODAY();
+  const rank = g => (!g.end ? 2 : g.end >= t ? 0 : 1);
+  const ra = rank(a), rb = rank(b);
+  if (ra !== rb) return ra - rb;
+  /* 지난 목표는 최근 것부터, 앞둔 목표는 가까운 것부터 */
+  if (ra === 1) return String(b.end).localeCompare(String(a.end));
+  return String(a.end || '9999-12-31').localeCompare(String(b.end || '9999-12-31')) || String(a.title).localeCompare(String(b.title));
+}
+const goalDateLabel = g => (g && GOAL_EXAM_KINDS.includes(goalKindOf(g)) ? '시험일' : '목표일');
+
+/* 목표 템플릿 — 템플릿을 고르면 목표와 기본 교재 묶음이 생긴다 */
+function goalTemplates() {
+  return [
+    {
+      key: 'ged', name: '초졸·중졸 검정고시', kind: '검정고시', span: 150,
+      title: (lv) => `${lv} 검정고시 대비`, levels: ['초졸', '중졸'],
+      courses: [
+        { subject: '국어', title: '검정고시 국어 문제집', type: '페이지형', total: 400 },
+        { subject: '수학', title: '검정고시 수학 문제집', type: '페이지형', total: 360 },
+        { subject: '영어', title: '검정고시 영어 문제집', type: '페이지형', total: 320 },
+        { subject: '사회', title: '검정고시 사회 문제집', type: '페이지형', total: 280 },
+        { subject: '과학', title: '검정고시 과학 문제집', type: '페이지형', total: 280 },
+        { subject: '한국사', title: '검정고시 한국사 문제집', type: '페이지형', total: 240 }
+      ]
+    },
+    {
+      key: 'hankuk', name: '한국사능력검정시험(한능검)', kind: '한능검', span: 80,
+      title: () => '한국사능력검정시험 대비',
+      courses: [
+        { subject: '한국사', title: '한능검 기출 문제집', type: '페이지형', total: 300 },
+        { subject: '한국사', title: '한능검 인강', type: '강의형', total: 40 },
+        { subject: '한국사', title: '한능검 요약 노트', type: '페이지형', total: 120 }
+      ]
+    },
+    {
+      key: 'term', name: '학기별 기본 교과', kind: '학기 목표', span: 120,
+      title: () => '이번 학기 기본 교과',
+      courses: [
+        { subject: '국어', title: '국어 교과서 읽기', type: '페이지형', total: 200 },
+        { subject: '수학', title: '수학 익힘책', type: '페이지형', total: 200 },
+        { subject: '영어', title: '영어 워크북', type: '페이지형', total: 160 },
+        { subject: '사회', title: '사회 교과서 읽기', type: '페이지형', total: 120 },
+        { subject: '과학', title: '과학 실험·관찰 기록', type: '프로젝트형', total: 20 }
+      ]
+    },
+    {
+      key: 'eng', name: '영어 시험 대비', kind: '영어 시험', span: 90,
+      title: () => '영어 시험 대비',
+      courses: [
+        { subject: '영어', title: '영어 단어장', type: '횟수형', total: 60 },
+        { subject: '영어', title: '영어 독해 문제집', type: '페이지형', total: 240 },
+        { subject: '영어', title: '영어 듣기 연습', type: '강의형', total: 30 }
+      ]
+    },
+    {
+      key: 'read', name: '독서 프로젝트', kind: '프로젝트', span: 60,
+      title: () => '독서 프로젝트',
+      courses: [
+        { subject: '독서', title: '함께 읽는 책', type: '페이지형', total: 400 },
+        { subject: '독서', title: '독서 토론 기록', type: '자유형', total: 0 }
+      ]
+    }
+  ];
+}
+const goalTemplateOf = key => goalTemplates().find(t => t.key === key) || goalTemplates()[0];
 
 function planDates(p, start, end, mode = 'fit', pace = 1, skip = new Set()) {
   const dates = []; let left = remainQty(p); const limit = addD(start, 1100);

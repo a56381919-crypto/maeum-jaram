@@ -440,6 +440,7 @@ function readCourse(fd, old) {
     initial, total, daily: Math.max(1, num(fd, 'daily') || 1), weekly: Math.max(1, num(fd, 'weekly') || 1),
     minutes: Math.max(0, num(fd, 'minutes')), memo: val(fd, 'memo'),
     days: fd.getAll('days').map(Number), link: val(fd, 'link'),
+    goalId: goalOf(val(fd, 'goalId')) ? val(fd, 'goalId') : '',
     places: (fd.getAll('places').filter(v => PLACES.includes(v))),
     generated: old ? old.generated : '', ...readSlot(fd)
   };
@@ -487,19 +488,22 @@ function coursePreviewText(o) {
   return `${list.length}일 배정 · ${qs.length ? `하루 ${hi === lo ? hi : lo + '–' + hi}${unit}` : '분량 없이'} · 마지막 ${fmtMD(lastD)}${skip ? ' · ' + skip : ''}`;
 }
 
-function courseForm(id, copy = false) {
+function courseForm(id, copy = false, preset = {}) {
   const old = id ? courseOf(id) : null;
   const editing = !!old && !copy;
   const p = old || {
-    child: UI.filter || S.kids[0]?.id || '', type: TYPES[0], subject: '', title: '', status: '진행 중',
+    child: preset.child !== undefined ? preset.child : (UI.filter || S.kids[0]?.id || ''), type: TYPES[0], subject: '', title: '', status: '진행 중',
     assign: 'goal', finite: true, start: TODAY(), end: addD(TODAY(), 27), initial: 0, total: 30, daily: 1, weekly: 5,
-    days: S.days, link: '', cover: '', time: '', endTime: '', order: 0, places: ['가정'], minutes: 0, memo: ''
+    days: S.days, link: '', cover: '', time: '', endTime: '', order: 0, places: ['가정'], minutes: 0, memo: '',
+    goalId: preset.goalId || '', ...preset
   };
   const assign = assignOf(p);
   const unit = unitOf({ type: p.type });
   const fields = selF('아이', 'child', people(), p.child) +
     `<div class="cols">${fld('과목', 'subject', p.subject, 'text', 'maxlength="40" required placeholder="예: 국어, 수학"')}${selF('학습 유형', 'type', TYPES, p.type)}</div>` +
     fld('교재명 또는 활동 이름', 'title', p.title, 'text', 'maxlength="100" required') +
+    selF('교육 목표 (선택)', 'goalId', goalSelectOptions(p.child, p.goalId), p.goalId || '') +
+    `<p class="note" id="goalHint" style="margin-top:-4px">${p.goalId && goalOf(p.goalId) ? '이 교재는 「' + E(goalLabel(goalOf(p.goalId))) + '」 목표의 진행률에 함께 들어가요.' : '목표를 고르면 이 교재의 진행률이 그 목표 달성률에 함께 들어가요.'}</p>` +
     placesF(p.places) +
     selF('배정 방식', 'assign', ASSIGNS, assign) +
     `<p class="note" id="assignHint">${E(ASSIGN_HINT[assign] || '')}</p>` +
@@ -523,6 +527,19 @@ function courseForm(id, copy = false) {
       const f = d.querySelector('form');
       if (editing) f.dataset.id = p.id;
       const calc = f.querySelector('#courseCalc'), hint = f.querySelector('#assignHint');
+      /* 아이를 바꾸면 그 아이(또는 가족 공용) 목표만 고를 수 있게 한다 */
+      const goalEl = f.elements.goalId, goalHint = f.querySelector('#goalHint');
+      const syncGoals = () => {
+        if (!goalEl) return;
+        const cur = goalEl.value;
+        const list = goalSelectOptions(f.elements.child.value, cur);
+        goalEl.innerHTML = list.map(([v, t]) => `<option value="${E(v)}"${String(v) === String(cur) ? ' selected' : ''}>${E(t)}</option>`).join('');
+        goalEl.value = list.some(([v]) => String(v) === String(cur)) ? cur : '';
+        if (goalHint) goalHint.textContent = goalEl.value ? '이 교재는 「' + (goalOf(goalEl.value) || {}).title + '」 목표의 진행률에 함께 들어가요.' : '목표를 고르면 이 교재의 진행률이 그 목표 달성률에 함께 들어가요.';
+      };
+      if (f.elements.child) f.elements.child.addEventListener('change', syncGoals);
+      if (goalEl) goalEl.addEventListener('change', syncGoals);
+      syncGoals();
       const show = () => {
         const m = f.elements.assign.value;
         const u = unitOf({ type: f.elements.type.value });
@@ -1227,17 +1244,273 @@ FORMS.bookReview = f => runForm(f, async (fd) => {
   save();
 });
 
+/* ---------- 교육 목표 ---------- */
+function parentOnly(fn) {
+  if (!isParent()) { toast('교육 목표는 부모님(자람교무실)만 만들고 고칠 수 있어요.'); return; }
+  fn();
+}
+function goalSelectOptions(child, current) {
+  const list = S.goals.filter(g => !g.child || (!!child && g.child === child) || g.id === current);
+  return [['', '목표 없이 등록']].concat(list.map(g => [g.id, `${g.title} · ${goalChildName(g)}`]));
+}
+function goalFormSheet(id, preset = {}) {
+  const old = id ? goalOf(id) : null;
+  const g = old || {
+    child: preset.child !== undefined ? preset.child : (UI.filter || ''),
+    kind: preset.kind || '연간 목표', title: preset.title || '', start: TODAY(), end: addD(TODAY(), 180), memo: '',
+    ...preset
+  };
+  formSheet(old ? '교육 목표 고치기' : '교육 목표 더하기',
+    selF('아이', 'child', people(true), g.child) +
+    selF('구분', 'kind', GOAL_KINDS, goalKindOf(g)) +
+    fld('목표 제목', 'title', g.title, 'text', 'maxlength="80" required placeholder="예: 2027학년도 중학교 준비"') +
+    `<div class="cols">${fld('시작일', 'start', g.start, 'date', 'required')}${fld('목표일·시험일', 'end', g.end, 'date')}</div>` +
+    areaF('목표 설명·메모 (선택)', 'memo', g.memo) +
+    `<p class="note" id="goalCalc" aria-live="polite"></p>`,
+    old ? '저장' : '목표 등록', 'goal', {
+      onMount: d => {
+        const f = d.querySelector('form'); if (old) f.dataset.id = old.id;
+        const el = d.querySelector('#goalCalc');
+        const upd = () => {
+          const fd = new FormData(f);
+          const start = val(fd, 'start'), end = val(fd, 'end');
+          const label = GOAL_EXAM_KINDS.includes(val(fd, 'kind')) ? '시험일' : '목표일';
+          if (!end) { el.textContent = '목표일을 비우면 D-day 없이 기간만 남겨 둘 수 있어요.'; return; }
+          if (start && end < start) { el.textContent = '목표일은 시작일과 같거나 그 뒤로 골라 주세요.'; return; }
+          const days = Math.round((parseD(end) - parseD(TODAY())) / 86400000);
+          el.textContent = `${label} ${fmtKR(end)} · ${days > 0 ? 'D-' + days : days === 0 ? 'D-Day' : 'D+' + (-days)}`;
+        };
+        f.addEventListener('input', upd); f.addEventListener('change', upd); upd();
+      }
+    });
+}
+FORMS.goal = f => runForm(f, async (fd) => {
+  const old = f.dataset.id ? goalOf(f.dataset.id) : null;
+  const o = {
+    child: val(fd, 'child'),
+    kind: GOAL_KINDS.includes(val(fd, 'kind')) ? val(fd, 'kind') : '기타',
+    title: need(val(fd, 'title'), '목표 제목을 적어 주세요.'),
+    start: need(val(fd, 'start'), '시작일을 골라 주세요.'),
+    end: val(fd, 'end'), memo: val(fd, 'memo')
+  };
+  if (o.end) need(o.end >= o.start, '목표일·시험일은 시작일과 같거나 그 뒤로 골라 주세요.');
+  if (old) {
+    Object.assign(old, o, { u: Date.now() });
+    toast('교육 목표를 고쳤어요.');
+    save();
+    goalDetailSheet(old);
+    return 'keep';
+  }
+  const g = { id: UID(), u: Date.now(), ...o };
+  S.goals.push(g);
+  toast('목표를 등록했어요. 이제 교재를 연결해 보세요.');
+  save();
+  goalDetailSheet(g);
+  return 'keep';
+});
+function goalDetailSheet(g) {
+  if (!g) return;
+  const st = goalStats(g), d = goalDday(g), cs = goalCourses(g);
+  const rows = cs.length ? cs.map(p => {
+    const s = courseStats(p, g.end);
+    return `<div class="row"><div style="flex:1">
+      ${chip(p.subject, 'butter')}${chip(assignLabel(p))}${chip(p.status, p.status === '완료' ? 'sage' : p.status === '일시중단' ? 'pink' : '')}
+      <b style="display:block;margin-top:2px">${E(p.title)}</b>
+      <p class="muted">${E(`${s.done} / ${s.total}${s.unit}`)}${s.remain ? ` · 남은 ${s.remain}${s.unit}` : ' · 모두 마쳤어요'}</p>
+      ${bar(s.done, s.total, s.pct >= 100 ? 'sage' : '')}
+    </div>
+    <div class="actions">${isParent() ? btn('연결 해제', 'goalUnlink', p.id + '|' + g.id, 'sm ghost') : ''}</div></div>`;
+  }).join('') : emptyBox(isParent() ? '아직 연결된 교재·활동이 없어요. 아래에서 교재를 연결해 보세요.' : '아직 연결된 교재가 없어요.');
+  openSheet(g.title, `<div class="goal-head"><span class="goal-kind">${E(goalKindOf(g))}</span>${chip(goalChildName(g), 'line')}<span class="goal-dday ${d.cls}">${E(d.text)}</span></div>
+    <p class="muted" style="font-size:13px">${E([`${fmtKR(g.start)} 시작`, g.end ? `${goalDateLabel(g)} ${fmtKR(g.end)}` : '목표일 없음'].join(' · '))}</p>
+    ${g.memo ? `<p class="note" style="margin-top:9px">${E(g.memo)}</p>` : ''}
+    <div class="goal-foot" style="margin-top:12px"><small>목표 달성 진행률</small><b>${st.pct}%${st.total ? ` · ${st.done} / ${st.total}` : ''}</b></div>
+    ${bar(st.done, st.total, st.pct >= 100 ? 'sage' : '')}
+    <section class="section">${sectionHead(`연결된 교재·활동 ${cs.length}`)}<div class="card" style="box-shadow:none">${rows}</div></section>
+    ${isParent() ? `<div class="pills">${btn('+ 기존 교재 연결', 'goalLink', g.id, 'primary')}${btn('+ 새 교재 만들기', 'goalNewCourse', g.id, 'soft')}${btn('목표 고치기', 'goalForm', g.id)}</div>
+    <div class="pills">${btn('이 목표 복제', 'goalCopy', g.id, '')}${btn('목표 삭제', 'goalDelete', g.id, 'danger sm')}</div>`
+      : `<p class="note" style="margin-top:12px">목표 추가·수정·삭제·복제는 부모님(자람교무실)만 할 수 있어요. 오늘의 학습을 체크하면 진행률이 올라가요.</p>`}`);
+}
+function goalLinkSheet(g) {
+  if (!g) return;
+  const list = S.courses.filter(p => goalCourseFits(g, p))
+    .sort((a, b) => (a.goalId === g.id ? 0 : 1) - (b.goalId === g.id ? 0 : 1) || String(a.subject).localeCompare(String(b.subject)) || String(a.title).localeCompare(String(b.title)));
+  const rows = list.map(p => {
+    const other = p.goalId && p.goalId !== g.id ? goalOf(p.goalId) : null;
+    return `<label class="goal-pick"><input type="checkbox" name="courses" value="${E(p.id)}" ${p.goalId === g.id ? 'checked' : ''}>
+      <span><b>${E(p.title)}</b><small>${E([kidName(p.child), p.subject, p.type, other ? `지금 「${other.title}」 목표` : ''].filter(Boolean).join(' · '))}</small></span></label>`;
+  }).join('');
+  openSheet('교재·활동 연결', `<p class="muted" style="font-size:13px">${E(g.title)} · 목표에 묶을 교재를 골라 주세요. 여러 개를 한 번에 골라도 돼요.</p>
+    <form data-form="goalLink" novalidate style="margin-top:10px">
+      ${list.length ? `<div class="goal-picks">${rows}</div>` : `<p class="note">이 목표에 연결할 수 있는 교재가 없어요. 먼저 교재를 등록해 주세요.</p>`}
+      <p class="form-err" role="alert"></p>
+      <div class="dialog-foot"><button type="button" data-a="close">취소</button><button type="submit" class="primary"${list.length ? '' : ' disabled'}>연결 저장</button></div>
+    </form>`, { onMount: d => { d.querySelector('form').dataset.id = g.id; } });
+}
+FORMS.goalLink = f => runForm(f, async (fd) => {
+  const g = goalOf(f.dataset.id); need(g, '목표를 찾지 못했어요.');
+  const picked = new Set(fd.getAll('courses'));
+  S.courses.filter(p => goalCourseFits(g, p)).forEach(p => {
+    const was = p.goalId === g.id, now = picked.has(p.id);
+    if (now && !was) { p.goalId = g.id; p.u = Date.now(); }
+    else if (!now && was) { p.goalId = ''; p.u = Date.now(); }
+  });
+  toast(`목표에 교재 ${picked.size}개를 연결했어요.`);
+  save();
+  goalDetailSheet(g);
+  return 'keep';
+});
+function goalCopySheet(g) {
+  if (!g) return;
+  const span = Math.max(1, g.end && g.end > g.start ? Math.round((parseD(g.end) - parseD(g.start)) / 86400000) : 90);
+  formSheet('이 목표 복제',
+    `<p class="muted" style="font-size:13px">「${E(g.title)}」의 교재 ${goalCourses(g).length}개 구성을 그대로 복제해요. 학습 완료 기록은 복사하지 않고 새 일정으로 깨끗하게 시작해요.</p>` +
+    selF('대상 아이', 'child', people(true), g.child) +
+    fld('새 목표 제목', 'title', `${g.title} (복제)`, 'text', 'maxlength="80" required') +
+    `<div class="cols">${fld('새 시작일', 'start', TODAY(), 'date', 'required')}${fld('새 목표일·시험일', 'end', addD(TODAY(), span), 'date')}</div>` +
+    `<p class="note" id="copyCalc" aria-live="polite"></p>`,
+    '이 목표 복제', 'goalCopy', {
+      onMount: d => {
+        const f = d.querySelector('form'); f.dataset.id = g.id;
+        const el = d.querySelector('#copyCalc');
+        const upd = () => {
+          const fd = new FormData(f);
+          const s = val(fd, 'start'), e = val(fd, 'end');
+          if (s && e && e < s) { el.textContent = '새 목표일은 시작일과 같거나 그 뒤로 골라 주세요.'; return; }
+          const fin = goalCourses(g).filter(p => p.finite).length;
+          el.textContent = `교재 ${goalCourses(g).length}개를 새 일정으로 다시 배정해요.${fin ? ` 분량이 있는 교재 ${fin}개는 새 목표일까지 나눠요.` : ''} 학습 완료 기록은 복사하지 않아요.`;
+        };
+        f.addEventListener('input', upd); f.addEventListener('change', upd); upd();
+      }
+    });
+}
+FORMS.goalCopy = f => runForm(f, async (fd) => {
+  const g = goalOf(f.dataset.id); need(g, '목표를 찾지 못했어요.');
+  const start = need(val(fd, 'start'), '새 시작일을 골라 주세요.');
+  const end = val(fd, 'end');
+  if (end) need(end >= start, '새 목표일은 시작일과 같거나 그 뒤로 골라 주세요.');
+  const child = val(fd, 'child'), title = need(val(fd, 'title'), '새 목표 제목을 적어 주세요.');
+  const plans = [];
+  for (const p of goalCourses(g)) {
+    const c = {
+      ...p, id: UID(), u: Date.now(), goalId: '', child, start, end: p.finite ? end : '', initial: 0,
+      status: '진행 중', generated: '', bookId: '',
+      cover: p.cover && String(p.cover).startsWith('p:') ? p.cover : ''
+    };
+    const list = c.finite ? planTasks(c, start, end || addD(start, 1100)) : planTasks(c, start, addD(start, 55));
+    if (c.finite && Number(c.total) > 0 && !list.length) throw new Error(`「${p.title}」을(를) 새 기간에 배정할 학습일이 없어요. 목표일을 더 넓혀 주세요.`);
+    if (!c.finite) c.generated = addD(start, 55);
+    plans.push({ c, list });
+  }
+  const ng = { id: UID(), u: Date.now(), child, title, kind: goalKindOf(g), start, end, memo: g.memo || '' };
+  S.goals.push(ng);
+  plans.forEach(({ c, list }) => { c.goalId = ng.id; S.courses.push(c); pushTasks(c, list); });
+  toast(`목표와 교재 ${plans.length}개를 새 일정으로 복제했어요.`);
+  save();
+  goalDetailSheet(ng);
+  return 'keep';
+});
+/* 목표 템플릿 — 목표와 기본 교재 묶음을 한 번에 만들고 바로 고쳐 쓸 수 있다 */
+function goalTemplateSheet() {
+  const tpls = goalTemplates();
+  const t0 = tpls[0];
+  const courseHtml = t => t.courses.map((c, i) => {
+    const unit = unitOf({ type: c.type });
+    return `<div class="goal-tpl-row">
+      <input type="checkbox" name="pick" value="${i}" checked aria-label="${E(c.title)}">
+      <span><b>${E(c.title)}</b><small>${E([c.subject, c.type, c.total ? `${c.total}${unit}` : '분량 없이'].join(' · '))}</small></span>
+      <input type="number" name="total${i}" value="${E(c.total || '')}" min="0" max="10000" step="1" aria-label="${E(c.title)} 전체 분량">
+    </div>`;
+  }).join('');
+  formSheet('목표 템플릿으로 시작',
+    `<p class="muted" style="font-size:13px">템플릿을 고르면 목표와 기본 교재 묶음이 생겨요. 지금 바로 고쳐 쓸 수 있어요.</p>` +
+    selF('템플릿', 'tplKey', tpls.map(t => [t.key, t.name]), t0.key) +
+    selF('아이', 'child', people(true), UI.filter || '') +
+    `<div class="cols">${selF('학년 과정', 'level', ['초졸', '중졸'], '초졸')}${fld('시작일', 'start', TODAY(), 'date', 'required')}</div>` +
+    fld('목표 제목', 'title', t0.title('초졸'), 'text', 'maxlength="80" required') +
+    fld('목표일·시험일', 'end', addD(TODAY(), t0.span), 'date', 'required') +
+    `<input type="hidden" name="kind" value="${E(t0.kind)}">
+    <div class="goal-tpl" id="tplCourses">${courseHtml(t0)}</div>` +
+    areaF('목표 설명·메모 (선택)', 'memo', '') +
+    `<p class="note" id="tplCalc" aria-live="polite"></p>`,
+    '목표와 교재 만들기', 'goalTemplate', {
+      onMount: d => {
+        const f = d.querySelector('form');
+        const box = d.querySelector('#tplCourses'), el = d.querySelector('#tplCalc');
+        const sync = (fresh) => {
+          const t = goalTemplateOf(f.elements.tplKey.value);
+          f.elements.kind.value = t.kind;
+          f.elements.level.closest('label').style.display = t.levels ? '' : 'none';
+          if (fresh) {
+            f.elements.title.value = t.title(t.levels ? f.elements.level.value : '');
+            f.elements.end.value = addD(f.elements.start.value || TODAY(), t.span);
+            box.innerHTML = courseHtml(t);
+          }
+          const picks = [...box.querySelectorAll('input[name=pick]')];
+          const n = picks.filter(x => x.checked).length;
+          el.textContent = `${t.name} · 교재 ${n}개를 목표일에 맞춰 배정해요. 필요하면 만든 뒤 교재를 고쳐 주세요.`;
+        };
+        f.elements.tplKey.addEventListener('change', () => sync(true));
+        f.elements.level.addEventListener('change', () => sync(true));
+        f.addEventListener('change', () => sync(false));
+        f.addEventListener('input', () => sync(false));
+        sync(true);
+      }
+    });
+}
+FORMS.goalTemplate = f => runForm(f, async (fd) => {
+  const t = goalTemplateOf(val(fd, 'tplKey'));
+  const start = need(val(fd, 'start'), '시작일을 골라 주세요.');
+  const end = need(val(fd, 'end'), '목표일·시험일을 골라 주세요.');
+  need(end >= start, '목표일은 시작일과 같거나 그 뒤로 골라 주세요.');
+  const child = val(fd, 'child');
+  const level = t.levels ? val(fd, 'level') : '';
+  const g = {
+    id: UID(), u: Date.now(), child, kind: GOAL_KINDS.includes(t.kind) ? t.kind : '기타',
+    title: need(val(fd, 'title'), '목표 제목을 적어 주세요.'), start, end,
+    memo: val(fd, 'memo') || (level ? `${level} 과정` : '')
+  };
+  const picks = fd.getAll('pick').map(Number);
+  need(picks.length, '만들 교재를 하나 이상 골라 주세요.');
+  const plans = [];
+  picks.forEach(i => {
+    const spec = t.courses[i];
+    if (!spec) return;
+    const total = Math.max(0, Number(fd.get('total' + i)) || 0);
+    const c = {
+      id: UID(), u: Date.now(), goalId: g.id, child, type: spec.type, subject: spec.subject, title: spec.title,
+      status: '진행 중', start, end, initial: 0, total, daily: 1, weekly: 0, minutes: 0, memo: '',
+      days: S.days.slice(), link: '', cover: '', places: ['가정'], generated: '', time: '', endTime: '', order: 0,
+      assign: total > 0 ? 'goal' : 'free'
+    };
+    c.finite = total > 0;
+    if (!c.finite) { c.end = ''; c.total = 0; }
+    const list = c.finite ? planTasks(c, start, end) : planTasks(c, start, addD(start, 55));
+    if (c.finite && !list.length) throw new Error(`「${spec.title}」을(를) 목표일까지 배정할 학습일이 없어요. 목표일을 넓혀 주세요.`);
+    if (!c.finite) c.generated = addD(start, 55);
+    plans.push({ c, list });
+  });
+  S.goals.push(g);
+  plans.forEach(({ c, list }) => { S.courses.push(c); pushTasks(c, list); });
+  toast(`${t.name} 템플릿으로 목표와 교재 ${plans.length}개를 만들었어요.`);
+  save();
+  goalDetailSheet(g);
+  return 'keep';
+});
+
 /* ---------- 관리 메뉴·설정 ---------- */
 function courseMenuSheet(p) {
   const pending = tasksOf(p).filter(t => t.status !== 'done').length;
+  const g = p.goalId ? goalOf(p.goalId) : null;
   openSheet(p.title, `<p class="muted" style="font-size:13px">${E(kidName(p.child))} · ${E(p.subject)} · ${E(assignLabel(p))} · ${p.finite ? `남은 ${remainQty(p)}${typeUnit(p)}` : (assignOf(p) === 'free' ? '자유 학습' : '반복 학습')} · 예정 ${pending}건${p.minutes ? ` · 약 ${p.minutes}분` : ''}</p>
+    ${g ? `<p class="muted" style="font-size:13px">🎯 목표 「${E(g.title)}」에 연결돼 있어요 · <b>${goalStats(g).pct}%</b></p>` : ''}
     <div class="pills" style="margin-top:14px">
       ${btn('고치기', 'courseForm', p.id, 'soft')}${btn('계획 복제', 'copyCourse', p.id)}
       ${btn('남은 진도 재배정', 'replan', p.id)}${btn(p.status === '일시중단' ? '다시 진행' : '일시중단', 'pause', p.id)}
       ${btn(p.status === '완료' ? '진행 중으로' : '완료로 보관', 'archive', p.id)}
     </div>
-    <div class="pills" style="margin-top:16px">${btn('이 교재 삭제', 'removeCourse', p.id, 'danger sm')}</div>
-    <p class="note" style="margin-top:12px">삭제하면 이 교재의 일정과 학습 기록도 함께 지워져요.</p>`);
+    <div class="pills" style="margin-top:16px">${g ? btn('목표 상세', 'goalDetail', g.id, 'sm soft') : ''}${g ? btn('목표 연결 해제', 'goalUnlink', p.id + '|' + g.id, 'sm ghost') : ''}${btn('이 교재 삭제', 'removeCourse', p.id, 'danger sm')}</div>
+    <p class="note" style="margin-top:12px">삭제하면 이 교재의 일정과 학습 기록도 함께 지워져요.${g ? ' 목표는 그대로 남고 연결만 풀려요.' : ''}</p>`);
 }
 
 function settingsSheet() {
@@ -1350,6 +1623,36 @@ const ACTIONS = {
   courseMenu: id => courseMenuSheet(courseOf(id)),
   copyCourse: id => courseForm(id, true),
   replan: id => replanSheet(courseOf(id)),
+  /* ---- 교육 목표 ---- */
+  goalView: id => { UI.goalView = id === 'goal' ? 'goal' : 'course'; saveLocalOnly(); render({ keepScroll: true }); },
+  goalForm: id => parentOnly(() => goalFormSheet(id)),
+  goalDetail: id => goalDetailSheet(goalOf(id)),
+  goalLink: id => parentOnly(() => goalLinkSheet(goalOf(id))),
+  goalNewCourse: id => parentOnly(() => { const g = goalOf(id); courseForm('', false, { goalId: id, child: g ? g.child : '' }); }),
+  goalCopy: id => parentOnly(() => goalCopySheet(goalOf(id))),
+  goalTemplate: () => parentOnly(() => goalTemplateSheet()),
+  goalUnlink: id => {
+    const [cid, gid] = String(id).split('|');
+    parentOnly(() => {
+      const p = courseOf(cid), g = goalOf(gid);
+      if (!p || !g) return;
+      const inGoal = isSheetOpen() && (($('#sheetTitle') || {}).textContent || '') === g.title;
+      p.goalId = ''; p.u = Date.now();
+      toast('목표 연결을 풀었어요. 교재와 학습 기록은 그대로예요.');
+      save();
+      if (inGoal) goalDetailSheet(g); else closeSheet();
+    });
+  },
+  goalDelete: id => parentOnly(() => {
+    const g = goalOf(id); if (!g) return;
+    const n = goalCourses(g).length;
+    confirmDialog('목표를 지울까요?', `「${g.title}」 목표를 지워요.${n ? ` 연결된 교재 ${n}개는 그대로 남고 목표 연결만 풀려요.` : ''} 학습 기록은 지우지 않아요.`, '지우기', () => {
+      goalCourses(g).forEach(p => { p.goalId = ''; p.u = Date.now(); });
+      removeRec('goals', id);
+      toast('목표를 지웠어요.');
+      save();
+    }, true);
+  }),
   pause: id => { const p = courseOf(id); p.status = p.status === '일시중단' ? '진행 중' : '일시중단'; p.u = Date.now(); if (p.status === '진행 중') syncRepeat(p); closeSheet(); toast(p.status === '일시중단' ? '잠시 멈췄어요.' : '다시 진행해요.'); save(); },
   archive: id => { const p = courseOf(id); p.status = p.status === '완료' ? '진행 중' : '완료'; p.u = Date.now(); closeSheet(); toast(p.status === '완료' ? '완료로 보관했어요.' : '진행 중으로 되돌렸어요.'); save(); },
   removeCourse: id => { const p = courseOf(id); if (!p) return; confirmDialog('교재를 지울까요?', `「${p.title}」의 일정과 학습 기록이 함께 지워져요. 되돌릴 수 없어요.`, '지우기', () => { const bk = p.bookId ? bookOf(p.bookId) : null; removeRec('courses', id); S.tasks = S.tasks.filter(t => t.course !== id); if (bk) { bk.courseId = ''; bk.u = Date.now(); } toast('교재를 지웠어요.'); save(); }, true); },
