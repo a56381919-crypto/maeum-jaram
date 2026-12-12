@@ -594,7 +594,7 @@ function recordSheet(t) {
     fld(`실제로 한 분량 (${unit})`, 'actual', t.actual || planned, 'number', 'min="0" max="10000" step="1"') +
     fld('학습 시간 (분, 선택)', 'minutes', t.minutes || '', 'number', 'min="0" max="600" step="5"') +
     picF('인증 사진 (선택)') +
-    `<div class="pills"><button type="button" class="sm soft" data-a="request" data-id="${E(t.id)}">질문 · 도움 요청</button>${t.gradeStatus === 'done' ? `<button type="button" class="sm" data-a="gradeResult" data-id="${E(t.id)}">채점 결과 보기</button>` : (t.status === 'done' ? (isParent() ? `<button type="button" class="sm primary" data-a="gradeForm" data-id="${E(t.id)}">${t.gradeStatus === 'requested' ? '채점하기' : '채점'}</button>` : `<button type="button" class="sm primary" data-a="gradeAsk" data-id="${E(t.id)}">채점 요청</button>`) : '')}${p && p.link ? `<a class="chip line" href="${E(p.link)}" target="_blank" rel="noopener">교재 열기 ↗</a>` : ''}</div>` +
+    `<div class="pills"><button type="button" class="sm soft" data-a="request" data-id="${E(t.id)}">질문 · 도움 요청</button>${t.gradeStatus === 'done' ? `<button type="button" class="sm" data-a="gradeResult" data-id="${E(t.id)}">채점 결과 보기</button>` : (t.status === 'done' ? (isParent() ? `<button type="button" class="sm primary" data-a="gradeForm" data-id="${E(t.id)}">${t.gradeStatus === 'requested' ? '채점하기' : '채점'}</button>` : (t.gradeStatus === 'requested' ? `<span class="chip line">채점 요청됨</span>` : `<button type="button" class="sm primary" data-a="gradeAsk" data-id="${E(t.id)}">채점 요청</button>`)) : '')}${p && p.link ? `<a class="chip line" href="${E(p.link)}" target="_blank" rel="noopener">교재 열기 ↗</a>` : ''}</div>` +
     (t.started ? `<small class="muted">시작 ${new Date(t.started).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</small>` : '') +
     `<p class="note">체크 한 번으로도 완료할 수 있어요. 일부만 했거나 인증 사진·학습 시간을 남기고 싶을 때만 여기에서 적어 주세요.</p>`,
     '기록 저장', 'record', {
@@ -1622,6 +1622,12 @@ FORMS.grade = f => runForm(f, async (fd) => {
 /* 채점 결과 — 아이도 오답·피드백·복습 상태를 볼 수 있다(고치기는 부모님만) */
 function gradeResultSheet(t) {
   if (!t) return;
+  if (t.gradeStatus !== 'done') {
+    openSheet('아직 채점 전이에요', `<h3>${E(taskTitle(t))}</h3>
+      <p class="muted" style="font-size:13px;margin-top:6px">${t.gradeStatus === 'requested' ? '부모님께 채점을 요청했어요. 채점이 끝나면 정답률·오답·부모님 피드백이 여기에 보여요.' : '아직 채점 기록이 없어요. 학습을 마치고 채점을 요청해 보세요.'}</p>
+      <div class="dialog-foot" style="margin-top:12px"><button type="button" class="primary" data-a="close">알겠어요</button></div>`);
+    return;
+  }
   const rv = reviewState('grade', t.id), pct = gradePct(t);
   openSheet('채점 결과', `<div class="chips-row">${chip(kidName(t.child), 'line')}${chip('채점 완료', 'sage')}${rv.n ? chip(rv.all ? '복습 완료' : `복습 ${rv.done}/${rv.n}`, rv.all ? 'sage' : 'butter') : chip('복습 없음', 'line')}</div>
     <h3 style="margin-top:6px">${E(taskTitle(t))}</h3>

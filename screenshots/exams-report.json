@@ -3,7 +3,7 @@
   {
    "name": "가족 코드 발급(회귀)",
    "ok": true,
-   "extra": "MJ-RS8T-4XHR"
+   "extra": "MJ-P2CZ-JW4F"
   },
   {
    "name": "새 가족 데이터에는 시험 결과와 채점 기록이 비어 있음",
@@ -13,12 +13,12 @@
   {
    "name": "목표에 연결한 교재와 학습 배정(회귀)",
    "ok": true,
-   "extra": "{'id': 'mxl0d0tl7r8o6g', 'goalId': 'mxl0cznifkqhg4', 'tasks': 30}"
+   "extra": "{'id': 'mxl0irvy6gqwu4', 'goalId': 'mxl0iqoz5qyf1m', 'tasks': 30}"
   },
   {
    "name": "오늘 학습이 있는 교재",
    "ok": true,
-   "extra": "mxl0d0tmky6jze"
+   "extra": "mxl0irw07mj6ez"
   },
   {
    "name": "아이 오늘의 학습에 학습 줄",
@@ -43,17 +43,17 @@
   {
    "name": "채점 요청이 저장됨(상태·전체 문제 수)",
    "ok": true,
-   "extra": "{'grade': 'requested', 'at': 1797115826877, 'totalQ': 10, 'requests': 1, 'kind': '채점 요청', 'text': '10문제 풀었어요', 'closed': False, 'chip': '✓\\n중학교 국어 문제집\\n국어 · 1쪽\\n채점 결과 보기\\n완료\\n채점 요청됨\\n⋯\\n↑\\n↓'}"
+   "extra": "{'grade': 'requested', 'at': 1797116095263, 'totalQ': 10, 'requests': 1, 'kind': '채점 요청', 'text': '10문제 풀었어요', 'closed': False, 'chip': '✓\\n중학교 국어 문제집\\n국어 · 1쪽\\n완료\\n채점 요청됨\\n⋯\\n↑\\n↓'}"
   },
   {
    "name": "자람교무실 요청 목록에 '채점 요청'으로 남음",
    "ok": true,
-   "extra": "{'grade': 'requested', 'at': 1797115826877, 'totalQ': 10, 'requests': 1, 'kind': '채점 요청', 'text': '10문제 풀었어요', 'closed': False, 'chip': '✓\\n중학교 국어 문제집\\n국어 · 1쪽\\n채점 결과 보기\\n완료\\n채점 요청됨\\n⋯\\n↑\\n↓'}"
+   "extra": "{'grade': 'requested', 'at': 1797116095263, 'totalQ': 10, 'requests': 1, 'kind': '채점 요청', 'text': '10문제 풀었어요', 'closed': False, 'chip': '✓\\n중학교 국어 문제집\\n국어 · 1쪽\\n완료\\n채점 요청됨\\n⋯\\n↑\\n↓'}"
   },
   {
    "name": "아이 학습 줄에 '채점 요청됨' 표시",
    "ok": true,
-   "extra": "✓\n중학교 국어 문제집\n국어 · 1쪽\n채점 결과 보기\n완료\n채점 요청됨\n⋯\n↑\n↓"
+   "extra": "✓\n중학교 국어 문제집\n국어 · 1쪽\n완료\n채점 요청됨\n⋯\n↑\n↓"
   },
   {
    "name": "아이 화면에서는 채점하기가 열리지 않음",
@@ -64,6 +64,16 @@
    "name": "아이가 채점을 시도해도 상태는 그대로",
    "ok": true,
    "extra": "{'open': False, 'toast': '채점은 부모님(자람교무실)만 할 수 있어요.', 'grade': 'requested', 'before': 'requested'}"
+  },
+  {
+   "name": "채점을 요청한 학습 상세는 '채점 요청됨'으로 보임",
+   "ok": true,
+   "extra": "{'text': '학습 기록 고치기\\n✕\\n\\n중학교 국어 문제집 · 계획 1쪽\\n\\n학습 상태\\n완료\\n일부 완료\\n미완료로 되돌리기\\n실제로 한 분량 (쪽)\\n학습 시간 (분, 선택)\\n인증 사진 (선택)\\n질문 · 도움 요청\\n채점 요청됨\\n시작 오전 07:54\\n\\n체크 한 번으로도 완료할 수 있어요. 일부만 했거나 인증 사진·학습 시간을 남기고 싶을 때만 여기에서 적어 주세요.\\n\\n취소\\n기록 저장', 'ask': 0}"
+  },
+  {
+   "name": "채점 전에 결과를 열면 안내만",
+   "ok": true,
+   "extra": "아직 채점 전이에요\n✕\n중학교 국어 문제집\n\n부모님께 채점을 요청했어요. 채점이 끝나면 정답률·오답·부모님 피드백이 여기에 보여요.\n\n알겠어요"
   },
   {
    "name": "부모 홈 요약에 '채점 대기 1'",
@@ -98,7 +108,7 @@
   {
    "name": "채점 완료 저장(정답 7/전체 10·70%)",
    "ok": true,
-   "extra": "{'grade': 'done', 'correct': 7, 'totalQ': 10, 'wrong': '3, 7, 12', 'feedback': '3번은 다시 확인해 보자. 나머지는 아주 잘했어!', 'gradedAt': '2026-12-13', 'pct': 70, 'photo': 'p:mxl0d4zkw76lus', 'memPhoto': 'data:image/jpeg;base64', 'plan': {'when': 'auto', 'mode': 'spaced', 'dates': ['2026-12-14', '2026-12-16', '2026-12-20']}, 'reviews': [{'id': 'mxl0d4znhn82lr', 'date': '2026-12-14', 'label': '복습 · 중학교 국어 문제집', 'n"
+   "extra": "{'grade': 'done', 'correct': 7, 'totalQ': 10, 'wrong': '3, 7, 12', 'feedback': '3번은 다시 확인해 보자. 나머지는 아주 잘했어!', 'gradedAt': '2026-12-13', 'pct': 70, 'photo': 'p:mxl0iwwf4bunsd', 'memPhoto': 'data:image/jpeg;base64', 'plan': {'when': 'auto', 'mode': 'spaced', 'dates': ['2026-12-14', '2026-12-16', '2026-12-20']}, 'reviews': [{'id': 'mxl0iwwig0nguq', 'date': '2026-12-14', 'label': '복습 · 중학교 국어 문제집', 'n"
   },
   {
    "name": "오답 번호 정리 저장",
@@ -118,7 +128,7 @@
   {
    "name": "오답 사진이 사진 보관함(p: 참조)에 저장",
    "ok": true,
-   "extra": "{'grade': 'done', 'correct': 7, 'totalQ': 10, 'wrong': '3, 7, 12', 'feedback': '3번은 다시 확인해 보자. 나머지는 아주 잘했어!', 'gradedAt': '2026-12-13', 'pct': 70, 'photo': 'p:mxl0d4zkw76lus', 'memPhoto': 'data:image/jpeg;base64', 'plan': {'when': 'auto', 'mode': 'spaced', 'dates': ['2026-12-14', '2026-12-16', '2026-12-20']}, 'reviews': [{'id': 'mxl0d4znhn82lr', 'date': '2026-12-14', 'label': '복습 · 중학교 국어 문제집', 'n"
+   "extra": "{'grade': 'done', 'correct': 7, 'totalQ': 10, 'wrong': '3, 7, 12', 'feedback': '3번은 다시 확인해 보자. 나머지는 아주 잘했어!', 'gradedAt': '2026-12-13', 'pct': 70, 'photo': 'p:mxl0iwwf4bunsd', 'memPhoto': 'data:image/jpeg;base64', 'plan': {'when': 'auto', 'mode': 'spaced', 'dates': ['2026-12-14', '2026-12-16', '2026-12-20']}, 'reviews': [{'id': 'mxl0iwwig0nguq', 'date': '2026-12-14', 'label': '복습 · 중학교 국어 문제집', 'n"
   },
   {
    "name": "채점 요청이 답과 함께 닫힘",
@@ -128,17 +138,17 @@
   {
    "name": "복습 3일이 1·3·7일 간격으로 자동 배정",
    "ok": true,
-   "extra": "[{'id': 'mxl0d4znhn82lr', 'date': '2026-12-14', 'label': '복습 · 중학교 국어 문제집', 'nums': '3, 7, 12', 'of': 'grade:mxl0d0tmky6jze', 'personal': 1, 'status': 'todo'}, {'id': 'mxl0d4zndkl3cm', 'date': '2026-12-16', 'label': '복습 · 중학교 국어 문제집', 'nums': '3, 7, 12', 'of': 'grade:mxl0d0tmky6jze', 'personal': 1, 'status': 'todo'}, {'id': 'mxl0d4znqh6n6t', 'date': '2026-12-20', 'label': '복습 · 중학교 국어 문제집', 'nums'"
+   "extra": "[{'id': 'mxl0iwwig0nguq', 'date': '2026-12-14', 'label': '복습 · 중학교 국어 문제집', 'nums': '3, 7, 12', 'of': 'grade:mxl0irw07mj6ez', 'personal': 1, 'status': 'todo'}, {'id': 'mxl0iwwignngt1', 'date': '2026-12-16', 'label': '복습 · 중학교 국어 문제집', 'nums': '3, 7, 12', 'of': 'grade:mxl0irw07mj6ez', 'personal': 1, 'status': 'todo'}, {'id': 'mxl0iwwi6n6d8t', 'date': '2026-12-20', 'label': '복습 · 중학교 국어 문제집', 'nums'"
   },
   {
    "name": "복습 학습에 원본 교재명·오답 번호",
    "ok": true,
-   "extra": "[{'id': 'mxl0d4znhn82lr', 'date': '2026-12-14', 'label': '복습 · 중학교 국어 문제집', 'nums': '3, 7, 12', 'of': 'grade:mxl0d0tmky6jze', 'personal': 1, 'status': 'todo'}, {'id': 'mxl0d4zndkl3cm', 'date': '2026-12-16', 'label': '복습 · 중학교 국어 문제집', 'nums': '3, 7, 12', 'of': 'grade:mxl0d0tmky6jze', 'personal': 1, 'status': 'todo'}, {'id': 'mxl0d4znqh6n6t', 'date': '2026-12-20', 'label': '복습 · 중학교 국어 문제집', 'nums'"
+   "extra": "[{'id': 'mxl0iwwig0nguq', 'date': '2026-12-14', 'label': '복습 · 중학교 국어 문제집', 'nums': '3, 7, 12', 'of': 'grade:mxl0irw07mj6ez', 'personal': 1, 'status': 'todo'}, {'id': 'mxl0iwwignngt1', 'date': '2026-12-16', 'label': '복습 · 중학교 국어 문제집', 'nums': '3, 7, 12', 'of': 'grade:mxl0irw07mj6ez', 'personal': 1, 'status': 'todo'}, {'id': 'mxl0iwwi6n6d8t', 'date': '2026-12-20', 'label': '복습 · 중학교 국어 문제집', 'nums'"
   },
   {
    "name": "복습 학습은 개인 학습으로 오늘의 학습·시간표에 붙음",
    "ok": true,
-   "extra": "[{'id': 'mxl0d4znhn82lr', 'date': '2026-12-14', 'label': '복습 · 중학교 국어 문제집', 'nums': '3, 7, 12', 'of': 'grade:mxl0d0tmky6jze', 'personal': 1, 'status': 'todo'}, {'id': 'mxl0d4zndkl3cm', 'date': '2026-12-16', 'label': '복습 · 중학교 국어 문제집', 'nums': '3, 7, 12', 'of': 'grade:mxl0d0tmky6jze', 'personal': 1, 'status': 'todo'}, {'id': 'mxl0d4znqh6n6t', 'date': '2026-12-20', 'label': '복습 · 중학교 국어 문제집', 'nums'"
+   "extra": "[{'id': 'mxl0iwwig0nguq', 'date': '2026-12-14', 'label': '복습 · 중학교 국어 문제집', 'nums': '3, 7, 12', 'of': 'grade:mxl0irw07mj6ez', 'personal': 1, 'status': 'todo'}, {'id': 'mxl0iwwignngt1', 'date': '2026-12-16', 'label': '복습 · 중학교 국어 문제집', 'nums': '3, 7, 12', 'of': 'grade:mxl0irw07mj6ez', 'personal': 1, 'status': 'todo'}, {'id': 'mxl0iwwi6n6d8t', 'date': '2026-12-20', 'label': '복습 · 중학교 국어 문제집', 'nums'"
   },
   {
    "name": "복습 계획이 채점 기록에 저장",
@@ -183,22 +193,22 @@
   {
    "name": "복습 완료 상태·완료 시각·메모 기록",
    "ok": true,
-   "extra": "{'status': 'done', 'done': 1, 'at': '2026-12-12T22:50:33.793Z', 'memo': '3번 문제를 다시 풀었어요', 'st': {'list': [{'id': 'mxl0d4znhn82lr', 'u': 1797115833797, 'course': '', 'child': 'mxl0cy643ssuzv', 'date': '2026-12-14', 'qty': 0, 'actual': 0, 'status': 'done', 'time': '', 'endTime': '', 'order': 0, 'seq': None, 'minutes': 0, 'personal': 1, 'label': '복습 · 중학교 국어 문제집', 'photo': '', 'started': 179711583379"
+   "extra": "{'status': 'done', 'done': 1, 'at': '2026-12-12T22:55:03.264Z', 'memo': '3번 문제를 다시 풀었어요', 'st': {'list': [{'id': 'mxl0iwwig0nguq', 'u': 1797116103267, 'course': '', 'child': 'mxl0ip7cdr8trr', 'date': '2026-12-14', 'qty': 0, 'actual': 0, 'status': 'done', 'time': '', 'endTime': '', 'order': 0, 'seq': None, 'minutes': 0, 'personal': 1, 'label': '복습 · 중학교 국어 문제집', 'photo': '', 'started': 179711610326"
   },
   {
    "name": "채점 이력에서 복습 1/3 완료",
    "ok": true,
-   "extra": "{'list': [{'id': 'mxl0d4znhn82lr', 'u': 1797115833797, 'course': '', 'child': 'mxl0cy643ssuzv', 'date': '2026-12-14', 'qty': 0, 'actual': 0, 'status': 'done', 'time': '', 'endTime': '', 'order': 0, 'seq': None, 'minutes': 0, 'personal': 1, 'label': '복습 · 중학교 국어 문제집', 'photo': '', 'started': 1797115833793, 'finished': '2026-12-13', 'reviewOf': 'grade:mxl0d0tmky6jze', 'reviewKind': 'grade', 'reviewS"
+   "extra": "{'list': [{'id': 'mxl0iwwig0nguq', 'u': 1797116103267, 'course': '', 'child': 'mxl0ip7cdr8trr', 'date': '2026-12-14', 'qty': 0, 'actual': 0, 'status': 'done', 'time': '', 'endTime': '', 'order': 0, 'seq': None, 'minutes': 0, 'personal': 1, 'label': '복습 · 중학교 국어 문제집', 'photo': '', 'started': 1797116103264, 'finished': '2026-12-13', 'reviewOf': 'grade:mxl0irw07mj6ez', 'reviewKind': 'grade', 'reviewS"
   },
   {
    "name": "결과 시트에 복습 완료 시각·메모",
    "ok": true,
-   "extra": "년 12월 13일 일요일 채점 · 계획 1쪽\n\n정답 · 정답률\n7 / 10 · 70%\n\n오답 번호 3, 7, 12\n\n💬 3번은 다시 확인해 보자. 나머지는 아주 잘했어!\n\n12월 14일 복습\n\n복습 완료 · 12월 13일 07:50 · 3번 문제를 다시 풀었어요\n\n12월 16일 복습\n\n아직 안 했어요\n\n12월 20일 복습\n\n아직 안 했어요\n\n시간표에서 보기"
+   "extra": "년 12월 13일 일요일 채점 · 계획 1쪽\n\n정답 · 정답률\n7 / 10 · 70%\n\n오답 번호 3, 7, 12\n\n💬 3번은 다시 확인해 보자. 나머지는 아주 잘했어!\n\n12월 14일 복습\n\n복습 완료 · 12월 13일 07:55 · 3번 문제를 다시 풀었어요\n\n12월 16일 복습\n\n아직 안 했어요\n\n12월 20일 복습\n\n아직 안 했어요\n\n시간표에서 보기"
   },
   {
    "name": "복습도 체크 한 번으로 완료(완료 시각)",
    "ok": true,
-   "extra": "{'done': 1, 'at': '2026-12-12T22:50:35.218Z', 'status': 'done'}"
+   "extra": "{'done': 1, 'at': '2026-12-12T22:55:04.691Z', 'status': 'done'}"
   },
   {
    "name": "복습 완료를 취소하면 되돌아감",
@@ -208,7 +218,7 @@
   {
    "name": "복습 3일을 모두 마치면 '복습 완료'",
    "ok": true,
-   "extra": "{'list': [{'id': 'mxl0d4znhn82lr', 'u': 1797115833797, 'course': '', 'child': 'mxl0cy643ssuzv', 'date': '2026-12-14', 'qty': 0, 'actual': 0, 'status': 'done', 'time': '', 'endTime': '', 'order': 0, 'seq': None, 'minutes': 0, 'personal': 1, 'label': '복습 · 중학교 국어 문제집', 'photo': '', 'started': 1797115833793, 'finished': '2026-12-13', 'reviewOf': 'grade:mxl0d0tmky6jze', 'reviewKind': 'grade', 'reviewS"
+   "extra": "{'list': [{'id': 'mxl0iwwig0nguq', 'u': 1797116103267, 'course': '', 'child': 'mxl0ip7cdr8trr', 'date': '2026-12-14', 'qty': 0, 'actual': 0, 'status': 'done', 'time': '', 'endTime': '', 'order': 0, 'seq': None, 'minutes': 0, 'personal': 1, 'label': '복습 · 중학교 국어 문제집', 'photo': '', 'started': 1797116103264, 'finished': '2026-12-13', 'reviewOf': 'grade:mxl0irw07mj6ez', 'reviewKind': 'grade', 'reviewS"
   },
   {
    "name": "성장기록에 '채점 기록 1'",
@@ -243,7 +253,7 @@
   {
    "name": "시험 결과 저장(구분·과목·목표 연결)",
    "ok": true,
-   "extra": "{'id': 'mxl0dby2qk85x4', 'child': 'mxl0cy643ssuzv', 'kind': '모의고사', 'title': '12월 모의고사', 'date': '2026-12-13', 'subject': '수학', 'goalId': 'mxl0cznifkqhg4', 'mode': 'count', 'correct': 18, 'totalQ': 25, 'wrong': '2, 9, 15', 'photo': 'p:mxl0dby00bewzr', 'feedback': '계산 실수를 줄이면 더 좋아질 거예요', 'memo': '시간이 모자라 마지막 2문제를 못 읽음', 'pct': 72, 'scoreText': '18 / 25 (72%)', 'plan': {'when': 'always', 'mode': 'to"
+   "extra": "{'id': 'mxl0j3wbq7gpz1', 'child': 'mxl0ip7cdr8trr', 'kind': '모의고사', 'title': '12월 모의고사', 'date': '2026-12-13', 'subject': '수학', 'goalId': 'mxl0iqoz5qyf1m', 'mode': 'count', 'correct': 18, 'totalQ': 25, 'wrong': '2, 9, 15', 'photo': 'p:mxl0j3w9uxqvis', 'feedback': '계산 실수를 줄이면 더 좋아질 거예요', 'memo': '시간이 모자라 마지막 2문제를 못 읽음', 'pct': 72, 'scoreText': '18 / 25 (72%)', 'plan': {'when': 'always', 'mode': 'to"
   },
   {
    "name": "시험 정답 수·정답률 72%",
@@ -253,22 +263,22 @@
   {
    "name": "시험 오답 번호·오답 사진",
    "ok": true,
-   "extra": "{'wrong': '2, 9, 15', 'photo': 'p:mxl0dby00bewzr'}"
+   "extra": "{'wrong': '2, 9, 15', 'photo': 'p:mxl0j3w9uxqvis'}"
   },
   {
    "name": "시험 부모 피드백·메모",
    "ok": true,
-   "extra": "{'id': 'mxl0dby2qk85x4', 'child': 'mxl0cy643ssuzv', 'kind': '모의고사', 'title': '12월 모의고사', 'date': '2026-12-13', 'subject': '수학', 'goalId': 'mxl0cznifkqhg4', 'mode': 'count', 'correct': 18, 'totalQ': 25, 'wrong': '2, 9, 15', 'photo': 'p:mxl0dby00bewzr', 'feedback': '계산 실수를 줄이면 더 좋아질 거예요', 'memo': '시간이 모자라 마지막 2문제를 못 읽음', 'pct': 72, 'scoreText': '18 / 25 (72%)', 'plan': {'when': 'always', 'mode': 'to"
+   "extra": "{'id': 'mxl0j3wbq7gpz1', 'child': 'mxl0ip7cdr8trr', 'kind': '모의고사', 'title': '12월 모의고사', 'date': '2026-12-13', 'subject': '수학', 'goalId': 'mxl0iqoz5qyf1m', 'mode': 'count', 'correct': 18, 'totalQ': 25, 'wrong': '2, 9, 15', 'photo': 'p:mxl0j3w9uxqvis', 'feedback': '계산 실수를 줄이면 더 좋아질 거예요', 'memo': '시간이 모자라 마지막 2문제를 못 읽음', 'pct': 72, 'scoreText': '18 / 25 (72%)', 'plan': {'when': 'always', 'mode': 'to"
   },
   {
    "name": "시험도 복습 자동 배정(항상·내일 1회)",
    "ok": true,
-   "extra": "[{'id': 'mxl0dby2ovv9mo', 'date': '2026-12-14', 'label': '복습 · 12월 모의고사', 'of': 'exam:mxl0dby2qk85x4', 'nums': '2, 9, 15'}]"
+   "extra": "[{'id': 'mxl0j3wc9mjw9h', 'date': '2026-12-14', 'label': '복습 · 12월 모의고사', 'of': 'exam:mxl0j3wbq7gpz1', 'nums': '2, 9, 15'}]"
   },
   {
    "name": "복습이 시험 결과를 가리킴",
    "ok": true,
-   "extra": "[{'id': 'mxl0dby2ovv9mo', 'date': '2026-12-14', 'label': '복습 · 12월 모의고사', 'of': 'exam:mxl0dby2qk85x4', 'nums': '2, 9, 15'}]"
+   "extra": "[{'id': 'mxl0j3wc9mjw9h', 'date': '2026-12-14', 'label': '복습 · 12월 모의고사', 'of': 'exam:mxl0j3wbq7gpz1', 'nums': '2, 9, 15'}]"
   },
   {
    "name": "저장 뒤 시험 결과 상세가 열림",
@@ -338,12 +348,12 @@
   {
    "name": "목표 상세의 '+ 시험 결과'가 목표와 아이를 미리 골라 둠",
    "ok": true,
-   "extra": "{'goal': 'mxl0cznifkqhg4', 'child': 'mxl0cy643ssuzv'}"
+   "extra": "{'goal': 'mxl0iqoz5qyf1m', 'child': 'mxl0ip7cdr8trr'}"
   },
   {
    "name": "직접 지정 복습(2일·5일 뒤)",
    "ok": true,
-   "extra": "{'id': 'mxl0dj69p9krk0', 'rv': 2, 'dates': ['2026-12-15', '2026-12-18']}"
+   "extra": "{'id': 'mxl0jb5gbrjm7q', 'rv': 2, 'dates': ['2026-12-15', '2026-12-18']}"
   },
   {
    "name": "시험 결과 삭제 확인 창",
@@ -363,7 +373,7 @@
   {
    "name": "자유 학습 교재로 두 번째 학습 준비",
    "ok": true,
-   "extra": "mxl0dldu6fyub5"
+   "extra": "mxl0jdd2q6w3ze"
   },
   {
    "name": "상세 기록의 '채점 요청'도 대기 상태로 연결",
@@ -403,12 +413,12 @@
   {
    "name": "아이가 채점 결과·오답·부모 피드백을 봄",
    "ok": true,
-   "extra": "채점 결과\n✕\n하민\n채점 완료\n복습 완료\n중학교 국어 문제집\n\n2026년 12월 13일 일요일 채점 · 계획 1쪽\n\n정답 · 정답률\n7 / 10 · 70%\n\n오답 번호 3, 7, 12\n\n💬 3번은 다시 확인해 보자. 나머지는 아주 잘했어!\n\n12월 14일 복습\n\n복습 완료 · 12월 13일 07:50 · 3번 문제를 다시 풀었어요\n\n12월 16일 복습\n\n복습 완료 · 12월 13일 07:50\n\n12월 20일 복습\n\n복습 완료 · 12월 13일 07:50\n\n시간표에서 보기"
+   "extra": "채점 결과\n✕\n하민\n채점 완료\n복습 완료\n중학교 국어 문제집\n\n2026년 12월 13일 일요일 채점 · 계획 1쪽\n\n정답 · 정답률\n7 / 10 · 70%\n\n오답 번호 3, 7, 12\n\n💬 3번은 다시 확인해 보자. 나머지는 아주 잘했어!\n\n12월 14일 복습\n\n복습 완료 · 12월 13일 07:55 · 3번 문제를 다시 풀었어요\n\n12월 16일 복습\n\n복습 완료 · 12월 13일 07:55\n\n12월 20일 복습\n\n복습 완료 · 12월 13일 07:55\n\n시간표에서 보기"
   },
   {
    "name": "아이 결과 시트에는 고치기 버튼이 없음",
    "ok": true,
-   "extra": " 3번은 다시 확인해 보자. 나머지는 아주 잘했어!\n\n12월 14일 복습\n\n복습 완료 · 12월 13일 07:50 · 3번 문제를 다시 풀었어요\n\n12월 16일 복습\n\n복습 완료 · 12월 13일 07:50\n\n12월 20일 복습\n\n복습 완료 · 12월 13일 07:50\n\n시간표에서 보기"
+   "extra": " 3번은 다시 확인해 보자. 나머지는 아주 잘했어!\n\n12월 14일 복습\n\n복습 완료 · 12월 13일 07:55 · 3번 문제를 다시 풀었어요\n\n12월 16일 복습\n\n복습 완료 · 12월 13일 07:55\n\n12월 20일 복습\n\n복습 완료 · 12월 13일 07:55\n\n시간표에서 보기"
   },
   {
    "name": "아이가 시험 결과·피드백·복습 상태를 봄",
@@ -473,7 +483,7 @@
   {
    "name": "설정 화면 유지(회귀)",
    "ok": true,
-   "extra": "설정\n✕\n\n마음자람홈스쿨\n\n학교 이름·학기\n+ 아이\n+ 휴일·방학\n가족 코드 · 기기 연결\nMJ-RS8T-4XHR\n\n동기화됨 · 오전 07:51\n\n공유\n지금 동기화\n아이\n하민\n고치"
+   "extra": "설정\n✕\n\n마음자람홈스쿨\n\n학교 이름·학기\n+ 아이\n+ 휴일·방학\n가족 코드 · 기기 연결\nMJ-P2CZ-JW4F\n\n동기화됨 · 오전 07:55\n\n공유\n지금 동기화\n아이\n하민\n고치"
   },
   {
    "name": "백업 데이터에 시험 결과·채점·복습 포함",
@@ -644,10 +654,10 @@
   "screenshots/exam-child-home-ipad.png"
  ],
  "measures": {},
- "family": "MJ-RS8T-4XHR",
+ "family": "MJ-P2CZ-JW4F",
  "console_errors": [],
  "summary": {
-  "pass": 124,
+  "pass": 126,
   "fail": 0,
   "page_errors": []
  }

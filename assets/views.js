@@ -301,7 +301,7 @@ function studentTaskCard(t, idx = 0, list = []) {
     gradeChip
   ].filter(Boolean).join('');
   const ask = (done && !rev && !t.gradeStatus) ? `<button type="button" class="mini-link" data-a="gradeAsk" data-id="${E(t.id)}">채점 요청하기</button>` : '';
-  const result = (!rev && t.gradeStatus) ? `<button type="button" class="mini-link" data-a="gradeResult" data-id="${E(t.id)}">채점 결과 보기</button>` : '';
+  const result = (!rev && t.gradeStatus === 'done') ? `<button type="button" class="mini-link" data-a="gradeResult" data-id="${E(t.id)}">채점 결과 보기</button>` : '';
   const revLink = rev ? `<button type="button" class="mini-link" data-a="record" data-id="${E(t.id)}">${t.reviewDone ? '복습 기록 보기' : '복습 완료 기록'}</button>` : '';
   return `<article class="study-row ${done ? 'done' : ''}">
     <button type="button" class="tick ${done ? 'on' : ''}" data-a="toggleDone" data-id="${E(t.id)}" aria-pressed="${done ? 'true' : 'false'}"

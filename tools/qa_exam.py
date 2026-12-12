@@ -273,6 +273,16 @@ with sync_playwright() as p:
           toast: document.getElementById('toast').textContent, grade: S.tasks.find(t => t.id === id).gradeStatus, before }; }""", today_task)
     ok("아이 화면에서는 채점하기가 열리지 않음", (not blocked_grade["open"]) and "부모님" in blocked_grade["toast"], blocked_grade)
     ok("아이가 채점을 시도해도 상태는 그대로", blocked_grade["grade"] == blocked_grade["before"], blocked_grade)
+    js(page, "ACTIONS.record('%s')" % today_task)
+    page.wait_for_timeout(400)
+    rqsheet = js(page, """() => ({ text: document.querySelector('#modal').innerText,
+        ask: document.querySelectorAll('#modal [data-a=gradeAsk]').length }) """)
+    ok("채점을 요청한 학습 상세는 '채점 요청됨'으로 보임", "채점 요청됨" in rqsheet["text"] and rqsheet["ask"] == 0, rqsheet)
+    js(page, "ACTIONS.close(); ACTIONS.gradeResult('%s')" % today_task)
+    page.wait_for_timeout(400)
+    ok("채점 전에 결과를 열면 안내만", "아직 채점 전이에요" in sheet(page), sheet(page)[:120])
+    js(page, "ACTIONS.close()")
+    page.wait_for_timeout(200)
 
     # ---------- (1-2) 부모: 채점 대기 배지·목록 ----------
     js(page, "UI.role='parent'; UI.studentId=''; UI.device='parent'; UI.tab=0; saveLocalOnly(); render({keepScroll:false})")
