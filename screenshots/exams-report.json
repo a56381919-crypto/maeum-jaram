@@ -1,0 +1,604 @@
+{
+ "step": [
+  {
+   "name": "가족 코드 발급(회귀)",
+   "ok": true,
+   "extra": "MJ-T6AN-Z4X6"
+  },
+  {
+   "name": "새 가족 데이터에는 시험 결과와 채점 기록이 비어 있음",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "name": "목표에 연결한 교재와 학습 배정(회귀)",
+   "ok": true,
+   "extra": "{'id': 'mxkzsw23dj4634', 'goalId': 'mxkzsuvy6c0chy', 'tasks': 30}"
+  },
+  {
+   "name": "오늘 학습이 있는 교재",
+   "ok": true,
+   "extra": "mxkzsw23ynurs9"
+  },
+  {
+   "name": "아이 오늘의 학습에 학습 줄",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "name": "체크 한 번으로 완료(회귀)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "완료한 학습 줄에 '채점 요청하기'",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "채점 요청 시트(전체 문제 수·남길 말)",
+   "ok": true,
+   "extra": "{'totalQ': True, 'note': True, 'text': '채점 요청\\n✕\\n\\n중학교 국어 문제집 · 12월 13일 · 국어\\n\\n전체 문제 수 (선택)\\n부모님께 남길 말 (선택)\\n\\n채점을 요청하면 자람교무실의 채점 대기 목록에 바로 보여요. 정답 수는 부모님이 채점하면서 적어 주세요.\\n\\n취소\\n채점 요청 보내기'}"
+  },
+  {
+   "name": "채점 요청이 저장됨(상태·전체 문제 수)",
+   "ok": true,
+   "extra": "{'grade': 'requested', 'at': 1797114887621, 'totalQ': 10, 'requests': 1, 'kind': '채점 요청', 'text': '10문제 풀었어요', 'closed': False, 'chip': '✓\\n중학교 국어 문제집\\n국어 · 1쪽\\n채점 결과 보기\\n완료\\n채점 요청됨\\n⋯\\n↑\\n↓'}"
+  },
+  {
+   "name": "자람교무실 요청 목록에 '채점 요청'으로 남음",
+   "ok": true,
+   "extra": "{'grade': 'requested', 'at': 1797114887621, 'totalQ': 10, 'requests': 1, 'kind': '채점 요청', 'text': '10문제 풀었어요', 'closed': False, 'chip': '✓\\n중학교 국어 문제집\\n국어 · 1쪽\\n채점 결과 보기\\n완료\\n채점 요청됨\\n⋯\\n↑\\n↓'}"
+  },
+  {
+   "name": "아이 학습 줄에 '채점 요청됨' 표시",
+   "ok": true,
+   "extra": "✓\n중학교 국어 문제집\n국어 · 1쪽\n채점 결과 보기\n완료\n채점 요청됨\n⋯\n↑\n↓"
+  },
+  {
+   "name": "아이 화면에서는 채점하기가 열리지 않음",
+   "ok": true,
+   "extra": "{'open': False, 'toast': '채점은 부모님(자람교무실)만 할 수 있어요.', 'grade': 'requested', 'before': 'requested'}"
+  },
+  {
+   "name": "아이가 채점을 시도해도 상태는 그대로",
+   "ok": true,
+   "extra": "{'open': False, 'toast': '채점은 부모님(자람교무실)만 할 수 있어요.', 'grade': 'requested', 'before': 'requested'}"
+  },
+  {
+   "name": "부모 홈 요약에 '채점 대기 1'",
+   "ok": true,
+   "extra": "['오늘 학습 1', '완료 1', '확인 요청 1', '채점 대기 1']"
+  },
+  {
+   "name": "부모 홈에 '채점을 기다리는 학습 1' 목록",
+   "ok": true,
+   "extra": "자람교무실 · 12월 13일 (일)\n오늘도 자라는 아이들\n\n하민 · 지우의 배움이 자라고 있어요.\n\n오늘 학습\n1\n완료\n1\n확인 요청\n1\n채점 대기\n1\n🌱\n하민\n오늘 학습 완료\n1/1\n🌱\n지우\n오늘 학습 없음\n0/0\n채점을 기다리는 학습 1\n아이가 채점을 요청했어요\n하민채점 요청됨전체 10문제\n중학교 국어 문제집\n\n12월 13일 · 1쪽 · 국어\n\n채점하기"
+  },
+  {
+   "name": "부모 홈에 '채점 요청됨' 배지",
+   "ok": true,
+   "extra": "['채점 요청됨', '채점 요청됨']"
+  },
+  {
+   "name": "채점 시트에 정답·전체·오답 번호·오답 사진·피드백",
+   "ok": true,
+   "extra": "{'correct': True, 'totalQ': True, 'wrong': True, 'photo': True, 'feedback': True, 'when': ['auto', 'always', 'none'], 'mode': ['tomorrow', 'spaced', 'custom'], 'text': '채점하기\\n✕\\n\\n하민 · 중학교 국어 문제집 · 12월 13일 · 계획 1쪽\\n\\n정답 수\\n전체 문제 수\\n\\n정답률 0% · 0 / 10문제\\n\\n오답 번호 (쉼표로 구분)\\n오답 사진 (선택)\\n부모 피드백 (격려·보완점)\\n복습 일정\\n배정\\n오답이 있을 때만\\n항상 배정\\n배정 안 함\\n복습 방식\\n내일 1회\\n1·3·7일 간격\\n직접 지정 날짜\\n오답 번호가 있을 때만 복습을 배정해요.\\n\\n복습"
+  },
+  {
+   "name": "복습 배정 3가지·방식 3가지",
+   "ok": true,
+   "extra": "{'correct': True, 'totalQ': True, 'wrong': True, 'photo': True, 'feedback': True, 'when': ['auto', 'always', 'none'], 'mode': ['tomorrow', 'spaced', 'custom'], 'text': '채점하기\\n✕\\n\\n하민 · 중학교 국어 문제집 · 12월 13일 · 계획 1쪽\\n\\n정답 수\\n전체 문제 수\\n\\n정답률 0% · 0 / 10문제\\n\\n오답 번호 (쉼표로 구분)\\n오답 사진 (선택)\\n부모 피드백 (격려·보완점)\\n복습 일정\\n배정\\n오답이 있을 때만\\n항상 배정\\n배정 안 함\\n복습 방식\\n내일 1회\\n1·3·7일 간격\\n직접 지정 날짜\\n오답 번호가 있을 때만 복습을 배정해요.\\n\\n복습"
+  },
+  {
+   "name": "정답률 자동 계산 미리보기(70%)",
+   "ok": true,
+   "extra": "정답률 70% · 7 / 10문제"
+  },
+  {
+   "name": "채점 완료 저장(정답 7/전체 10·70%)",
+   "ok": true,
+   "extra": "{'grade': 'done', 'correct': 7, 'totalQ': 10, 'wrong': '3, 7, 12', 'feedback': '3번은 다시 확인해 보자. 나머지는 아주 잘했어!', 'gradedAt': '2026-12-13', 'pct': 70, 'photo': 'p:mxkzt09wryytp8', 'memPhoto': 'data:image/jpeg;base64', 'plan': {'when': 'auto', 'mode': 'spaced', 'dates': ['2026-12-14', '2026-12-16', '2026-12-20']}, 'reviews': [{'id': 'mxkzt09yku3u5d', 'date': '2026-12-14', 'label': '복습 · 중학교 국어 문제집', 'n"
+  },
+  {
+   "name": "오답 번호 정리 저장",
+   "ok": true,
+   "extra": "3, 7, 12"
+  },
+  {
+   "name": "부모 피드백 저장",
+   "ok": true,
+   "extra": "3번은 다시 확인해 보자. 나머지는 아주 잘했어!"
+  },
+  {
+   "name": "채점일 저장",
+   "ok": true,
+   "extra": "2026-12-13"
+  },
+  {
+   "name": "오답 사진이 사진 보관함(p: 참조)에 저장",
+   "ok": true,
+   "extra": "{'grade': 'done', 'correct': 7, 'totalQ': 10, 'wrong': '3, 7, 12', 'feedback': '3번은 다시 확인해 보자. 나머지는 아주 잘했어!', 'gradedAt': '2026-12-13', 'pct': 70, 'photo': 'p:mxkzt09wryytp8', 'memPhoto': 'data:image/jpeg;base64', 'plan': {'when': 'auto', 'mode': 'spaced', 'dates': ['2026-12-14', '2026-12-16', '2026-12-20']}, 'reviews': [{'id': 'mxkzt09yku3u5d', 'date': '2026-12-14', 'label': '복습 · 중학교 국어 문제집', 'n"
+  },
+  {
+   "name": "채점 요청이 답과 함께 닫힘",
+   "ok": true,
+   "extra": "[{'closed': True, 'reply': '3번은 다시 확인해 보자. 나머지는 아주 잘했어!'}]"
+  },
+  {
+   "name": "복습 3일이 1·3·7일 간격으로 자동 배정",
+   "ok": true,
+   "extra": "[{'id': 'mxkzt09yku3u5d', 'date': '2026-12-14', 'label': '복습 · 중학교 국어 문제집', 'nums': '3, 7, 12', 'of': 'grade:mxkzsw23ynurs9', 'personal': 1, 'status': 'todo'}, {'id': 'mxkzt09yqhvae8', 'date': '2026-12-16', 'label': '복습 · 중학교 국어 문제집', 'nums': '3, 7, 12', 'of': 'grade:mxkzsw23ynurs9', 'personal': 1, 'status': 'todo'}, {'id': 'mxkzt09yoczifx', 'date': '2026-12-20', 'label': '복습 · 중학교 국어 문제집', 'nums'"
+  },
+  {
+   "name": "복습 학습에 원본 교재명·오답 번호",
+   "ok": true,
+   "extra": "[{'id': 'mxkzt09yku3u5d', 'date': '2026-12-14', 'label': '복습 · 중학교 국어 문제집', 'nums': '3, 7, 12', 'of': 'grade:mxkzsw23ynurs9', 'personal': 1, 'status': 'todo'}, {'id': 'mxkzt09yqhvae8', 'date': '2026-12-16', 'label': '복습 · 중학교 국어 문제집', 'nums': '3, 7, 12', 'of': 'grade:mxkzsw23ynurs9', 'personal': 1, 'status': 'todo'}, {'id': 'mxkzt09yoczifx', 'date': '2026-12-20', 'label': '복습 · 중학교 국어 문제집', 'nums'"
+  },
+  {
+   "name": "복습 학습은 개인 학습으로 오늘의 학습·시간표에 붙음",
+   "ok": true,
+   "extra": "[{'id': 'mxkzt09yku3u5d', 'date': '2026-12-14', 'label': '복습 · 중학교 국어 문제집', 'nums': '3, 7, 12', 'of': 'grade:mxkzsw23ynurs9', 'personal': 1, 'status': 'todo'}, {'id': 'mxkzt09yqhvae8', 'date': '2026-12-16', 'label': '복습 · 중학교 국어 문제집', 'nums': '3, 7, 12', 'of': 'grade:mxkzsw23ynurs9', 'personal': 1, 'status': 'todo'}, {'id': 'mxkzt09yoczifx', 'date': '2026-12-20', 'label': '복습 · 중학교 국어 문제집', 'nums'"
+  },
+  {
+   "name": "복습 계획이 채점 기록에 저장",
+   "ok": true,
+   "extra": "{'when': 'auto', 'mode': 'spaced', 'dates': ['2026-12-14', '2026-12-16', '2026-12-20']}"
+  },
+  {
+   "name": "채점 뒤 대기 목록이 사라짐",
+   "ok": true,
+   "extra": "['오늘 학습 1', '완료 1', '확인 요청 0', '채점 대기 0']"
+  },
+  {
+   "name": "부모 오늘 학습 줄에 '채점 70%' 배지",
+   "ok": true,
+   "extra": "자람교무실 · 12월 13일 (일)\n오늘도 자라는 아이들\n\n하민 · 지우의 배움이 자라고 있어요.\n\n오늘 학습\n1\n완료\n1\n확인 요청\n0\n채점 대기\n0\n🌱\n하민\n오늘 학습 완료\n1/1\n🌱\n지우\n오늘 학습 없음\n0/0\n교육 목표\n+ 목표\n템플릿\n학기 목표\n하민\nD-90\n2027 중학교 준비\n12월 13일 ~ 목표일 3월 13일 · 교재 1개\n1 / 30\n3%\n자람책장\n\n책과 함께 자라는 나의 세상\n\n0권\n읽을 예정\n0권\n읽는 중\n0권\n완독\n지금 읽고 있어요\n\n읽을 책을 담으면 시간표와 성장기록에 함께 이어져요.\n\n책장 전체 보기 ›\n"
+  },
+  {
+   "name": "채점 결과 시트에 정답률·오답·피드백",
+   "ok": true,
+   "extra": "채점 결과\n✕\n하민\n채점 완료\n복습 0/3\n중학교 국어 문제집\n\n2026년 12월 13일 일요일 채점 · 계획 1쪽\n\n정답 · 정답률\n7 / 10 · 70%\n\n오답 번호 3, 7, 12\n\n💬 3번은 다시 확인해 보자. 나머지는 아주 잘했어!\n\n12월 14일 복습\n\n아직 안 했어요\n\n12월 16일 복습\n\n아직 안 했어요\n\n12월 20일 복습\n\n아직 안 했어요\n\n채점 기록 고치기\n시간표에서 보기"
+  },
+  {
+   "name": "채점 결과 시트에 복습 일정",
+   "ok": true,
+   "extra": "0/3\n중학교 국어 문제집\n\n2026년 12월 13일 일요일 채점 · 계획 1쪽\n\n정답 · 정답률\n7 / 10 · 70%\n\n오답 번호 3, 7, 12\n\n💬 3번은 다시 확인해 보자. 나머지는 아주 잘했어!\n\n12월 14일 복습\n\n아직 안 했어요\n\n12월 16일 복습\n\n아직 안 했어요\n\n12월 20일 복습\n\n아직 안 했어요\n\n채점 기록 고치기\n시간표에서 보기"
+  },
+  {
+   "name": "아이 시간표(내일)에 복습 학습",
+   "ok": true,
+   "extra": "CALENDAR\n시간표\n일간\n주간\n월간\n오늘\n‹ 이전\n2026년 12월 14일 월요일\n다음 ›\n2026년 12월 14일 월요일\n순서대로 · 시간 미지정\n중학교 국어 문제집\n하민 · 가정 · 2쪽\n복습 · 중학교 국어 문제집\n하민 · 복습 · 오답 3, 7, 12\n하민\n가족 공통\n외부 일정\n휴식일"
+  },
+  {
+   "name": "오늘의 학습에는 아직 내일 복습이 없음",
+   "ok": true,
+   "extra": "자람교실 · 12월 13일 (일)\n하민의 오늘\n\n작은 한 걸음도 배움이에요. 차근차근 해볼까요?\n\n마음이와 자람이가 응원해요.\n\n오늘 학습\n1\n완료\n1\n도움 요청\n0\n나의 목표\nD-day와 진행률을 볼 수 있어요\n학기 목표\n하민\nD-90\n2027 중학교 준비\n12월 13일 ~ 목표일 3"
+  },
+  {
+   "name": "복습 완료 기록 시트(상태·메모)",
+   "ok": true,
+   "extra": "{'done': True, 'memo': True, 'title': '복습 완료 기록', 'text': '복습 완료 기록\\n✕\\n\\n하민 · 중학교 국어 문제집 · 오답 3, 7, 12 · 2026년 12월 14일 월요일\\n\\n복습 상태\\n복습 완료\\n아직 안 함\\n복습 메모 (어떻게 다시 풀었나요?)\\n\\n복습을 마치면 완료한 시각이 함께 남고, 채점·시험 이력에서도 복습 완료를 확인할 수 있어요.\\n\\n취소\\n저장'}"
+  },
+  {
+   "name": "복습 완료 상태·완료 시각·메모 기록",
+   "ok": true,
+   "extra": "{'status': 'done', 'done': 1, 'at': '2026-12-12T22:34:54.488Z', 'memo': '3번 문제를 다시 풀었어요', 'st': {'list': [{'id': 'mxkzt09yku3u5d', 'u': 1797114894491, 'course': '', 'child': 'mxkzsteuj2s7mq', 'date': '2026-12-14', 'qty': 0, 'actual': 0, 'status': 'done', 'time': '', 'endTime': '', 'order': 0, 'seq': None, 'minutes': 0, 'personal': 1, 'label': '복습 · 중학교 국어 문제집', 'photo': '', 'started': 179711489448"
+  },
+  {
+   "name": "채점 이력에서 복습 1/3 완료",
+   "ok": true,
+   "extra": "{'list': [{'id': 'mxkzt09yku3u5d', 'u': 1797114894491, 'course': '', 'child': 'mxkzsteuj2s7mq', 'date': '2026-12-14', 'qty': 0, 'actual': 0, 'status': 'done', 'time': '', 'endTime': '', 'order': 0, 'seq': None, 'minutes': 0, 'personal': 1, 'label': '복습 · 중학교 국어 문제집', 'photo': '', 'started': 1797114894488, 'finished': '2026-12-13', 'reviewOf': 'grade:mxkzsw23ynurs9', 'reviewKind': 'grade', 'reviewS"
+  },
+  {
+   "name": "결과 시트에 복습 완료 시각·메모",
+   "ok": true,
+   "extra": "년 12월 13일 일요일 채점 · 계획 1쪽\n\n정답 · 정답률\n7 / 10 · 70%\n\n오답 번호 3, 7, 12\n\n💬 3번은 다시 확인해 보자. 나머지는 아주 잘했어!\n\n12월 14일 복습\n\n복습 완료 · 12월 13일 07:34 · 3번 문제를 다시 풀었어요\n\n12월 16일 복습\n\n아직 안 했어요\n\n12월 20일 복습\n\n아직 안 했어요\n\n시간표에서 보기"
+  },
+  {
+   "name": "복습도 체크 한 번으로 완료(완료 시각)",
+   "ok": true,
+   "extra": "{'done': 1, 'at': '2026-12-12T22:34:55.914Z', 'status': 'done'}"
+  },
+  {
+   "name": "복습 완료를 취소하면 되돌아감",
+   "ok": true,
+   "extra": "{'done': 0, 'at': '', 'status': 'todo'}"
+  },
+  {
+   "name": "복습 3일을 모두 마치면 '복습 완료'",
+   "ok": true,
+   "extra": "{'list': [{'id': 'mxkzt09yku3u5d', 'u': 1797114894491, 'course': '', 'child': 'mxkzsteuj2s7mq', 'date': '2026-12-14', 'qty': 0, 'actual': 0, 'status': 'done', 'time': '', 'endTime': '', 'order': 0, 'seq': None, 'minutes': 0, 'personal': 1, 'label': '복습 · 중학교 국어 문제집', 'photo': '', 'started': 1797114894488, 'finished': '2026-12-13', 'reviewOf': 'grade:mxkzsw23ynurs9', 'reviewKind': 'grade', 'reviewS"
+  },
+  {
+   "name": "성장기록에 '채점 기록 1'",
+   "ok": true,
+   "extra": "GROWTH JOURNAL\n성장기록\n인쇄 · PDF\n+ 기록\n주간 배움 리포트\n‹ 지난주\n다음주 ›\n12월 7일 ~ 12월 13일\n하민\n1 / 1 완료\n지우\n0 / 0 완료\n배움 이야기\n+ 기록\n\n독서나 체험, 관찰한 것을 여기에 남겨 보세요.\n\n채점 기록 1\n정답률 · 오답 · 피드백 · 복습\n하민정답 7/1070%복습 완료\n중학교 국어 문제집\n\n12월 13일 · 오답 3, 7, 12\n\n💬 3번은 다시 확인해 보자. 나머지는 아주 잘했어!\n\n자세히\n고치기\n시험 결과 0\n+ 시험 결과\n\n단원평가·모의고사·검정고시·한능검·영어 기출 결과를 남겨 보세요.\n\n배움 기록\n학습 기록은 자동으로 쌓여요\n하민국어\n중학교 국어 문제집\n\n1일 · 누적 1쪽 · 1 / 30쪽\n\n12월 13일 1쪽"
+  },
+  {
+   "name": "성장기록에 '시험 결과 0'과 '+ 시험 결과'",
+   "ok": true,
+   "extra": "GROWTH JOURNAL\n성장기록\n인쇄 · PDF\n+ 기록\n주간 배움 리포트\n‹ 지난주\n다음주 ›\n12월 7일 ~ 12월 13일\n하민\n1 / 1 완료\n지우\n0 / 0 완료\n배움 이야기\n+ 기록\n\n독서나 체험, 관찰한 것을 여기에 남겨 보세요.\n\n채점 기록 1\n정답률 · 오답 · 피드백 · 복습\n하민정답 7/1070%복습 완료\n중학교 국어 문제집\n\n12월 13일 · 오답 3, 7, 12\n\n💬 3번은 다시 확인해 보자. 나머지는 아주 잘했어!\n\n자세히\n고치기\n시험 결과 0\n+ 시험 결과\n\n단원평가·모의고사·검정고시·한능검·영어 기출 결과를 남겨 보세요.\n\n배움 기록\n학습 기록은 자동으로 쌓여요\n하민국어\n중학교 국어 문제집\n\n1일 · 누적 1쪽 · 1 / 30쪽\n\n12월 13일 1쪽"
+  },
+  {
+   "name": "채점 기록 줄에 정답률·오답·복습 완료",
+   "ok": true,
+   "extra": "GROWTH JOURNAL\n성장기록\n인쇄 · PDF\n+ 기록\n주간 배움 리포트\n‹ 지난주\n다음주 ›\n12월 7일 ~ 12월 13일\n하민\n1 / 1 완료\n지우\n0 / 0 완료\n배움 이야기\n+ 기록\n\n독서나 체험, 관찰한 것을 여기에 남겨 보세요.\n\n채점 기록 1\n정답률 · 오답 · 피드백 · 복습\n하민정답 7/1070%복습 완료\n중학교 국어 문제집\n\n12월 13일 · 오답 3, 7, 12\n\n💬 3번은 다시 확인해 보자. 나머지는 아주 잘했어!\n\n자세히\n고치기\n시험 결과 0\n+ 시험 결과\n\n단원평가·모의고사·검정고시·한능검·영어 기출 결과를 남겨 보세요.\n\n배움 기록\n학습 기록은 자동으로 쌓여요\n하민국어\n중학교 국어 문제집\n\n1일 · 누적 1쪽 · 1 / 30쪽\n\n12월 13일 1쪽"
+  },
+  {
+   "name": "시험 결과 폼(시험명·날짜·아이·과목·목표·점수)",
+   "ok": true,
+   "extra": "{'child': True, 'kind': True, 'title': True, 'date': True, 'subject': True, 'goal': True, 'mode': True, 'correct': True, 'totalQ': True, 'score': True, 'max': True, 'wrong': True, 'photo': True, 'feedback': True, 'memo': True, 'kinds': ['단원평가', '모의고사', '검정고시', '한능검', '영어 기출', '기타'], 'text': '시험 결과 남기기\\n✕\\n아이\\n가족 공통\\n하민\\n지우\\n시험 구분\\n단원평가\\n모의고사\\n검정고시\\n한능검\\n영어 기출\\n기타\\n시험명\\n시험 날짜\\n과목\\n교육 목표 (선택)\\n목표 없이"
+  },
+  {
+   "name": "시험 구분 6가지",
+   "ok": true,
+   "extra": "['단원평가', '모의고사', '검정고시', '한능검', '영어 기출', '기타']"
+  },
+  {
+   "name": "시험 정답률 미리보기(72%)",
+   "ok": true,
+   "extra": "정답률 72% · 18 / 25문제"
+  },
+  {
+   "name": "시험 결과 저장(구분·과목·목표 연결)",
+   "ok": true,
+   "extra": "{'id': 'mxkzt76j3q61ut', 'child': 'mxkzsteuj2s7mq', 'kind': '모의고사', 'title': '12월 모의고사', 'date': '2026-12-13', 'subject': '수학', 'goalId': 'mxkzsuvy6c0chy', 'mode': 'count', 'correct': 18, 'totalQ': 25, 'wrong': '2, 9, 15', 'photo': 'p:mxkzt76gfgkvto', 'feedback': '계산 실수를 줄이면 더 좋아질 거예요', 'memo': '시간이 모자라 마지막 2문제를 못 읽음', 'pct': 72, 'scoreText': '18 / 25 (72%)', 'plan': {'when': 'always', 'mode': 'to"
+  },
+  {
+   "name": "시험 정답 수·정답률 72%",
+   "ok": true,
+   "extra": "72"
+  },
+  {
+   "name": "시험 오답 번호·오답 사진",
+   "ok": true,
+   "extra": "{'wrong': '2, 9, 15', 'photo': 'p:mxkzt76gfgkvto'}"
+  },
+  {
+   "name": "시험 부모 피드백·메모",
+   "ok": true,
+   "extra": "{'id': 'mxkzt76j3q61ut', 'child': 'mxkzsteuj2s7mq', 'kind': '모의고사', 'title': '12월 모의고사', 'date': '2026-12-13', 'subject': '수학', 'goalId': 'mxkzsuvy6c0chy', 'mode': 'count', 'correct': 18, 'totalQ': 25, 'wrong': '2, 9, 15', 'photo': 'p:mxkzt76gfgkvto', 'feedback': '계산 실수를 줄이면 더 좋아질 거예요', 'memo': '시간이 모자라 마지막 2문제를 못 읽음', 'pct': 72, 'scoreText': '18 / 25 (72%)', 'plan': {'when': 'always', 'mode': 'to"
+  },
+  {
+   "name": "시험도 복습 자동 배정(항상·내일 1회)",
+   "ok": true,
+   "extra": "[{'id': 'mxkzt76jvrce1l', 'date': '2026-12-14', 'label': '복습 · 12월 모의고사', 'of': 'exam:mxkzt76j3q61ut', 'nums': '2, 9, 15'}]"
+  },
+  {
+   "name": "복습이 시험 결과를 가리킴",
+   "ok": true,
+   "extra": "[{'id': 'mxkzt76jvrce1l', 'date': '2026-12-14', 'label': '복습 · 12월 모의고사', 'of': 'exam:mxkzt76j3q61ut', 'nums': '2, 9, 15'}]"
+  },
+  {
+   "name": "저장 뒤 시험 결과 상세가 열림",
+   "ok": true,
+   "extra": "12월 모의고사\n✕\n모의고사\n하민\n수학\n🎯 2027 중학교 준비\n복습 0/1\n\n2026년 12월 13일 일요일\n\n정답\n18 / 25 · 72%\n\n오답 번호 2, 9, 15\n\n💬 계산 실수를 줄이면 더 좋아질 거예요\n\n시간이 모자라 마지막 2문제를 못 읽음\n\n12월 14일 복습\n\n아직 안 했어요\n\n시험 결과 고치기\n시험 결과 삭제"
+  },
+  {
+   "name": "시험 결과 고치기 폼이 기존 값으로 열림",
+   "ok": true,
+   "extra": "{'title': '12월 모의고사', 'mode': 'count', 'correct': '18', 'totalQ': '25'}"
+  },
+  {
+   "name": "점수 방식을 고르면 점수/만점 칸으로 바뀜",
+   "ok": true,
+   "extra": "{'score': '', 'count': 'none'}"
+  },
+  {
+   "name": "점수 방식 정답률 미리보기(85%)",
+   "ok": true,
+   "extra": "성적 85% · 85 / 100점"
+  },
+  {
+   "name": "시험 결과 수정(점수 85/100·85%)",
+   "ok": true,
+   "extra": "{'title': '12월 모의고사 (채점표)', 'mode': 'score', 'score': 85, 'max': 100, 'pct': 85, 'text': '85 / 100점 (85%)', 'n': 1}"
+  },
+  {
+   "name": "시험을 고쳐도 복습 일정은 중복되지 않음",
+   "ok": true,
+   "extra": "{'title': '12월 모의고사 (채점표)', 'mode': 'score', 'score': 85, 'max': 100, 'pct': 85, 'text': '85 / 100점 (85%)', 'n': 1}"
+  },
+  {
+   "name": "점수 방식 시험 저장(92/100·92%)",
+   "ok": true,
+   "extra": "{'n': 2, 'title': '한능검 60회 기출', 'pct': 92, 'reviews': 0, 'empty': 'none'}"
+  },
+  {
+   "name": "복습 '배정 안 함'이면 복습 일정이 없음",
+   "ok": true,
+   "extra": "{'n': 2, 'title': '한능검 60회 기출', 'pct': 92, 'reviews': 0, 'empty': 'none'}"
+  },
+  {
+   "name": "성장기록 '시험 결과 2'",
+   "ok": true,
+   "extra": "GROWTH JOURNAL\n성장기록\n인쇄 · PDF\n+ 기록\n주간 배움 리포트\n‹ 지난주\n다음주 ›\n12월 7일 ~ 12월 13일\n하민\n1 / 1 완료\n지우\n0 / 0 완료\n배움 이야기\n+ 기록\n\n독서나 체험, 관찰한 것을 여기에 남겨 보세요.\n\n채점 기록 1\n정답률 · 오답 · 피드백 · 복습\n하민정답 7/1070%복습 완료\n중학교 국어 문제집\n\n12월 13일 · 오답 3, 7, 12\n\n💬 3번은 다시 확인해 보자. 나머지는 아주 잘했어!\n\n자세히\n고치기\n시험 결과 2\n+ 시험 결과\n모의고사하민수학🎯 2027 중학교 준비복습 0/"
+  },
+  {
+   "name": "성장기록에 시험 점수·피드백·목표 배지",
+   "ok": true,
+   "extra": "GROWTH JOURNAL\n성장기록\n인쇄 · PDF\n+ 기록\n주간 배움 리포트\n‹ 지난주\n다음주 ›\n12월 7일 ~ 12월 13일\n하민\n1 / 1 완료\n지우\n0 / 0 완료\n배움 이야기\n+ 기록\n\n독서나 체험, 관찰한 것을 여기에 남겨 보세요.\n\n채점 기록 1\n정답률 · 오답 · 피드백 · 복습\n하민정답 7/1070%복습 완료\n중학교 국어 문제집\n\n12월 13일 · 오답 3, 7, 12\n\n💬 3번은 다시 확인해 보자. 나머지는 아주 잘했어!\n\n자세히\n고치기\n시험 결과 2\n+ 시험 결과\n모의고사하민수학🎯 2027 중학교 준비복습 0/1\n12월 모의고사 (채점표)\n\n12월 13일 · 85 / 100점 (85%) · 오답 2, 9, 15\n\n💬 계산 실수를 줄이면 더 좋아질 거예요\n\n자세히\n고치기\n한능검지우한국사\n"
+  },
+  {
+   "name": "목표 상세에 '시험 결과 1'과 점수",
+   "ok": true,
+   "extra": "2027 중학교 준비\n✕\n학기 목표\n하민\nD-90\n\n2026년 12월 13일 일요일 시작 · 목표일 2027년 3월 13일 토요일\n\n목표 달성 진행률\n3% · 1 / 30\n연결된 교재·활동 1\n국어목표일 기준진행 중\n중학교 국어 문제집\n\n1 / 30쪽 · 남은 29쪽\n\n연결 해제\n시험 결과 1\n+ 시험 결과\n모의고사하민\n12월 모의고사 (채점표)\n\n12월 13일 · 85 / 100점 (85%) · 오답 2, 9, 15\n\n자세히\n+ 기존 교재 연결\n+ 새 교재 만들기\n목표 고치기\n이 목표 복제\n목표 삭제"
+  },
+  {
+   "name": "목표 상세에서 시험 결과 추가 버튼",
+   "ok": true,
+   "extra": "D-90\n\n2026년 12월 13일 일요일 시작 · 목표일 2027년 3월 13일 토요일\n\n목표 달성 진행률\n3% · 1 / 30\n연결된 교재·활동 1\n국어목표일 기준진행 중\n중학교 국어 문제집\n\n1 / 30쪽 · 남은 29쪽\n\n연결 해제\n시험 결과 1\n+ 시험 결과\n모의고사하민\n12월 모의고사 (채점표)\n\n12월 13일 · 85 / 100점 (85%) · 오답 2, 9, 15\n\n자세히\n+ 기존 교재 연결\n+ 새 교재 만들기\n목표 고치기\n이 목표 복제\n목표 삭제"
+  },
+  {
+   "name": "목표 상세의 '+ 시험 결과'가 목표와 아이를 미리 골라 둠",
+   "ok": true,
+   "extra": "{'goal': 'mxkzsuvy6c0chy', 'child': 'mxkzsteuj2s7mq'}"
+  },
+  {
+   "name": "직접 지정 복습(2일·5일 뒤)",
+   "ok": true,
+   "extra": "{'id': 'mxkztdjp5fdl1y', 'rv': 2, 'dates': ['2026-12-15', '2026-12-18']}"
+  },
+  {
+   "name": "시험 결과 삭제 확인 창",
+   "ok": true,
+   "extra": "시험 결과를 지울까요?\n✕\n\n「지울 단원평가」 결과를 지워요. 아직 하지 않은 복습 일정도 함께 사라져요.\n\n취소\n지우기"
+  },
+  {
+   "name": "시험 결과를 지우면 목록에서 사라짐",
+   "ok": true,
+   "extra": "{'gone': True, 'exams': 2, 'left': 0, 'kept': 3}"
+  },
+  {
+   "name": "지운 시험의 복습 일정도 함께 정리(채점 복습은 유지)",
+   "ok": true,
+   "extra": "{'gone': True, 'exams': 2, 'left': 0, 'kept': 3}"
+  },
+  {
+   "name": "아이 홈 '나의 채점 결과'에 정답률·오답",
+   "ok": true,
+   "extra": "자람교실 · 12월 13일 (일)\n하민의 오늘\n\n작은 한 걸음도 배움이에요. 차근차근 해볼까요?\n\n마음이와 자람이가 응원해요.\n\n오늘 학습\n1\n완료\n1\n도움 요청\n0\n나의 목표\nD-day와 진행률을 볼 수 있어요\n학기 목표\n하민\nD-90\n2027 중학교 준비\n12월 13일 ~ 목표일 3월 13일 · 교재 1개\n1 / 30\n3%\n오늘의 학습\n+ 개인 학습 추가\n오늘의 배움\n12월 13일 (일)\n1/1 완료\n✓\n중학교 국어 문제집\n국어 · 1쪽\n채점 결과 보기\n완료\n채점 70%\n⋯\n↑\n↓\n자람책장\n\n책과 함께 자라는 나의 세상\n\n0권\n읽을 예정\n0권\n읽는 중\n0권\n완독\n지금 읽고 있어요\n\n읽을 책을 담으면 시간표와 성장기록에 함께 이어져요.\n\n책장 전체 보기 ›\n나의 채점 결과\n오답과 부모님 피드백을 볼 수 있"
+  },
+  {
+   "name": "아이 홈에 채점·시험 관리 버튼 없음",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "아이가 채점 결과·오답·부모 피드백을 봄",
+   "ok": true,
+   "extra": "채점 결과\n✕\n하민\n채점 완료\n복습 완료\n중학교 국어 문제집\n\n2026년 12월 13일 일요일 채점 · 계획 1쪽\n\n정답 · 정답률\n7 / 10 · 70%\n\n오답 번호 3, 7, 12\n\n💬 3번은 다시 확인해 보자. 나머지는 아주 잘했어!\n\n12월 14일 복습\n\n복습 완료 · 12월 13일 07:34 · 3번 문제를 다시 풀었어요\n\n12월 16일 복습\n\n복습 완료 · 12월 13일 07:34\n\n12월 20일 복습\n\n복습 완료 · 12월 13일 07:34\n\n시간표에서 보기"
+  },
+  {
+   "name": "아이 결과 시트에는 고치기 버튼이 없음",
+   "ok": true,
+   "extra": " 3번은 다시 확인해 보자. 나머지는 아주 잘했어!\n\n12월 14일 복습\n\n복습 완료 · 12월 13일 07:34 · 3번 문제를 다시 풀었어요\n\n12월 16일 복습\n\n복습 완료 · 12월 13일 07:34\n\n12월 20일 복습\n\n복습 완료 · 12월 13일 07:34\n\n시간표에서 보기"
+  },
+  {
+   "name": "아이가 시험 결과·피드백·복습 상태를 봄",
+   "ok": true,
+   "extra": "12월 모의고사 (채점표)\n✕\n모의고사\n하민\n수학\n🎯 2027 중학교 준비\n복습 0/1\n\n2026년 12월 13일 일요일\n\n점수\n85 / 100점 · 85%\n\n오답 번호 2, 9, 15\n\n💬 계산 실수를 줄이면 더 좋아질 거예요\n\n시간이 모자라 마지막 2문제를 못 읽음\n\n12월 14일 복습\n\n아직 안 했어요"
+  },
+  {
+   "name": "아이 시험 상세에는 수정·삭제 버튼 없음",
+   "ok": true,
+   "extra": "표)\n✕\n모의고사\n하민\n수학\n🎯 2027 중학교 준비\n복습 0/1\n\n2026년 12월 13일 일요일\n\n점수\n85 / 100점 · 85%\n\n오답 번호 2, 9, 15\n\n💬 계산 실수를 줄이면 더 좋아질 거예요\n\n시간이 모자라 마지막 2문제를 못 읽음\n\n12월 14일 복습\n\n아직 안 했어요"
+  },
+  {
+   "name": "아이가 채점·시험·삭제·채점지우기를 눌러도 열리지 않음",
+   "ok": true,
+   "extra": "{'grade': {'open': False, 'toast': '채점은 부모님(자람교무실)만 할 수 있어요.'}, 'exam': {'open': False, 'toast': '시험 결과는 부모님(자람교무실)만 기록할 수 있어요.'}, 'del': {'open': False, 'toast': '시험 결과는 부모님(자람교무실)만 지울 수 있어요.'}, 'clear': {'open': False, 'toast': '채점 기록은 부모님(자람교무실)만 지울 수 있어요.'}, 'exams': 2, 'gradeStatus': 'done'}"
+  },
+  {
+   "name": "차단 안내는 '부모님' 안내",
+   "ok": true,
+   "extra": "{'grade': {'open': False, 'toast': '채점은 부모님(자람교무실)만 할 수 있어요.'}, 'exam': {'open': False, 'toast': '시험 결과는 부모님(자람교무실)만 기록할 수 있어요.'}, 'del': {'open': False, 'toast': '시험 결과는 부모님(자람교무실)만 지울 수 있어요.'}, 'clear': {'open': False, 'toast': '채점 기록은 부모님(자람교무실)만 지울 수 있어요.'}, 'exams': 2, 'gradeStatus': 'done'}"
+  },
+  {
+   "name": "아이가 눌러도 시험·채점 데이터는 그대로",
+   "ok": true,
+   "extra": "{'grade': {'open': False, 'toast': '채점은 부모님(자람교무실)만 할 수 있어요.'}, 'exam': {'open': False, 'toast': '시험 결과는 부모님(자람교무실)만 기록할 수 있어요.'}, 'del': {'open': False, 'toast': '시험 결과는 부모님(자람교무실)만 지울 수 있어요.'}, 'clear': {'open': False, 'toast': '채점 기록은 부모님(자람교무실)만 지울 수 있어요.'}, 'exams': 2, 'gradeStatus': 'done'}"
+  },
+  {
+   "name": "아이 '나의 성장'에 시험 결과·채점 기록",
+   "ok": true,
+   "extra": "GROWTH JOURNAL\n나의 성장\n인쇄 · PDF\n+ 기록\n주간 배움 리포트\n‹ 지난주\n다음주 ›\n12월 7일 ~ 12월 13일\n하민\n1 / 1 완료\n배움 이야기\n\n독서나 체험, 관찰한 것을 여기에 남겨 보세요.\n\n채점 기록 1\n정답률 · 오답 · 피드백 · 복습\n하민정답 7/1070%복습 완료\n중학교 국어 문제집\n\n12월 13일 · 오답 3, 7, 12\n\n💬 3번은 다시 확인해 보자. 나머지는 아주 잘했어!\n\n자세히\n시험 결과 1\n모의고사하민수학🎯 2027 중학교 준비복습 0/1\n12월 모의고사 (채점표)\n\n12월 13일 · 85 / 100점 (85%) · 오답 2, 9, 15\n\n💬 계산 실수를 줄이면 더 좋아질 거예요\n\n자세히\n배움 기록\n학습 기록은 자동으로 쌓여요\n하민국어\n중학교 국어 문제집\n\n1일"
+  },
+  {
+   "name": "아이 성장기록에는 고치기 버튼이 없음",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "교육과정 목표별 보기(회귀)",
+   "ok": true,
+   "extra": "CURRICULUM\n교육과정\n+ 목표\n템플릿\n교재별\n목표별\n아이\n가족 전체\n하민\n지우\n과목\n전체 과목\n국어\n하는 곳\n전체\n가정\n학원\n교회\n학교\n상태\n진행 중\n완료\n일시중단\n전체\n학기 목표\n하민\nD-90\n2027 중학교 준비\n12월 13일 ~ 목표일 3월 13일 · 교재 1개\n1 / 30"
+  },
+  {
+   "name": "목표 템플릿 5종 유지(회귀)",
+   "ok": true,
+   "extra": "6"
+  },
+  {
+   "name": "교육과정 검색 유지(회귀)",
+   "ok": true,
+   "extra": "{'all': 1, 'hit': 1}"
+  },
+  {
+   "name": "자람책장 화면 유지(회귀)",
+   "ok": true,
+   "extra": "‹ 자람교무실\nBOOKSHELF\n자람책장\n+ 책 등록\n전체 0\n읽는 중 0\n읽을 예정 0\n완독 0\n책장\n가족 전체\n가족 공용\n하민\n지우\n아직 책"
+  },
+  {
+   "name": "설정 화면 유지(회귀)",
+   "ok": true,
+   "extra": "설정\n✕\n\n마음자람홈스쿨\n\n학교 이름·학기\n+ 아이\n+ 휴일·방학\n가족 코드 · 기기 연결\nMJ-T6AN-Z4X6\n\n동기화됨 · 오전 07:35\n\n공유\n지금 동기화\n아이\n하민\n고치"
+  },
+  {
+   "name": "백업 데이터에 시험 결과·채점·복습 포함",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "일반 학습 원터치 완료(회귀)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "일반 학습 완료 취소(회귀)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "아이 기기에서 교무실은 PIN을 물음(회귀)",
+   "ok": true,
+   "extra": "자람교무실 들어가기\n✕\n\n부모님 PIN 네 자리를 눌러 주세요.\n\n1\n2\n3\n4\n5\n6\n7\n8\n9\n⌫\n0\n✓\n\n취소"
+  },
+  {
+   "name": "틀린 PIN은 막힘(회귀)",
+   "ok": true,
+   "extra": "자람교무실 들어가기\n✕\n\n부모님 PIN 네 자리를 눌러 주세요.\n\n1\n2\n3\n4\n5\n6\n7\n8\n9\n⌫\n0\n✓\n\nPIN이 맞지 않아요.\n\n취소"
+  },
+  {
+   "name": "맞는 PIN으로 교무실 입장(회귀)",
+   "ok": true,
+   "extra": "parent"
+  },
+  {
+   "name": "시험 결과가 없던 예전 데이터도 exams: []로 호환",
+   "ok": true,
+   "extra": "{'legacyExams': 0, 'legacyGrade': '', 'legacyReview': '', 'exams': 1, 'examTitle': '중간고사', 'examPct': 80, 'grade': 'done', 'feedback': '좋아요', 'review': 1}"
+  },
+  {
+   "name": "기기 병합에서 시험 결과·채점·복습이 모두 유지",
+   "ok": true,
+   "extra": "{'legacyExams': 0, 'legacyGrade': '', 'legacyReview': '', 'exams': 1, 'examTitle': '중간고사', 'examPct': 80, 'grade': 'done', 'feedback': '좋아요', 'review': 1}"
+  },
+  {
+   "name": "아이폰 부모 홈 가로 넘침 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "아이폰 성장기록(채점·시험) 넘침 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "아이폰 채점 시트 넘침 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "아이폰 채점결과 시트 넘침 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "아이폰 시험폼 시트 넘침 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "아이폰 시험상세 시트 넘침 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "아이폰 복습 시트 넘침 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "아이폰 채점요청 시트 넘침 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "아이폰 아이 홈(채점 결과) 넘침 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "아이폰 채점 결과 시트 넘침 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "아이패드 부모 홈 넘침 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "아이패드 성장기록 넘침 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "아이패드 시험 폼 시트 넘침 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "아이패드 채점 결과 시트 넘침 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "아이패드 목표 상세(시험 결과) 넘침 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "아이패드 아이 홈 넘침 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "시험 결과가 서버 저장에도 함께 감",
+   "ok": true,
+   "extra": "2"
+  },
+  {
+   "name": "서버 학습에 채점·복습 필드가 함께 저장됨",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "점검용 가족 데이터 비움",
+   "ok": true,
+   "extra": "cleared"
+  }
+ ],
+ "console": [],
+ "page_errors": [],
+ "shots": [
+  "screenshots/exam-child-request-iphone.png",
+  "screenshots/exam-parent-waiting-iphone.png",
+  "screenshots/exam-grade-form-iphone.png",
+  "screenshots/exam-parent-graded-iphone.png",
+  "screenshots/exam-grade-result-iphone.png",
+  "screenshots/exam-child-review-timetable-iphone.png",
+  "screenshots/exam-growth-graded-iphone.png",
+  "screenshots/exam-form-iphone.png",
+  "screenshots/exam-detail-iphone.png",
+  "screenshots/exam-growth-list-iphone.png",
+  "screenshots/exam-goal-detail-iphone.png",
+  "screenshots/exam-child-home-iphone.png",
+  "screenshots/exam-child-growth-iphone.png",
+  "screenshots/exam-parent-home-ipad.png",
+  "screenshots/exam-form-ipad.png",
+  "screenshots/exam-grade-result-ipad.png",
+  "screenshots/exam-goal-detail-ipad.png",
+  "screenshots/exam-child-home-ipad.png"
+ ],
+ "measures": {},
+ "family": "MJ-T6AN-Z4X6",
+ "console_errors": [],
+ "summary": {
+  "pass": 114,
+  "fail": 0,
+  "page_errors": []
+ }
+}

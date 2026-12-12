@@ -44,6 +44,90 @@ const GOAL_KINDS = ['연간 목표', '학기 목표', '검정고시', '한능검
 const GOAL_EXAM_KINDS = ['검정고시', '한능검', '영어 시험'];
 const goalKindOf = g => (g && GOAL_KINDS.includes(g.kind) ? g.kind : '기타');
 
+/* ---------- 학습 평가 · 복습 · 시험 결과 ---------- */
+const EXAM_KINDS = ['단원평가', '모의고사', '검정고시', '한능검', '영어 기출', '기타'];
+const REVIEW_WHEN = [['auto', '오답이 있을 때만'], ['always', '항상 배정'], ['none', '배정 안 함']];
+const REVIEW_MODES = [['tomorrow', '내일 1회'], ['spaced', '1·3·7일 간격'], ['custom', '직접 지정 날짜']];
+const REVIEW_MODE_LABEL = { tomorrow: '내일 1회', spaced: '1·3·7일', custom: '직접 지정' };
+const pctOf = (a, b) => { const n = Number(a) || 0, d = Number(b) || 0; return d > 0 ? clamp(Math.round(n / d * 100), 0, 100) : 0; };
+const gradePct = t => pctOf(t && t.correct, t && t.totalQ);
+const examPct = e => (e && e.mode === 'score') ? pctOf(e.score, e.scoreMax) : pctOf(e && e.correct, e && e.totalQ);
+const examProgress = e => (e && e.mode === 'score')
+  ? { n: Math.max(0, Number(e.score) || 0), d: Math.max(1, Number(e.scoreMax) || 100), unit: '점' }
+  : { n: Math.max(0, Number(e.correct) || 0), d: Math.max(0, Number(e.totalQ) || 0), unit: '문제' };
+const examScoreText = e => (e && e.mode === 'score')
+  ? `${Number(e.score) || 0} / ${Number(e.scoreMax) || 100}점 (${examPct(e)}%)`
+  : `${Number(e.correct) || 0} / ${Number(e.totalQ) || 0} (${examPct(e)}%)`;
+const examKindOf = e => (e && EXAM_KINDS.includes(e.kind) ? e.kind : '기타');
+const examOf = id => ((S && id) ? S.exams.find(e => e.id === id) : null) || null;
+/* 오답 번호 — '3, 7, 12'처럼 쉼표·空格·가운뎃점 무엇으로 적어도 숫자만 모아 정리한다 */
+function cleanWrongNums(v) {
+  const list = String(v || '').split(/[^0-9]+/).filter(Boolean).map(Number).filter(n => n > 0 && n < 10000);
+  return Array.from(new Set(list)).sort((a, b) => a - b).join(', ');
+}
+/* 복습 일정 — 내일 1회 / 1·3·7일 간격 / 직접 지정 날짜 */
+function reviewDatesFor(mode, custom = []) {
+  const raw = mode === 'tomorrow' ? [addD(TODAY(), 1)]
+    : mode === 'spaced' ? [addD(TODAY(), 1), addD(TODAY(), 3), addD(TODAY(), 7)]
+      : mode === 'custom' ? (Array.isArray(custom) ? custom : []).filter(Boolean)
+        : [];
+  return Array.from(new Set(raw)).filter(d => d >= TODAY()).sort();
+}
+/* 채점·시험 결과의 오답을 다시 풀도록 아이의 오늘의 학습·시간표에 복습 학습을 만들다 */
+function assignReview(o = {}) {
+  const key = `${o.kind}:${o.id}`;
+  const dates = reviewDatesFor(o.mode, o.dates);
+  if (!o.id || !dates.length) return [];
+  const have = new Set(S.tasks.filter(t => t.reviewOf === key).map(t => t.date));
+  return dates.filter(d => !have.has(d)).map(date => {
+    const t = {
+      id: UID(), u: Date.now(), course: '', child: o.child || '', date, qty: 0, actual: 0, status: 'todo',
+      time: o.time || '', endTime: '', order: 0, seq: null, minutes: 0, personal: 1,
+      label: `복습 · ${o.title || '오늘 학습'}`, photo: '', started: 0, finished: '',
+      reviewOf: key, reviewKind: o.kind || '', reviewSrc: o.id, reviewTitle: o.title || '',
+      reviewNums: o.wrongNums || '', reviewDone: 0, reviewAt: '', reviewMemo: '', reviewPlan: null,
+      gradeStatus: '', correct: 0, totalQ: 0, wrongNums: '', gradePhoto: '', feedback: '', gradedAt: '', gradeReqAt: 0
+    };
+    S.tasks.push(t);
+    return t;
+  });
+}
+const reviewTasksOf = (kind, id) => (S ? S.tasks.filter(t => t.reviewOf === `${kind}:${id}`) : []);
+function reviewState(kind, id) {
+  const list = reviewTasksOf(kind, id).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  const done = list.filter(t => t.reviewDone || t.status === 'done');
+  return { list, n: list.length, done: done.length, all: list.length > 0 && done.length === list.length };
+}
+const reviewAtLabel = t => {
+  const d = t && t.reviewAt ? new Date(t.reviewAt) : null;
+  if (!d || isNaN(d)) return '';
+  return `${d.getMonth() + 1}월 ${d.getDate()}일 ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+};
+const taskDetail = t => (t && t.reviewOf) ? `복습${t.reviewNums ? ' · 오답 ' + t.reviewNums : ''}` : descOf(t);
+function completeReview(t, memo) {
+  if (!t) return null;
+  if (t.status !== 'done') completeTask(t);
+  if (!t.reviewDone) { t.reviewDone = 1; t.reviewAt = new Date().toISOString(); }
+  if (memo != null) t.reviewMemo = String(memo).slice(0, 1000);
+  t.u = Date.now();
+  return t;
+}
+/* 아이가 채점을 요청하면 교무실 대기 목록에 바로 보이게 한다 */
+function requestGrade(t, o = {}) {
+  if (!t) return null;
+  t.gradeStatus = 'requested';
+  t.gradeReqAt = Date.now();
+  if (Number(o.totalQ) > 0) t.totalQ = Number(o.totalQ);
+  t.u = Date.now();
+  const dup = S.requests.find(r => r.taskId === t.id && !r.closed);
+  if (!dup) S.requests.push({
+    id: UID(), u: Date.now(), child: t.child, title: taskTitle(t), kind: '채점 요청',
+    text: o.note || '채점을 받고 싶어요.', date: TODAY(), closed: false, reply: '', taskId: t.id
+  });
+  else if (o.note) { dup.text = o.note; dup.u = Date.now(); }
+  return t;
+}
+
 /* ---------- 반복 일정 · 하는 곳 · 시각 ---------- */
 const FREQS = [['none', '반복 안 함'], ['weekly', '매주'], ['biweekly', '격주'], ['monthly', '매달']];
 const FREQ_LABEL = { weekly: '매주', biweekly: '격주', monthly: '매달' };
@@ -103,12 +187,12 @@ const FAMILY_HINT = '가족 코드는 가족끼리만 나누는 열쇠예요. �
 function blankState() {
   return {
     v: 3, school: '마음자람홈스쿨', term: '', days: [1, 2, 3, 4, 5],
-    kids: [], courses: [], goals: [], tasks: [], events: [], notes: [], requests: [], breaks: [], books: [],
+    kids: [], courses: [], goals: [], exams: [], tasks: [], events: [], notes: [], requests: [], breaks: [], books: [],
     pin: { on: false, hash: '' },
     tombstones: {}, stamp: Date.now()
   };
 }
-const COLLECTIONS = ['kids', 'courses', 'goals', 'tasks', 'events', 'notes', 'requests', 'breaks', 'books'];
+const COLLECTIONS = ['kids', 'courses', 'goals', 'exams', 'tasks', 'events', 'notes', 'requests', 'breaks', 'books'];
 
 let S = null;
 let UI = {
@@ -163,13 +247,34 @@ function normalize(d) {
     };
   });
   // 학습 하나하나에 학습 시간·오늘 순서·개인 학습 표시가 더해졌다(없던 기록도 그대로 이어진다)
+  // 4순위 — 채점·오답·부모 피드백·복습 표시도 예전 기록에 없으면 빈 값으로 채운다
   out.tasks = out.tasks.map(t => ({
     ...t, endTime: t.endTime || '', minutes: Math.max(0, Number(t.minutes) || 0),
-    personal: t.personal ? 1 : 0, seq: (t.seq == null || t.seq === '') ? null : Number(t.seq)
+    personal: t.personal ? 1 : 0, seq: (t.seq == null || t.seq === '') ? null : Number(t.seq),
+    gradeStatus: (t.gradeStatus === 'done' || t.gradeStatus === 'requested') ? t.gradeStatus : '',
+    correct: Math.max(0, Number(t.correct) || 0), totalQ: Math.max(0, Number(t.totalQ) || 0),
+    wrongNums: String(t.wrongNums || ''), gradePhoto: t.gradePhoto || '', feedback: t.feedback || '',
+    gradedAt: t.gradedAt || '', gradeReqAt: Number(t.gradeReqAt) || 0,
+    reviewOf: t.reviewOf || '', reviewKind: t.reviewKind || '', reviewSrc: t.reviewSrc || '',
+    reviewTitle: t.reviewTitle || '', reviewNums: t.reviewNums || '',
+    reviewDone: t.reviewDone ? 1 : 0, reviewAt: t.reviewAt || '', reviewMemo: t.reviewMemo || '',
+    reviewPlan: (t.reviewPlan && typeof t.reviewPlan === 'object') ? t.reviewPlan : null
   }));
   out.events = out.events.map(e => ({
     ...e, endTime: e.endTime || '', freq: e.freq || 'none',
     days: Array.isArray(e.days) ? e.days : [], until: e.until || '', series: e.series || ''
+  }));
+  // 시험 결과 — exams 가 없는 예전 데이터도 빈 목록으로 이어지고, 목표가 지워진 연결만 풀린다
+  out.exams = (Array.isArray(out.exams) ? out.exams : []).filter(e => e && e.id).map(e => ({
+    ...e, child: e.child || '', title: String(e.title || '').trim() || '시험 결과',
+    kind: examKindOf(e), date: e.date || TODAY(), subject: e.subject || '',
+    goalId: out.goals.some(g => g.id === e.goalId) ? e.goalId : '',
+    mode: e.mode === 'score' ? 'score' : 'count',
+    score: Math.max(0, Number(e.score) || 0), scoreMax: Math.max(1, Number(e.scoreMax) || 100),
+    correct: Math.max(0, Number(e.correct) || 0), totalQ: Math.max(0, Number(e.totalQ) || 0),
+    wrongNums: String(e.wrongNums || ''), photo: e.photo || '', feedback: e.feedback || '', memo: e.memo || '',
+    reviewPlan: (e.reviewPlan && typeof e.reviewPlan === 'object') ? e.reviewPlan : null,
+    u: Number(e.u) || Date.now()
   }));
   // 자람책장 — books 가 없는 예전 데이터도 빈 책장으로 자연스럽게 이어진다
   out.books = out.books.filter(b => b && b.id).map(b => ({
@@ -694,6 +799,7 @@ function undotask(t) {
   t.actual = 0;
   t.status = 'todo';
   t.finished = '';
+  if (t.reviewOf) { t.reviewDone = 0; t.reviewAt = ''; }
   t.u = Date.now();
   if (p) {
     if (p.finite && p.status === '완료') p.status = '진행 중';
@@ -746,7 +852,7 @@ async function prefetchPhotos() {
   const add = p => { if (typeof p === 'string' && p.startsWith('p:') && !PHOTO_MEM.has(p.slice(2))) refs.push(p.slice(2)); };
   S.kids.forEach(k => add(k.photo)); S.tasks.forEach(t => add(t.photo));
   S.courses.forEach(c => add(c.cover)); S.notes.forEach(n => add(n.photo));
-  S.books.forEach(b => add(b.cover));
+  S.books.forEach(b => add(b.cover)); S.tasks.forEach(t => add(t.gradePhoto)); S.exams.forEach(e => add(e.photo));
   if (!refs.length) return;
   try {
     const rows = await rpc('mj_photo_get', { p_code: UI.code, p_ids: Array.from(new Set(refs)) });

@@ -3,7 +3,7 @@
   {
    "name": "가족 코드 발급(회귀)",
    "ok": true,
-   "extra": "MJ-WENY-5TYC"
+   "extra": "MJ-ESPK-TN4G"
   },
   {
    "name": "부모 홈에 자람책장 바로가기",
@@ -53,12 +53,12 @@
   {
    "name": "책이 저장됨(읽는 중·계획 포함)",
    "ok": true,
-   "extra": "{'id': 'mxj6andh0xfjkd', 'title': '몽실 언니', 'child': 'mxj6ajofy3ojgo', 'status': '읽는 중', 'pages': 300, 'courseId': 'mxj6andhgx10b6', 'plan': {'mode': 'goal', 'start': '2026-12-12', 'goal': '2027-01-01', 'perDay': 5, 'days': [1, 2, 3, 4, 5]}}"
+   "extra": "{'id': 'mxkzyy111sin1b', 'title': '몽실 언니', 'child': 'mxkzyucrc35wo7', 'status': '읽는 중', 'pages': 300, 'courseId': 'mxkzyy11k3gbvy', 'plan': {'mode': 'goal', 'start': '2026-12-13', 'goal': '2027-01-02', 'perDay': 5, 'days': [1, 2, 3, 4, 5]}}"
   },
   {
    "name": "교육과정(책 읽기)이 단일 연결로 생김",
    "ok": true,
-   "extra": "{'id': 'mxj6andhgx10b6', 'title': '몽실 언니 읽기', 'subject': '독서', 'bookId': 'mxj6andh0xfjkd', 'finite': True, 'total': 300, 'initial': 0, 'tasks': 15, 'first': '2026-12-14'}"
+   "extra": "{'id': 'mxkzyy11k3gbvy', 'title': '몽실 언니 읽기', 'subject': '독서', 'bookId': 'mxkzyy111sin1b', 'finite': True, 'total': 300, 'initial': 0, 'tasks': 15, 'first': '2026-12-14'}"
   },
   {
    "name": "책장 카드가 읽는 중에 보임",
@@ -88,7 +88,7 @@
   {
    "name": "책 상세에 진도",
    "ok": true,
-   "extra": "몽실 언니\n✕\n몽실 언니\n읽는 중\n하민\n동화\n\n권정생 · 창비 · ISBN 9788936401092\n\n0 / 300쪽 · 0%\n\n목표일 1월 1일까지 · 월·화·수·목·금요일 · 다음 12월 14일 1–20쪽\n\n읽은"
+   "extra": "몽실 언니\n✕\n몽실 언니\n읽는 중\n하민\n동화\n\n권정생 · 창비 · ISBN 9788936401092\n\n0 / 300쪽 · 0%\n\n목표일 1월 2일까지 · 월·화·수·목·금요일 · 다음 12월 14일 1–20쪽\n\n읽은"
   },
   {
    "name": "마지막 쪽 기록됨",
@@ -108,7 +108,7 @@
   {
    "name": "상세 진도 40/300",
    "ok": true,
-   "extra": "몽실 언니\n✕\n몽실 언니\n읽는 중\n하민\n동화\n\n권정생 · 창비 · ISBN 9788936401092\n\n40 / 300쪽 · 13%\n\n목표일 1월 1일까지 · 월·화·수·목·금요일 · 다음 12월 14일 41–60쪽\n\n읽은 데까지 기록\n독서 계획 고치기\n완독으로\n독후활동 남기기\n책 고치기"
+   "extra": "몽실 언니\n✕\n몽실 언니\n읽는 중\n하민\n동화\n\n권정생 · 창비 · ISBN 9788936401092\n\n40 / 300쪽 · 13%\n\n목표일 1월 2일까지 · 월·화·수·목·금요일 · 다음 12월 14일 41–60쪽\n\n읽은 데까지 기록\n독서 계획 고치기\n완독으로\n독후활동 남기기\n책 고치기"
   },
   {
    "name": "독서 계획 시트에 방식·요일",
@@ -118,7 +118,7 @@
   {
    "name": "완독 처리(진도 100%)",
    "ok": true,
-   "extra": "{'status': '완독', 'lastPage': 300, 'finished': True, 'courseStatus': '완료', 'notes': ['『몽실 언니』 완독'], 'ids': ['mxj6ari1ag5zo5']}"
+   "extra": "{'status': '완독', 'lastPage': 300, 'finished': True, 'courseStatus': '완료', 'notes': ['『몽실 언니』 완독'], 'ids': ['mxkzz24paoo9er']}"
   },
   {
    "name": "연결된 계획도 완료",
@@ -183,7 +183,7 @@
   {
    "name": "표지 사진이 mj_photos 참조로 저장됨",
    "ok": true,
-   "extra": "p:mxj6avt3lm"
+   "extra": "p:mxkzz6fpeb"
   },
   {
    "name": "책장에 올린 표지가 보임",
@@ -253,7 +253,7 @@
   {
    "name": "아이 홈에 책 읽기 학습",
    "ok": true,
-   "extra": "자람교실 · 12월 12일 (토)\n하민의 오늘\n\n작은 한 걸음도 배움이에요. 차근차근 해볼까요?\n\n마음이와 자람이가 응원해요.\n\n오늘 학습\n1\n완료\n1\n도움 요청\n0\n오늘의 학습\n+ 개인 학습 추가\n오늘의 배움\n12월 12일 (토)\n1/1 완료\n✓\n몽실 언니 읽기\n독서 · 1–40쪽 · 자람책장 기록 · 25분\n완료\n⋯\n↑\n↓\n자람책장\n\n책과 함께 자라는 "
+   "extra": "자람교실 · 12월 13일 (일)\n하민의 오늘\n\n작은 한 걸음도 배움이에요. 차근차근 해볼까요?\n\n마음이와 자람이가 응원해요.\n\n오늘 학습\n1\n완료\n1\n도움 요청\n0\n오늘의 학습\n+ 개인 학습 추가\n오늘의 배움\n12월 13일 (일)\n1/1 완료\n✓\n몽실 언니 읽기\n독서 · 1–40쪽 · 자람책장 기록 · 25분\n채점 요청하기\n완료\n⋯\n↑\n↓\n자람책장\n\n책과"
   },
   {
    "name": "아이 책장에 자기 책 + 가족 공용",
@@ -329,7 +329,7 @@
    "rows": 5
   }
  },
- "family": "MJ-WENY-5TYC",
+ "family": "MJ-ESPK-TN4G",
  "searches": [
   "몽실언니",
   "9788936401092",

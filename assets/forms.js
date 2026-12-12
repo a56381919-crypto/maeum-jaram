@@ -288,7 +288,15 @@ FORMS.record = f => runForm(f, async (fd) => {
 
 FORMS.request = f => runForm(f, async (fd) => {
   const t = S.tasks.find(x => x.id === f.dataset.id); need(t, '학습을 찾지 못했어요.');
-  S.requests.push({ id: UID(), u: Date.now(), child: t.child, title: taskName(t), kind: val(fd, 'kind'), text: need(val(fd, 'text'), '부모님께 남길 내용을 적어 주세요.'), date: TODAY(), closed: false, reply: '' });
+  const kind = val(fd, 'kind');
+  const text = need(val(fd, 'text'), '부모님께 남길 내용을 적어 주세요.');
+  if (kind === '채점 요청') {
+    requestGrade(t, { note: text, totalQ: num(fd, 'totalQ') || t.totalQ });
+    toast('자람교무실에 채점을 요청했어요.');
+    save();
+    return;
+  }
+  S.requests.push({ id: UID(), u: Date.now(), child: t.child, title: taskName(t), kind, text, date: TODAY(), closed: false, reply: '', taskId: t.id });
   toast('자람교무실에 도움을 요청했어요.');
   save();
 });
@@ -586,7 +594,7 @@ function recordSheet(t) {
     fld(`실제로 한 분량 (${unit})`, 'actual', t.actual || planned, 'number', 'min="0" max="10000" step="1"') +
     fld('학습 시간 (분, 선택)', 'minutes', t.minutes || '', 'number', 'min="0" max="600" step="5"') +
     picF('인증 사진 (선택)') +
-    `<div class="pills"><button type="button" class="sm soft" data-a="request" data-id="${E(t.id)}">질문 · 도움 요청</button>${p && p.link ? `<a class="chip line" href="${E(p.link)}" target="_blank" rel="noopener">교재 열기 ↗</a>` : ''}</div>` +
+    `<div class="pills"><button type="button" class="sm soft" data-a="request" data-id="${E(t.id)}">질문 · 도움 요청</button>${t.gradeStatus === 'done' ? `<button type="button" class="sm" data-a="gradeResult" data-id="${E(t.id)}">채점 결과 보기</button>` : (t.status === 'done' ? (isParent() ? `<button type="button" class="sm primary" data-a="gradeForm" data-id="${E(t.id)}">${t.gradeStatus === 'requested' ? '채점하기' : '채점'}</button>` : `<button type="button" class="sm primary" data-a="gradeAsk" data-id="${E(t.id)}">채점 요청</button>`) : '')}${p && p.link ? `<a class="chip line" href="${E(p.link)}" target="_blank" rel="noopener">교재 열기 ↗</a>` : ''}</div>` +
     (t.started ? `<small class="muted">시작 ${new Date(t.started).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</small>` : '') +
     `<p class="note">체크 한 번으로도 완료할 수 있어요. 일부만 했거나 인증 사진·학습 시간을 남기고 싶을 때만 여기에서 적어 주세요.</p>`,
     '기록 저장', 'record', {
@@ -1245,8 +1253,8 @@ FORMS.bookReview = f => runForm(f, async (fd) => {
 });
 
 /* ---------- 교육 목표 ---------- */
-function parentOnly(fn) {
-  if (!isParent()) { toast('교육 목표는 부모님(자람교무실)만 만들고 고칠 수 있어요.'); return; }
+function parentOnly(fn, msg) {
+  if (!isParent()) { toast(msg || '교육 목표는 부모님(자람교무실)만 만들고 고칠 수 있어요.'); return; }
   fn();
 }
 function goalSelectOptions(child, current) {
@@ -1311,6 +1319,7 @@ FORMS.goal = f => runForm(f, async (fd) => {
 function goalDetailSheet(g) {
   if (!g) return;
   const st = goalStats(g), d = goalDday(g), cs = goalCourses(g);
+  const exs = S.exams.filter(e => e.goalId === g.id && mine(e.child)).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
   const rows = cs.length ? cs.map(p => {
     const s = courseStats(p, g.end);
     return `<div class="row"><div style="flex:1">
@@ -1327,6 +1336,12 @@ function goalDetailSheet(g) {
     <div class="goal-foot" style="margin-top:12px"><small>목표 달성 진행률</small><b>${st.pct}%${st.total ? ` · ${st.done} / ${st.total}` : ''}</b></div>
     ${bar(st.done, st.total, st.pct >= 100 ? 'sage' : '')}
     <section class="section">${sectionHead(`연결된 교재·활동 ${cs.length}`)}<div class="card" style="box-shadow:none">${rows}</div></section>
+    <section class="section">${sectionHead(`시험 결과 ${exs.length}`, isParent() ? btn('+ 시험 결과', 'examGoal', g.id, 'sm') : '')}
+      <div class="card" style="box-shadow:none">${exs.length ? exs.map(e => `<div class="row"><div style="flex:1;min-width:0">
+        ${chip(e.kind, 'butter')}${chip(kidName(e.child), 'line')}
+        <b style="display:block;margin-top:2px">${E(e.title)}</b>
+        <p class="muted">${E([fmtMD(e.date), examScoreText(e), e.wrongNums ? '오답 ' + e.wrongNums : ''].filter(Boolean).join(' · '))}</p>
+      </div><div class="actions">${btn('자세히', 'examDetail', e.id, 'sm ghost')}</div></div>`).join('') : emptyBox(isParent() ? '이 목표의 시험 결과를 남겨 진행을 함께 볼 수 있어요.' : '아직 시험 결과가 없어요.')}</div></section>
     ${isParent() ? `<div class="pills">${btn('+ 기존 교재 연결', 'goalLink', g.id, 'primary')}${btn('+ 새 교재 만들기', 'goalNewCourse', g.id, 'soft')}${btn('목표 고치기', 'goalForm', g.id)}</div>
     <div class="pills">${btn('이 목표 복제', 'goalCopy', g.id, '')}${btn('목표 삭제', 'goalDelete', g.id, 'danger sm')}</div>`
       : `<p class="note" style="margin-top:12px">목표 추가·수정·삭제·복제는 부모님(자람교무실)만 할 수 있어요. 오늘의 학습을 체크하면 진행률이 올라가요.</p>`}`);
@@ -1498,6 +1513,283 @@ FORMS.goalTemplate = f => runForm(f, async (fd) => {
   return 'keep';
 });
 
+/* ---------- 학습 평가 — 채점 요청·채점·복습 ---------- */
+function gradeAskSheet(t) {
+  if (!t) return;
+  const p = courseOf(t.course);
+  formSheet('채점 요청',
+    `<p class="muted" style="font-size:13px">${E(taskTitle(t))} · ${E(fmtMD(t.date))}${p ? ' · ' + E(p.subject) : ''}</p>` +
+    fld('전체 문제 수 (선택)', 'totalQ', t.totalQ || '', 'number', 'min="1" max="1000" step="1" inputmode="numeric" placeholder="예: 20"') +
+    areaF('부모님께 남길 말 (선택)', 'note', '') +
+    `<p class="note">채점을 요청하면 자람교무실의 채점 대기 목록에 바로 보여요. 정답 수는 부모님이 채점하면서 적어 주세요.</p>`,
+    '채점 요청 보내기', 'gradeAsk', { onMount: d => { d.querySelector('form').dataset.id = t.id; } });
+}
+FORMS.gradeAsk = f => runForm(f, async (fd) => {
+  const t = S.tasks.find(x => x.id === f.dataset.id); need(t, '학습을 찾지 못했어요.');
+  need(!t.reviewOf, '복습은 채점 요청 없이 바로 기록해요.');
+  const q = num(fd, 'totalQ');
+  if (q) need(q >= 1, '전체 문제 수를 1 이상으로 적어 주세요.');
+  requestGrade(t, { totalQ: q || t.totalQ, note: val(fd, 'note') });
+  toast('자람교무실에 채점을 요청했어요.');
+  save();
+});
+
+/* 복습 배정 칸 — '배정 안 함 / 오답이 있을 때만 / 항상'과 복습 방식(내일·1·3·7일·직접)을 서로 맞춰 준다 */
+function wireReviewFields(d) {
+  const f = d.querySelector('form'); if (!f) return;
+  const whenSel = f.elements.reviewWhen, modeSel = f.elements.reviewMode;
+  const box = d.querySelector('#revCustom'), hint = d.querySelector('#reviewHint');
+  if (!whenSel || !modeSel) return;
+  const paint = () => {
+    const when = whenSel.value, mode = modeSel.value;
+    const show = when !== 'none';
+    const modeLabel = modeSel.closest('label');
+    if (modeLabel) modeLabel.style.display = show ? '' : 'none';
+    if (box) box.style.display = show && mode === 'custom' ? '' : 'none';
+    if (hint) hint.textContent = !show ? '복습 일정을 배정하지 않아요.'
+      : when === 'auto' ? '오답 번호가 있을 때만 복습을 배정해요.'
+        : '오답이 없어도 복습을 배정해요.';
+  };
+  f.addEventListener('change', paint);
+  paint();
+}
+function wireGradeSheet(d) {
+  const f = d.querySelector('form'); if (!f) return;
+  const pct = d.querySelector('#gradePct');
+  const paint = () => {
+    if (!pct) return;
+    const c = Number(f.elements.correct.value) || 0, n = Number(f.elements.totalQ.value) || 0;
+    pct.textContent = n > 0 ? `정답률 ${pctOf(c, n)}% · ${c} / ${n}문제` : '전체 문제 수를 적으면 정답률을 바로 계산해요.';
+  };
+  ['correct', 'totalQ'].forEach(n => f.elements[n] && f.elements[n].addEventListener('input', paint));
+  paint();
+  wireReviewFields(d);
+}
+function gradeFormSheet(t) {
+  if (!t) return;
+  const p = courseOf(t.course);
+  const graded = t.gradeStatus === 'done';
+  const plan = t.reviewPlan || null;
+  const planDates = (plan && Array.isArray(plan.dates) && plan.dates.length) ? plan.dates : [addD(TODAY(), 1), addD(TODAY(), 3), addD(TODAY(), 7)];
+  formSheet(graded ? '채점 기록 고치기' : '채점하기',
+    `<p class="muted" style="font-size:13px">${E(kidName(t.child))} · ${E(taskTitle(t))} · ${E(fmtMD(t.date))}${p ? ' · 계획 ' + E(descOf(t) || '-') : ''}</p>` +
+    `<div class="cols">${fld('정답 수', 'correct', graded ? t.correct : '', 'number', 'min="0" max="1000" step="1" inputmode="numeric" required')}${fld('전체 문제 수', 'totalQ', graded ? t.totalQ : (t.totalQ || ''), 'number', 'min="1" max="1000" step="1" inputmode="numeric" required')}</div>` +
+    `<p class="note" id="gradePct" aria-live="polite"></p>` +
+    fld('오답 번호 (쉼표로 구분)', 'wrongNums', graded ? t.wrongNums : '', 'text', 'placeholder="예: 3, 7, 12" inputmode="numeric"') +
+    picF('오답 사진 (선택)') +
+    (t.gradePhoto ? `<div>${photoTag(t.gradePhoto, 'shot', '오답 사진')}</div>` : '') +
+    areaF('부모 피드백 (격려·보완점)', 'feedback', graded ? t.feedback : '') +
+    `<fieldset><legend>복습 일정</legend>
+      ${selF('배정', 'reviewWhen', REVIEW_WHEN, (plan && plan.when) || 'auto')}
+      ${selF('복습 방식', 'reviewMode', REVIEW_MODES, (plan && plan.mode) || 'spaced')}
+      <div id="revCustom" style="display:grid;gap:8px;margin-top:8px">
+        <div class="cols">${fld('1차 복습', 'revDate1', planDates[0] || addD(TODAY(), 1), 'date')}${fld('2차 복습 (선택)', 'revDate2', planDates[1] || addD(TODAY(), 3), 'date')}</div>
+        ${fld('3차 복습 (선택)', 'revDate3', planDates[2] || '', 'date')}
+      </div>
+      <small class="muted" id="reviewHint"></small></fieldset>` +
+    `<p class="note">복습은 그 아이의 오늘의 학습과 시간표에 원본 교재명·오답 번호와 함께 자동으로 들어가요.</p>` +
+    (graded ? `<div class="dialog-foot" style="justify-content:flex-start"><button type="button" class="danger sm" data-a="gradeClear" data-id="${E(t.id)}">채점 기록 지우기</button></div>` : ''),
+    graded ? '채점 기록 저장' : '채점 완료', 'grade', {
+      onMount: d => { d.querySelector('form').dataset.id = t.id; wireGradeSheet(d); }
+    });
+}
+FORMS.grade = f => runForm(f, async (fd) => {
+  if (!isParent()) throw new Error('채점은 부모님(자람교무실)만 할 수 있어요.');
+  const t = S.tasks.find(x => x.id === f.dataset.id); need(t, '학습을 찾지 못했어요.');
+  const totalQ = num(fd, 'totalQ'), correct = num(fd, 'correct');
+  need(totalQ >= 1, '전체 문제 수를 1 이상으로 적어 주세요.');
+  need(correct >= 0 && correct <= totalQ, '정답 수는 0부터 전체 문제 수 사이로 적어 주세요.');
+  const wrongNums = cleanWrongNums(val(fd, 'wrongNums'));
+  const picked = fd.get('photo');
+  const photo = (picked && picked.size) ? await storePhoto(await compressPhoto(picked)) : (t.gradePhoto || '');
+  const when = val(fd, 'reviewWhen') || 'auto', mode = val(fd, 'reviewMode') || 'spaced';
+  const dates = [val(fd, 'revDate1'), val(fd, 'revDate2'), val(fd, 'revDate3')].filter(Boolean);
+  const useReview = when === 'always' || (when === 'auto' && !!wrongNums);
+  if (useReview && mode === 'custom') need(reviewDatesFor('custom', dates).length, '복습 날짜는 오늘 이후로 하나 이상 골라 주세요.');
+  Object.assign(t, {
+    gradeStatus: 'done', correct, totalQ, wrongNums, gradePhoto: photo,
+    feedback: val(fd, 'feedback'), gradedAt: TODAY(), u: Date.now()
+  });
+  t.reviewPlan = useReview ? { when, mode, dates: reviewDatesFor(mode, dates) } : { when: 'none', mode: '', dates: [] };
+  S.requests.filter(r => r.taskId === t.id && !r.closed).forEach(r => {
+    r.closed = true; r.reply = t.feedback || '채점을 마쳤어요.'; r.u = Date.now();
+  });
+  const made = useReview ? assignReview({ kind: 'grade', id: t.id, child: t.child, title: taskTitle(t), wrongNums, mode, dates }) : [];
+  toast(made.length ? `채점을 마치고 복습 ${made.length}일을 배정했어요.` : '채점을 마쳤어요. 수고한 아이를 안아 주세요.');
+  save();
+});
+
+/* 채점 결과 — 아이도 오답·피드백·복습 상태를 볼 수 있다(고치기는 부모님만) */
+function gradeResultSheet(t) {
+  if (!t) return;
+  const rv = reviewState('grade', t.id), pct = gradePct(t);
+  openSheet('채점 결과', `<div class="chips-row">${chip(kidName(t.child), 'line')}${chip('채점 완료', 'sage')}${rv.n ? chip(rv.all ? '복습 완료' : `복습 ${rv.done}/${rv.n}`, rv.all ? 'sage' : 'butter') : chip('복습 없음', 'line')}</div>
+    <h3 style="margin-top:6px">${E(taskTitle(t))}</h3>
+    <p class="muted" style="font-size:13px">${E(fmtKR(t.gradedAt || t.date))} 채점 · 계획 ${E(descOf(t) || '-')}</p>
+    <div class="goal-foot" style="margin-top:10px"><small>정답 · 정답률</small><b>${t.correct} / ${t.totalQ} · ${pct}%</b></div>
+    ${bar(t.correct, t.totalQ, pct >= 80 ? 'sage' : 'butter')}
+    <p style="margin-top:8px"><b>오답 번호</b> ${t.wrongNums ? E(t.wrongNums) : '오답 없이 다 맞았어요'}</p>
+    ${t.gradePhoto ? photoTag(t.gradePhoto, 'shot', '오답 사진') : ''}
+    ${t.feedback ? `<p class="note" style="margin-top:10px">💬 ${E(t.feedback)}</p>` : `<p class="muted" style="margin-top:8px;font-size:13px">아직 부모님 피드백이 없어요.</p>`}
+    ${rv.n ? `<div class="card" style="box-shadow:none;margin-top:10px">${rv.list.map(x => `<div class="row"><div><b>${E(fmtMD(x.date))} 복습</b>
+      <p class="muted">${E(x.reviewDone ? '복습 완료' + (reviewAtLabel(x) ? ' · ' + reviewAtLabel(x) : '') : '아직 안 했어요')}${x.reviewMemo ? ' · ' + E(x.reviewMemo) : ''}</p></div></div>`).join('')}</div>` : ''}
+    <div class="pills" style="margin-top:12px">${isParent() ? btn('채점 기록 고치기', 'gradeForm', t.id, 'primary') : ''}${rv.n ? btn('시간표에서 보기', 'goto', 2, 'sm') : ''}</div>`);
+}
+
+/* 복습 완료 기록 — 완료 시각과 복습 메모 남기기 */
+function reviewSheet(t) {
+  if (!t) return;
+  formSheet(t.reviewDone ? '복습 기록 고치기' : '복습 완료 기록',
+    `<p class="muted" style="font-size:13px">${E(kidName(t.child))} · ${E(t.reviewTitle || t.label)}${t.reviewNums ? ` · 오답 ${E(t.reviewNums)}` : ''} · ${E(fmtKR(t.date))}</p>` +
+    selF('복습 상태', 'done', [['1', '복습 완료'], ['0', '아직 안 함']], t.reviewDone ? '1' : '0') +
+    areaF('복습 메모 (어떻게 다시 풀었나요?)', 'memo', t.reviewMemo || '') +
+    `<p class="note">복습을 마치면 완료한 시각이 함께 남고, 채점·시험 이력에서도 복습 완료를 확인할 수 있어요.</p>`,
+    '저장', 'review', {
+      onMount: d => {
+        const f = d.querySelector('form'); f.dataset.id = t.id;
+      }
+    });
+}
+FORMS.review = f => runForm(f, async (fd) => {
+  const t = S.tasks.find(x => x.id === f.dataset.id); need(t, '복습 일정을 찾지 못했어요.');
+  const done = val(fd, 'done') === '1';
+  if (done) completeReview(t, val(fd, 'memo'));
+  else {
+    undotask(t);
+    t.reviewDone = 0; t.reviewAt = ''; t.reviewMemo = val(fd, 'memo'); t.u = Date.now();
+  }
+  toast(done ? '복습 완료로 기록했어요.' : '복습을 아직 안 한 것으로 되돌렸어요.');
+  save();
+});
+
+/* ---------- 시험 결과 ---------- */
+function wireExamSheet(d) {
+  const f = d.querySelector('form'); if (!f) return;
+  const pct = d.querySelector('#examPct');
+  const countBox = d.querySelector('#countBox'), scoreBox = d.querySelector('#scoreBox');
+  const paint = () => {
+    const scoreMode = f.elements.mode.value === 'score';
+    if (countBox) countBox.style.display = scoreMode ? 'none' : '';
+    if (scoreBox) scoreBox.style.display = scoreMode ? '' : 'none';
+    if (!pct) return;
+    if (scoreMode) {
+      const s = Number(f.elements.score.value) || 0, m = Number(f.elements.scoreMax.value) || 100;
+      pct.textContent = m > 0 ? `성적 ${pctOf(s, m)}% · ${s} / ${m}점` : '만점을 1 이상으로 적어 주세요.';
+    } else {
+      const c = Number(f.elements.correct.value) || 0, n = Number(f.elements.totalQ.value) || 0;
+      pct.textContent = n > 0 ? `정답률 ${pctOf(c, n)}% · ${c} / ${n}문제` : '정답 수와 전체 문제 수를 적으면 정답률을 바로 계산해요.';
+    }
+  };
+  ['mode', 'correct', 'totalQ', 'score', 'scoreMax'].forEach(n => f.elements[n] && f.elements[n].addEventListener('input', paint));
+  f.addEventListener('change', paint);
+  paint();
+  wireReviewFields(d);
+}
+function examFormSheet(id, preset = {}) {
+  const old = id ? examOf(id) : null;
+  const e = old || {
+    child: preset.child !== undefined ? preset.child : (UI.filter || S.kids[0]?.id || ''),
+    kind: preset.kind || '단원평가', title: '', date: preset.date || TODAY(), subject: preset.subject || '',
+    goalId: preset.goalId || '', mode: 'count', correct: '', totalQ: '', score: '', scoreMax: 100,
+    wrongNums: '', photo: '', feedback: '', memo: '', reviewPlan: null
+  };
+  const plan = e.reviewPlan || null;
+  const planDates = (plan && Array.isArray(plan.dates) && plan.dates.length) ? plan.dates : [addD(TODAY(), 1), addD(TODAY(), 3), addD(TODAY(), 7)];
+  formSheet(old ? '시험 결과 고치기' : '시험 결과 남기기',
+    selF('아이', 'child', people(true), e.child) +
+    selF('시험 구분', 'kind', EXAM_KINDS, examKindOf(e)) +
+    fld('시험명', 'title', e.title, 'text', 'maxlength="80" required placeholder="예: 2학기 중간 모의고사"') +
+    `<div class="cols">${fld('시험 날짜', 'date', e.date, 'date', 'required')}${fld('과목', 'subject', e.subject, 'text', 'maxlength="30" placeholder="예: 수학"')}</div>` +
+    selF('교육 목표 (선택)', 'goalId', goalSelectOptions(e.child, e.goalId), e.goalId || '') +
+    selF('점수 방식', 'mode', [['count', '정답 수 / 전체 문제 수'], ['score', '점수 / 만점']], e.mode) +
+    `<div class="cols" id="countBox">${fld('정답 수', 'correct', old ? e.correct : (e.correct ?? ''), 'number', 'min="0" max="1000" step="1" inputmode="numeric"')}${fld('전체 문제 수', 'totalQ', old ? e.totalQ : (e.totalQ ?? ''), 'number', 'min="1" max="1000" step="1" inputmode="numeric"')}</div>` +
+    `<div class="cols" id="scoreBox">${fld('점수', 'score', old ? e.score : (e.score ?? ''), 'number', 'min="0" max="1000" step="1" inputmode="numeric"')}${fld('만점', 'scoreMax', e.scoreMax || 100, 'number', 'min="1" max="1000" step="1"')}</div>` +
+    `<p class="note" id="examPct" aria-live="polite"></p>` +
+    fld('오답 번호 (쉼표로 구분)', 'wrongNums', e.wrongNums, 'text', 'placeholder="예: 2, 9, 15" inputmode="numeric"') +
+    picF('오답 사진 (선택)') +
+    (e.photo ? `<div>${photoTag(e.photo, 'shot', '오답 사진')}</div>` : '') +
+    areaF('부모 피드백 (격려·보완점)', 'feedback', e.feedback) +
+    areaF('메모 (선택)', 'memo', e.memo) +
+    `<fieldset><legend>복습 일정</legend>
+      ${selF('배정', 'reviewWhen', REVIEW_WHEN, (plan && plan.when) || 'auto')}
+      ${selF('복습 방식', 'reviewMode', REVIEW_MODES, (plan && plan.mode) || 'spaced')}
+      <div id="revCustom" style="display:grid;gap:8px;margin-top:8px">
+        <div class="cols">${fld('1차 복습', 'revDate1', planDates[0] || addD(TODAY(), 1), 'date')}${fld('2차 복습 (선택)', 'revDate2', planDates[1] || addD(TODAY(), 3), 'date')}</div>
+        ${fld('3차 복습 (선택)', 'revDate3', planDates[2] || '', 'date')}
+      </div>
+      <small class="muted" id="reviewHint"></small></fieldset>` +
+    (old ? `<div class="dialog-foot" style="justify-content:flex-start"><button type="button" class="danger sm" data-a="examDelete" data-id="${E(old.id)}">시험 결과 삭제</button></div>` : ''),
+    old ? '저장' : '시험 결과 등록', 'exam', {
+      onMount: d => {
+        const f = d.querySelector('form'); if (old) f.dataset.id = old.id;
+        const goalEl = f.elements.goalId;
+        const syncGoals = () => {
+          const cur = goalEl.value;
+          const list = goalSelectOptions(f.elements.child.value, cur);
+          goalEl.innerHTML = list.map(([v, t]) => `<option value="${E(v)}"${String(v) === String(cur) ? ' selected' : ''}>${E(t)}</option>`).join('');
+          goalEl.value = list.some(([v]) => String(v) === String(cur)) ? cur : '';
+        };
+        if (f.elements.child) f.elements.child.addEventListener('change', syncGoals);
+        syncGoals();
+        wireExamSheet(d);
+      }
+    });
+}
+FORMS.exam = f => runForm(f, async (fd) => {
+  if (!isParent()) throw new Error('시험 결과는 부모님(자람교무실)만 기록할 수 있어요.');
+  const old = f.dataset.id ? examOf(f.dataset.id) : null;
+  const mode = val(fd, 'mode') === 'score' ? 'score' : 'count';
+  const o = {
+    child: val(fd, 'child'),
+    kind: EXAM_KINDS.includes(val(fd, 'kind')) ? val(fd, 'kind') : '기타',
+    title: need(val(fd, 'title'), '시험명을 적어 주세요.'),
+    date: need(val(fd, 'date'), '시험 날짜를 골라 주세요.'),
+    subject: val(fd, 'subject'),
+    goalId: goalOf(val(fd, 'goalId')) ? val(fd, 'goalId') : '',
+    mode, wrongNums: cleanWrongNums(val(fd, 'wrongNums')),
+    feedback: val(fd, 'feedback'), memo: val(fd, 'memo'),
+    score: 0, scoreMax: Math.max(1, num(fd, 'scoreMax') || 100), correct: 0, totalQ: 0
+  };
+  if (mode === 'score') {
+    o.score = Math.max(0, num(fd, 'score'));
+    need(o.score <= o.scoreMax, `점수는 만점(${o.scoreMax}점)보다 클 수 없어요.`);
+  } else {
+    o.totalQ = num(fd, 'totalQ'); o.correct = num(fd, 'correct');
+    need(o.totalQ >= 1, '전체 문제 수를 1 이상으로 적어 주세요.');
+    need(o.correct >= 0 && o.correct <= o.totalQ, '정답 수는 0부터 전체 문제 수 사이로 적어 주세요.');
+  }
+  const picked = fd.get('photo');
+  o.photo = (picked && picked.size) ? await storePhoto(await compressPhoto(picked)) : (old ? old.photo : '');
+  let rec;
+  if (old) { Object.assign(old, o, { u: Date.now() }); rec = old; }
+  else { rec = { id: UID(), u: Date.now(), ...o }; S.exams.push(rec); }
+  const when = val(fd, 'reviewWhen') || 'auto', rmode = val(fd, 'reviewMode') || 'spaced';
+  const rdates = [val(fd, 'revDate1'), val(fd, 'revDate2'), val(fd, 'revDate3')].filter(Boolean);
+  const useReview = when === 'always' || (when === 'auto' && !!o.wrongNums);
+  if (useReview && rmode === 'custom') need(reviewDatesFor('custom', rdates).length, '복습 날짜는 오늘 이후로 하나 이상 골라 주세요.');
+  rec.reviewPlan = useReview ? { when, mode: rmode, dates: reviewDatesFor(rmode, rdates) } : { when: 'none', mode: '', dates: [] };
+  const made = useReview ? assignReview({ kind: 'exam', id: rec.id, child: rec.child, title: rec.title, wrongNums: rec.wrongNums, mode: rmode, dates: rdates }) : [];
+  toast(made.length ? `시험 결과를 남기고 복습 ${made.length}일을 배정했어요.` : '시험 결과를 남겼어요.');
+  save();
+  examDetailSheet(rec);
+  return 'keep';
+});
+function examDetailSheet(e) {
+  if (!e) return;
+  const rv = reviewState('exam', e.id), pr = examProgress(e), g = e.goalId ? goalOf(e.goalId) : null;
+  openSheet(e.title, `<div class="chips-row">${chip(e.kind, 'butter')}${chip(kidName(e.child), 'line')}${e.subject ? chip(e.subject, 'place') : ''}${g ? chip('🎯 ' + g.title, 'goal') : ''}${rv.n ? chip(rv.all ? '복습 완료' : `복습 ${rv.done}/${rv.n}`, rv.all ? 'sage' : 'line') : ''}</div>
+    <p class="muted" style="font-size:13px;margin-top:4px">${E(fmtKR(e.date))}</p>
+    <div class="goal-foot" style="margin-top:10px"><small>${e.mode === 'score' ? '점수' : '정답'}</small><b>${E(examScoreText(e).replace(/ \(\d+%\)$/, ''))} · ${examPct(e)}%</b></div>
+    ${bar(pr.n, pr.d, examPct(e) >= 80 ? 'sage' : 'butter')}
+    <p style="margin-top:8px"><b>오답 번호</b> ${e.wrongNums ? E(e.wrongNums) : '오답 없이 다 맞았어요'}</p>
+    ${e.photo ? photoTag(e.photo, 'shot', '오답 사진') : ''}
+    ${e.feedback ? `<p class="note" style="margin-top:10px">💬 ${E(e.feedback)}</p>` : ''}
+    ${e.memo ? `<p class="muted" style="font-size:13px;margin-top:8px">${E(e.memo)}</p>` : ''}
+    ${rv.n ? `<div class="card" style="box-shadow:none;margin-top:10px">${rv.list.map(x => `<div class="row"><div><b>${E(fmtMD(x.date))} 복습</b>
+      <p class="muted">${E(x.reviewDone ? '복습 완료' + (reviewAtLabel(x) ? ' · ' + reviewAtLabel(x) : '') : '아직 안 했어요')}${x.reviewMemo ? ' · ' + E(x.reviewMemo) : ''}</p></div></div>`).join('')}</div>` : ''}
+    <div class="pills" style="margin-top:14px">${isParent() ? btn('시험 결과 고치기', 'examForm', e.id, 'primary') : ''}${isParent() ? btn('시험 결과 삭제', 'examDelete', e.id, 'danger sm') : ''}</div>`);
+}
+
 /* ---------- 관리 메뉴·설정 ---------- */
 function courseMenuSheet(p) {
   const pending = tasksOf(p).filter(t => t.status !== 'done').length;
@@ -1657,14 +1949,43 @@ const ACTIONS = {
   archive: id => { const p = courseOf(id); p.status = p.status === '완료' ? '진행 중' : '완료'; p.u = Date.now(); closeSheet(); toast(p.status === '완료' ? '완료로 보관했어요.' : '진행 중으로 되돌렸어요.'); save(); },
   removeCourse: id => { const p = courseOf(id); if (!p) return; confirmDialog('교재를 지울까요?', `「${p.title}」의 일정과 학습 기록이 함께 지워져요. 되돌릴 수 없어요.`, '지우기', () => { const bk = p.bookId ? bookOf(p.bookId) : null; removeRec('courses', id); S.tasks = S.tasks.filter(t => t.course !== id); if (bk) { bk.courseId = ''; bk.u = Date.now(); } toast('교재를 지웠어요.'); save(); }, true); },
   taskEdit: id => taskEditSheet(S.tasks.find(t => t.id === id)),
-  record: id => recordSheet(S.tasks.find(t => t.id === id)),
+  record: id => { const t = S.tasks.find(x => x.id === id); if (t && t.reviewOf) return reviewSheet(t); recordSheet(t); },
   request: id => requestSheet(S.tasks.find(x => x.id === id)),
+  /* ---- 학습 평가 · 복습 ---- */
+  gradeAsk: id => gradeAskSheet(S.tasks.find(t => t.id === id)),
+  gradeForm: id => parentOnly(() => gradeFormSheet(S.tasks.find(t => t.id === id)), '채점은 부모님(자람교무실)만 할 수 있어요.'),
+  gradeResult: id => gradeResultSheet(S.tasks.find(t => t.id === id)),
+  gradeClear: id => parentOnly(() => {
+    const t = S.tasks.find(x => x.id === id); if (!t) return;
+    confirmDialog('채점 기록을 지울까요?', '채점 결과·오답·피드백이 지워져요. 아직 하지 않은 복습 일정도 함께 사라지고, 이미 남긴 복습 기록은 그대로 남아요.', '지우기', () => {
+      Object.assign(t, { gradeStatus: '', correct: 0, totalQ: 0, wrongNums: '', gradePhoto: '', feedback: '', gradedAt: '', gradeReqAt: 0, reviewPlan: null, u: Date.now() });
+      S.tasks.filter(x => x.reviewOf === `grade:${t.id}` && !x.reviewDone).forEach(x => removeRec('tasks', x.id));
+      closeSheet(); toast('채점 기록을 지웠어요.'); save();
+    }, true);
+  }, '채점 기록은 부모님(자람교무실)만 지울 수 있어요.'),
+  /* ---- 시험 결과 ---- */
+  examForm: id => parentOnly(() => examFormSheet(id), '시험 결과는 부모님(자람교무실)만 기록할 수 있어요.'),
+  examGoal: id => parentOnly(() => { const g = goalOf(id); examFormSheet('', { goalId: id, child: g ? g.child : '' }); }, '시험 결과는 부모님(자람교무실)만 기록할 수 있어요.'),
+  examDetail: id => examDetailSheet(examOf(id)),
+  examDelete: id => parentOnly(() => {
+    const e = examOf(id); if (!e) return;
+    const rv = reviewState('exam', e.id);
+    confirmDialog('시험 결과를 지울까요?', `「${e.title}」 결과를 지워요.${rv.n ? ' 아직 하지 않은 복습 일정도 함께 사라져요.' : ''}`, '지우기', () => {
+      S.tasks.filter(x => x.reviewOf === `exam:${e.id}` && !x.reviewDone).forEach(x => removeRec('tasks', x.id));
+      removeRec('exams', id);
+      closeSheet(); toast('시험 결과를 지웠어요.'); save();
+    }, true);
+  }, '시험 결과는 부모님(자람교무실)만 지울 수 있어요.'),
   start: id => { const t = S.tasks.find(x => x.id === id); t.started = Date.now(); t.u = Date.now(); toast('학습 시작! 화이팅이에요.'); save({ keepScroll: true }); },
   /* 원터치 완료·완료 취소 */
   toggleDone: id => {
     const t = S.tasks.find(x => x.id === id); if (!t) return;
     const wasDone = t.status === 'done';
-    if (wasDone) { undotask(t); toast('완료를 취소했어요.'); }
+    if (wasDone) { undotask(t); toast(t.reviewOf ? '복습 완료를 취소했어요.' : '완료를 취소했어요.'); }
+    else if (t.reviewOf) {
+      completeReview(t);
+      toast('복습 완료로 기록했어요. 수고했어요!');
+    }
     else {
       completeTask(t);
       const bk = t.course ? bookOf(courseOf(t.course)?.bookId) : null;
@@ -1687,14 +2008,23 @@ const ACTIONS = {
   openBk: id => { UI.page = 'books'; UI.bkStatus = BOOK_STATUS.includes(id) ? id : '전체'; UI.bkQuery = ''; saveLocalOnly(); render({ keepScroll: false }); },
   requestDetail: id => {
     const r = S.requests.find(x => x.id === id); if (!r) return;
+    const t = r.taskId ? S.tasks.find(x => x.id === r.taskId) : null;
+    const grading = r.kind === '채점 요청' && t;
     openSheet(`${kidName(r.child)} · ${r.kind}`, `<h3>${E(r.title)}</h3><p style="margin:8px 0 4px">${E(r.text)}</p><small class="muted">${E(r.date)}</small>
-      <div class="pills" style="margin-top:14px">${btn('답 남기기', 'replyReq', r.id, 'primary sm')}${btn('확인 완료', 'closeReq', r.id, 'sm')}</div>`);
+      ${t && t.gradeStatus === 'done' ? `<p class="note" style="margin-top:10px">이미 채점을 마쳤어요 · 정답 ${t.correct}/${t.totalQ} · ${gradePct(t)}%</p>` : ''}
+      <div class="pills" style="margin-top:14px">${grading && t.gradeStatus !== 'done' && isParent() ? btn('채점하기', 'gradeForm', t.id, 'primary sm') : ''}
+      ${grading && t.gradeStatus === 'done' ? btn('채점 결과 보기', 'gradeResult', t.id, 'primary sm') : ''}
+      ${btn('답 남기기', 'replyReq', r.id, 'sm')}${btn('확인 완료', 'closeReq', r.id, 'sm')}</div>`);
   },
   replyReq: id => { const r = S.requests.find(x => x.id === id); if (r) replySheet(r); },
   closeReq: id => { const r = S.requests.find(x => x.id === id); if (r) { r.closed = true; r.u = Date.now(); closeSheet(); toast('확인했어요.'); save(); } },
   agendaDetail: key => {
     const [type, id] = key.split(':');
-    if (type === 'task') { const t = S.tasks.find(x => x.id === id); if (t) { const p = courseOf(t.course); openSheet('학습 자세히', `<article class="task">${`<div class="task-title">${E(taskName(t))}</div><div class="task-meta">${E([kidName(t.child), timeRange(t), placesOf(p).join('·'), descOf(t), taskMinLabel(t), t.status === 'done' ? '완료' : '예정'].filter(Boolean).join(' · '))}</div>`}</article><div class="pills" style="margin-top:12px">${isParent() ? btn('이날 학습 조정', 'taskEdit', t.id, 'sm') : btn('학습 기록', 'record', t.id, 'primary sm')}${btn('기록 보기', 'goto', 3, 'sm ghost')}</div>`); } }
+    if (type === 'task') { const t = S.tasks.find(x => x.id === id); if (t) { const p = courseOf(t.course);
+      const btns = t.reviewOf
+        ? btn(t.reviewDone ? '복습 기록 보기' : '복습 완료 기록', 'record', t.id, 'primary sm')
+        : (isParent() ? btn('이날 학습 조정', 'taskEdit', t.id, 'sm') + (t.status === 'done' ? btn(t.gradeStatus === 'done' ? '채점 기록' : '채점', 'gradeForm', t.id, 'sm soft') : '') : (t.gradeStatus === 'done' ? btn('채점 결과 보기', 'gradeResult', t.id, 'sm soft') : btn('학습 기록', 'record', t.id, 'primary sm')));
+      openSheet(t.reviewOf ? '복습 자세히' : '학습 자세히', `<article class="task"><div class="task-title">${E(taskName(t))}</div><div class="task-meta">${E([kidName(t.child), timeRange(t), t.reviewOf ? '' : placesOf(p).join('·'), taskDetail(t), taskMinLabel(t), t.reviewDone ? '복습 완료' : t.status === 'done' ? '완료' : '예정'].filter(Boolean).join(' · '))}</div>${t.reviewMemo ? `<p class="muted" style="font-size:13px;margin-top:6px">복습 메모 · ${E(t.reviewMemo)}</p>` : ''}</article><div class="pills" style="margin-top:12px">${btns}${t.reviewOf ? '' : btn('기록 보기', 'goto', 3, 'sm ghost')}</div>`); } }
     else { const e = S.events.find(x => x.id === id); if (e) openSheet('일정 자세히', `<h3>${E(e.title)}</h3><p class="muted">${E([fmtKR(e.date), timeRange(e), e.child ? kidName(e.child) : e.kind, e.note].filter(Boolean).join(' · '))}</p>${e.series ? `<p class="muted" style="font-size:13px">↻ ${E(repeatLabel(e))} 반복 · ${E(e.until)}까지</p>` : ''}<div class="pills" style="margin-top:12px">${isParent() ? btn('고치기', 'eventForm', e.id, 'sm') : ''}</div>`); }
   },
   eventForm: id => eventSheet(id),
