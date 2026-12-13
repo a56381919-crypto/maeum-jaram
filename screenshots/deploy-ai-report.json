@@ -1,0 +1,160 @@
+{
+ "step": [
+  {
+   "name": "배포된 /api/ai 가 살아 있음",
+   "ok": true,
+   "extra": "{'status': 200, 'body': {'ok': False, 'code': 'no_api_key', 'message': 'AI 자람교무실에 쓸 API 키가 아직 없어요. 교무실 AI 설정에서 이 기기 전용 키를 넣거나, 배포 설정의 GEMINI_API_KEY 를 넣어 주세요.', 'keySource': 'none'}}"
+  },
+  {
+   "name": "키가 없으면 배포 함수도 no_api_key 로 답함(가짜 답 없음)",
+   "ok": true,
+   "extra": "{'ok': False, 'code': 'no_api_key', 'message': 'AI 자람교무실에 쓸 API 키가 아직 없어요. 교무실 AI 설정에서 이 기기 전용 키를 넣거나, 배포 설정의 GEMINI_API_KEY 를 넣어 주세요.', 'keySource': 'none'}"
+  },
+  {
+   "name": "키 없음 안내에 설정 방법이 담김",
+   "ok": true,
+   "extra": "AI 자람교무실에 쓸 API 키가 아직 없어요. 교무실 AI 설정에서 이 기기 전용 키를 넣거나, 배포 설정의 GEMINI_API_KEY 를 넣어 주세요."
+  },
+  {
+   "name": "배포본 app.js 가 저장소와 같음(SHA-256)",
+   "ok": true,
+   "extra": "https://maeum-jaram.vercel.app/"
+  },
+  {
+   "name": "배포본 ai.js 가 저장소와 같음(SHA-256)",
+   "ok": true,
+   "extra": "['86688cc45db0', '86688cc45db0']"
+  },
+  {
+   "name": "배포본이 이번 단계 코드를 불러옴",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 부모 홈에 AI 자람교무실 카드",
+   "ok": true,
+   "extra": "자람교무실 · 12월 13일 (일)\n오늘도 자라는 아이들\n\n하민의 배움이 자라고 있어요.\n\n🔒\n자람교무실을 잠가 둘까요?\n부모님 PIN 네 자리를 정하면 아이는 교무실에 들어올 수 없어요.\nPIN 정하기\n오늘 학습\n"
+  },
+  {
+   "name": "배포본 홈에 6가지 AI 버튼",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 아이폰 홈 넘침 0",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 설정에 AI 키·사용량 안내",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 AI 폼에 무료 티어 안내·동의",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 미리보기(부모 확인 필요)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 적용: 새 교재가 교육과정에 생김",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "name": "배포본 적용 시트에 되돌리기",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 되돌리기: 적용 전과 동일",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 되돌리기 뒤 교재 수 그대로",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "배포본 리포트 미리보기",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 리포트 저장",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 성장기록에 AI 기록",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 아이 화면에 AI 카드 없음",
+   "ok": true,
+   "extra": "자람교실 · 12월 13일 (일)\n하민의 오늘\n\n작은 한 걸음도 배움이에요. 차근차근 해볼까요?\n\n마음이와 자람이가 응원해요.\n\n오늘 학습\n0\n완료\n0\n도움 요청\n0\n오늘의 학습\n"
+  },
+  {
+   "name": "배포본 아이는 ACTIONS.aiForm 차단",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 아이패드 홈 넘침 0",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 아이패드 AI 폼 넘침 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "점검용 AI 요청은 로컬 가짜 서버로만 감(서버 쓰기 없음)",
+   "ok": true,
+   "extra": "2"
+  },
+  {
+   "name": "배포본 콘솔 오류 0건",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "name": "배포본 페이지 오류 0건",
+   "ok": true,
+   "extra": "[]"
+  }
+ ],
+ "console": [],
+ "page_errors": [],
+ "shots": [
+  "screenshots/deploy-ai-home-iphone.png",
+  "screenshots/deploy-ai-settings-iphone.png",
+  "screenshots/deploy-ai-preview-iphone.png",
+  "screenshots/deploy-ai-applied-iphone.png",
+  "screenshots/deploy-ai-growth-iphone.png",
+  "screenshots/deploy-ai-child-iphone.png",
+  "screenshots/deploy-ai-home-ipad.png"
+ ],
+ "real_api": {
+  "status": 200,
+  "body": {
+   "ok": false,
+   "code": "no_api_key",
+   "message": "AI 자람교무실에 쓸 API 키가 아직 없어요. 교무실 AI 설정에서 이 기기 전용 키를 넣거나, 배포 설정의 GEMINI_API_KEY 를 넣어 주세요.",
+   "keySource": "none"
+  }
+ },
+ "console_errors": [],
+ "summary": {
+  "pass": 26,
+  "fail": 0,
+  "page_errors": []
+ }
+}

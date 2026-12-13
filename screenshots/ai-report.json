@@ -113,7 +113,7 @@
   {
    "name": "점검용 가족 준비",
    "ok": true,
-   "extra": "MJ-PYFU-DGK3"
+   "extra": "MJ-2SKW-YLAA"
   },
   {
    "name": "점검용 교재·오늘 학습 준비",
@@ -123,7 +123,7 @@
   {
    "name": "점검용 책장 책 준비",
    "ok": true,
-   "extra": "mxl2zyr0a056lu"
+   "extra": "mxl3kui03retrc"
   },
   {
    "name": "점검용 채점 기록(오답 3, 7) 준비",
@@ -687,7 +687,7 @@
   "screenshots/ai-applied-plan-ipad.png"
  ],
  "measures": {},
- "family": "MJ-PYFU-DGK3",
+ "family": "MJ-2SKW-YLAA",
  "console_errors": [],
  "summary": {
   "pass": 132,

@@ -532,7 +532,7 @@ function aiPreviewSheet() {
   const p = aiPreviewBody(d);
   openSheet(`AI 초안 · ${AI_TASK_LABEL[d.kind] || ''}`, `
     <div class="chips-row">${chip('부모 확인 필요', 'butter')}${chip(aiChildLabel(d.meta.child), 'line')}${d.model ? chip(d.model, 'line') : ''}</div>
-    <p class="muted" style="font-size:12.5px;margin-top:6px">쓸 항목만 남기고 <b>적용</b>을 누르면 실제 데이터에 반영돼요. 적용하면 바로 한 번 되돌릴 수 있어요.</p>
+    <p class="ai-guide">쓸 항목만 남기고 <b>적용</b>을 누르면 실제 데이터에 반영돼요. 적용하면 바로 한 번 되돌릴 수 있어요.</p>
     ${p.html}
     ${p.note ? `<p class="note" style="margin-top:10px">${E(p.note)}</p>` : ''}
     <p class="note" style="margin-top:8px">${AI_FREE_NOTICE}</p>
