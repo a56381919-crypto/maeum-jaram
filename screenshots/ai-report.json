@@ -1,0 +1,697 @@
+{
+ "step": [
+  {
+   "name": "api/ai.js 핸들러를 브라우저에서 실행할 수 있음",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "키가 없으면 no_api_key 로 안내(가짜 응답 없음)",
+   "ok": true,
+   "extra": "{'status': 200, 'json': {'ok': False, 'code': 'no_api_key', 'message': 'AI 자람교무실에 쓸 API 키가 아직 없어요. 교무실 AI 설정에서 이 기기 전용 키를 넣거나, 배포 설정의 GEMINI_API_KEY 를 넣어 주세요.', 'keySource': 'none'}}"
+  },
+  {
+   "name": "키가 없을 때 Gemini 는 부르지 않음",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "키 없음 안내 문구에 설정 방법이 담김",
+   "ok": true,
+   "extra": "AI 자람교무실에 쓸 API 키가 아직 없어요. 교무실 AI 설정에서 이 기기 전용 키를 넣거나, 배포 설정의 GEMINI_API_KEY 를 넣어 주세요."
+  },
+  {
+   "name": "GET 은 405 method_not_allowed",
+   "ok": true,
+   "extra": "{'status': 405, 'json': {'ok': False, 'code': 'method_not_allowed', 'message': 'POST 로만 부를 수 있어요.'}}"
+  },
+  {
+   "name": "OPTIONS 는 204",
+   "ok": true,
+   "extra": "{'status': 204, 'json': None}"
+  },
+  {
+   "name": "모르는 작업은 bad_task",
+   "ok": true,
+   "extra": "{'status': 400, 'json': {'ok': False, 'code': 'bad_task', 'message': '알 수 없는 AI 작업이에요.', 'tasks': ['toc', 'plan', 'worksheet', 'discussion', 'analysis', 'report']}}"
+  },
+  {
+   "name": "형식이 틀린 이 기기 키는 bad_api_key",
+   "ok": true,
+   "extra": "{'ok': False, 'code': 'bad_api_key', 'message': '이 기기 API 키 형식이 올바르지 않아요. 키를 다시 확인해 주세요.', 'keySource': 'device'}"
+  },
+  {
+   "name": "환경변수 키를 먼저 씀(keySource env)",
+   "ok": true,
+   "extra": "env"
+  },
+  {
+   "name": "Gemini 요청 URL 에 환경변수 키·모델 이름",
+   "ok": true,
+   "extra": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=env-key-0123456789abcdef"
+  },
+  {
+   "name": "Gemini 요청 본문에 JSON 스키마·시스템 지시",
+   "ok": true,
+   "extra": "['systemInstruction', 'contents', 'generationConfig']"
+  },
+  {
+   "name": "성공 응답에 data·model·usage",
+   "ok": true,
+   "extra": "{'promptTokens': 1200, 'outputTokens': 480}"
+  },
+  {
+   "name": "환경변수가 없으면 이 기기 키로 부름(keySource device)",
+   "ok": true,
+   "extra": "device"
+  },
+  {
+   "name": "문제 수만큼 문제를 돌려줌",
+   "ok": true,
+   "extra": "[{'no': 1, 'kind': '계산', 'question': '3단원 1번: 개념을 이용해 풀어 보세요.', 'answer': '3', 'explanation': '개념을 차근차근 계산해요.'}, {'no': 2, 'kind': '계산', 'question': '3단원 2번: 개념을 이용해 풀어 보세요.', 'answer': '6', 'explanation': '개념을 차근차근 계산해요.'}]"
+  },
+  {
+   "name": "사진은 inline_data 로 Gemini 에 전달",
+   "ok": true,
+   "extra": "[['text'], ['inline_data']]"
+  },
+  {
+   "name": "사진과 함께 목차 스키마 응답",
+   "ok": true,
+   "extra": "4"
+  },
+  {
+   "name": "```json 울타리가 있어도 JSON 을 읽음",
+   "ok": true,
+   "extra": "None"
+  },
+  {
+   "name": "Gemini 429 → quota",
+   "ok": true,
+   "extra": "{'ok': False, 'code': 'quota', 'status': 429, 'message': '무료 사용량이 잠시 넘었어요. 조금 뒤에 다시 시도해 주세요. (Resource has been exhausted)'}"
+  },
+  {
+   "name": "Gemini 400 → bad_api_key",
+   "ok": true,
+   "extra": "{'ok': False, 'code': 'bad_api_key', 'status': 400, 'message': 'API 키가 올바르지 않거나 이 모델을 쓸 수 없어요. 키를 다시 확인해 주세요. (API key not valid. Please pass a valid API key.)'}"
+  },
+  {
+   "name": "차단된 요청 → blocked",
+   "ok": true,
+   "extra": "{'ok': False, 'code': 'blocked', 'message': '이 내용으로는 AI가 답을 만들 수 없어요. 표현을 조금 바꿔 다시 시도해 주세요.'}"
+  },
+  {
+   "name": "빈 답 → bad_response",
+   "ok": true,
+   "extra": "{'ok': False, 'code': 'bad_response', 'message': 'AI가 빈 답을 보냈어요. 다시 시도해 주세요.'}"
+  },
+  {
+   "name": "JSON 이 아닌 답 → bad_response",
+   "ok": true,
+   "extra": "{'ok': False, 'code': 'bad_response', 'message': 'AI 답을 알아보지 못했어요. 다시 시도해 주세요.', 'raw': '죄송하지만 JSON으로 답할 수 없어요.'}"
+  },
+  {
+   "name": "점검용 가족 준비",
+   "ok": true,
+   "extra": "MJ-PYFU-DGK3"
+  },
+  {
+   "name": "점검용 교재·오늘 학습 준비",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "점검용 책장 책 준비",
+   "ok": true,
+   "extra": "mxl2zyr0a056lu"
+  },
+  {
+   "name": "점검용 채점 기록(오답 3, 7) 준비",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "부모 홈에 AI 자람교무실 카드",
+   "ok": true,
+   "extra": "자람교무실 · 12월 13일 (일)\n오늘도 자라는 아이들\n\n하민 · 지우의 배움이 자라고 있어요.\n\n오늘 학습\n1\n완료\n1\n확인 요청\n0\n채점 대기\n0\n🌱\n하민\n오늘 학습 완료\n1/1\n🌱\n지우\n오늘 학습 없음\n0/0"
+  },
+  {
+   "name": "부모 홈에 6가지 기능 버튼",
+   "ok": true,
+   "extra": "6"
+  },
+  {
+   "name": "부모 홈 AI 카드 넘침 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "설정에 AI 키·사용량 안내",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "AI 설정 시트: 이 기기 키 입력·무료 티어 안내",
+   "ok": true,
+   "extra": "AI 자람교무실 설정\n✕\n오늘 0/20회\n이 기기 키 저장됨\n\n무료 티어 이용 시 입력 내용이 Google 서비스 개선에 활용될 수 있어요. AI가 만든 결과는 부모가 확인한 뒤에만 적용돼요.\n\n이 기기 전용 Gemini API 키\n\n이 키는 이 브라우저(localStorage)에만 저장되고, 가족 기록·서버에는 담기지 않아요. 서버에 GEMINI_API_"
+  },
+  {
+   "name": "AI 폼에 무료 티어 데이터 학습 안내",
+   "ok": true,
+   "extra": "학습지·복습 문제\n✕\n학습지·복습 문제\n오늘 0/20회 · 남은 20회\n\nAI가 만든 초안은 바로 저장되지 않아요. 미리보기에서 확인하고 적용을 눌러야 반영돼요.\n\n아이\n하민\n지우\n범위·단원\n주제·개념 (선택)\n오답 번호 (선택)\n문제 수\n난이도\n기본\n쉬움\n조금 어려움\n부모 요청 (선택)\n무료 티어 이용 시 입력 내용이 Google 서비스 개선에 활용될 수"
+  },
+  {
+   "name": "처음에는 동의 체크가 비어 있음",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "동의 없이 보내면 요청하지 않고 안내",
+   "ok": true,
+   "extra": "무료 티어 안내를 확인하고 동의에 체크해 주세요."
+  },
+  {
+   "name": "동의하고 보내면 요청이 나감",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "동의 기록을 이 기기에 저장",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "목차 폼에 사진 칸·과목",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "사진 없이 보내면 안내",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "목차 미리보기: 4단원·쪽수·요약",
+   "ok": true,
+   "extra": "AI 초안 · 교재 목차 사진 인식\n✕\n부모 확인 필요\n하민\ngemini-3.5-flash-lite\n\n쓸 항목만 남기고 적용을 누르면 실제 데이터에 반영돼요. 적용하면 바로 한 번 되돌릴 수 있어요.\n\n교재 이름\n과목\n\n모두 네 단원, 140쪽 분량이에요. · 전체 152쪽 · 배움출판\n\n1단원 큰 수\n10~45쪽 · 36쪽 · 만·억 단위\n2단원 각도\n4"
+  },
+  {
+   "name": "목차 요청에 사진·과목이 담김",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "적용하면 교재 폼이 목차로 채워짐",
+   "ok": true,
+   "extra": "{'title': '초등 수학 4-1', 'subject': '수학', 'total': '140', 'memo': '1단원 큰 수 (10~45쪽)\\n2단원 각도 (46~79쪽)\\n3단원 곱셈과 나눗셈 (80~121쪽)\\n4단원 평면도형 (122~149쪽)'}"
+  },
+  {
+   "name": "교재 폼 메모에 단원 표",
+   "ok": true,
+   "extra": "1단원 큰 수 (10~45쪽)\n2단원 각도 (46~79쪽)\n3단원 곱셈과 나눗셈 (80~121쪽)\n4단원 평면도형 (122~149쪽)"
+  },
+  {
+   "name": "목차로 만든 교재가 저장됨",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "교육과정 폼: 기존 교재 고르기",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "교육과정 요청에 목표·기간·가용 시간·요일",
+   "ok": true,
+   "extra": "{'goal': '2월까지 수학 마치고 독해 늘리기', 'start': '2026-12-13', 'end': '2027-01-03', 'dailyMinutes': 90, 'days': [1, 2, 3, 4, 5]}"
+  },
+  {
+   "name": "교육과정 요청에 기존 교재 참조·남은 분량",
+   "ok": true,
+   "extra": "[{'ref': '교재1', 'subject': '수학', 'title': '검정고시 수학', 'unit': '쪽', 'remain': 19, 'end': '2027-01-12'}]"
+  },
+  {
+   "name": "요청 본문에 아이 실명이 없고 '아이'로 바뀜",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "교육과정 미리보기: 기존·새 교재 구분",
+   "ok": true,
+   "extra": "AI 초안 · 교육과정 설계\n✕\n부모 확인 필요\n하민\ngemini-3.5-flash-lite\n\n쓸 항목만 남기고 적용을 누르면 실제 데이터에 반영돼요. 적용하면 바로 한 번 되돌릴 수 있어요.\n\n기존 교재는 목표일에 맞춰 다시 나누고, 국어 독해를 새로 더했어요.\n\n1주차\n진도 적응 · 60분\n2주차\n복습과 확인 · 70분\n수학 · 검정고시 수학\n19쪽 ·"
+  },
+  {
+   "name": "미리보기: 주간 흐름·하루 분량",
+   "ok": true,
+   "extra": "AI 초안 · 교육과정 설계\n✕\n부모 확인 필요\n하민\ngemini-3.5-flash-lite\n\n쓸 항목만 남기고 적용을 누르면 실제 데이터에 반영돼요. 적용하면 바로 한 번 되돌릴 수 있어요.\n\n기존 교재는 목표일에 맞춰 다시 나누고, 국어 독해를 새로 더했어요.\n\n1주차\n진도 적응 · 60분\n2주차\n복습과 확인 · 70분\n수학 · 검정고시 수학\n19쪽 ·"
+  },
+  {
+   "name": "항목을 모두 빼면 적용하지 않고 안내",
+   "ok": true,
+   "extra": "적용할 계획을 하나 이상 골라 주세요."
+  },
+  {
+   "name": "적용: 새 교재가 실제 교육과정에 생김",
+   "ok": true,
+   "extra": "{'courses': 3, 'tasks': 71, 'newCourse': {'total': 40, 'end': '2027-01-03'}}"
+  },
+  {
+   "name": "적용: 기존 교재 일정이 목표일로 다시 짜임",
+   "ok": true,
+   "extra": "2027-01-03"
+  },
+  {
+   "name": "적용: 학습(태스크)이 함께 배정됨",
+   "ok": true,
+   "extra": "[60, 71]"
+  },
+  {
+   "name": "적용 결과에 되돌리기 버튼",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "되돌리기: 교재·학습이 적용 전과 똑같아짐",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "되돌리기는 1회만",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "되돌릴 것이 없으면 안내만",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "학습지 요청에 범위·주제·오답·문제 수",
+   "ok": true,
+   "extra": "{'childLabel': '아이', 'today': '2026-12-13', 'scope': '3단원 곱셈', 'topic': '받아올림', 'wrongNums': '3, 7', 'count': 3, 'level': '기본', 'note': ''}"
+  },
+  {
+   "name": "학습지 미리보기: 3문제·정답·해설",
+   "ok": true,
+   "extra": "AI 초안 · 학습지·복습 문제\n✕\n부모 확인 필요\n하민\ngemini-3.5-flash-lite\n\n쓸 항목만 남기고 적용을 누르면 실제 데이터에 반영돼요. 적용하면 바로 한 번 되돌릴 수 있어요.\n\n학습지 제목\n\n받아올림을 다시 확인해 보자.\n\n1. 3단원 곱셈 1번: 받아올림을 이용해 풀어 보세요.\n계산 · 정답 3\n받아올림을 차근차근 계산해요.\n2. 3"
+  },
+  {
+   "name": "학습지 저장(AI 기록 1)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "저장 시트에 인쇄 버튼",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "학습지 인쇄물에 문제·정답과 해설",
+   "ok": true,
+   "extra": "3단원 곱셈 학습지\n      하민 · 2026년 12월 13일 일요일 · 받아올림을 다시 확인해 보자.\n      번호문제\n      13단원 곱셈 1번: 받아올림을 이용해 풀어 보세요.23단원 곱셈 2번: 받아올림을 이용해 풀어 보세요.33단원 곱셈 3번: 받아올림을 이용해 풀어 보"
+  },
+  {
+   "name": "저장한 학습지를 다시 볼 수 있음",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "학습지 되돌리기",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "책장 책을 고르면 제목이 채워짐",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "토론 요청에 책 제목·질문 수",
+   "ok": true,
+   "extra": "{'childLabel': '아이', 'today': '2026-12-13', 'title': '몽실언니', 'author': '권정생', 'category': '소설', 'summary': '', 'count': 2, 'note': ''}"
+  },
+  {
+   "name": "토론 미리보기 2질문",
+   "ok": true,
+   "extra": "AI 초안 · 독서 토론 질문\n✕\n부모 확인 필요\n하민\ngemini-3.5-flash-lite\n\n쓸 항목만 남기고 적용을 누르면 실제 데이터에 반영돼요. 적용하면 바로 한 번 되돌릴 수 있어요.\n\n몽실언니로 나눌 이야기\n\n1. 몽실언니에서 주인공이 1번째로 한 선택은 무엇이었나요?\n아이"
+  },
+  {
+   "name": "독후활동으로 저장",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "독후활동 노트에 질문이 담김",
+   "ok": true,
+   "extra": "1. 몽실언니에서 주인공이 1번째로 한 선택은 무엇이었나요?\n   → 이어 묻기: 너라면 어떻게 했을까?\n2. 몽실언니에서 주인공이 2번째로 한"
+  },
+  {
+   "name": "성장기록 배움 이야기에 토론 노트",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "토론 되돌리기: 독후활동 연결 해제",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "채점 기록을 고르면 오답 번호가 채워짐",
+   "ok": true,
+   "extra": "3, 7"
+  },
+  {
+   "name": "채점 기록을 고르면 분석 이름·과목",
+   "ok": true,
+   "extra": "수학"
+  },
+  {
+   "name": "오답 요청에 오답 번호·점수",
+   "ok": true,
+   "extra": "8/10 (80%)"
+  },
+  {
+   "name": "오답 미리보기: 취약점·복습 3일",
+   "ok": true,
+   "extra": "AI 초안 · 오답 분석·복습 제안\n✕\n부모 확인 필요\n하민\ngemini-3.5-flash-lite\n\n쓸 항목만 남기고 적용을 누르면 실제 데이터에 반영돼요. 적용하면 바로 한 번 되돌릴 수 있어요.\n\n곱셈에서 받아올림을 자주 놓쳤어요. 같은 유형을 다시 풀면 좋아질 거예요.\n\n잘한 점"
+  },
+  {
+   "name": "복습 일정 3일이 실제 학습으로 들어감",
+   "ok": true,
+   "extra": "['2026-12-14', '2026-12-16', '2026-12-20']"
+  },
+  {
+   "name": "복습 학습에 오답 번호가 붙음",
+   "ok": true,
+   "extra": "['3, 7', '3, 7', '3, 7']"
+  },
+  {
+   "name": "분석 요약이 성장기록에 남음",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "시간표에 복습 학습이 보임",
+   "ok": true,
+   "extra": "CALENDAR\n시간표\n+ 일정\n휴일·방학\n일간\n주간\n월간\n오늘\n아이\n가족 전체\n하민\n지우\n‹ 이전\n2026년 12월 14일 월요일\n다음 ›\n2026년 12월 14일 월요일\n+ 일정\n순서대로 · 시간 미지정\n검정고시 수학\n하민 · 가정 · 2쪽\n초등 수학 4-1\n하민 · 가정 · 1–4"
+  },
+  {
+   "name": "오답 분석 되돌리기: 복습·요약이 사라짐",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "리포트 요청에 최근 7일 통계(계획·완료·과목·책)",
+   "ok": true,
+   "extra": "{'planned': 1, 'done': 1, 'minutes': 0}"
+  },
+  {
+   "name": "리포트 요청에 채점·시험·복습 요약",
+   "ok": true,
+   "extra": "['period', 'taskSummary', 'days', 'subjects', 'books', 'exams', 'reviews', 'notes']"
+  },
+  {
+   "name": "리포트 미리보기: 요약·칭찬·다음 주",
+   "ok": true,
+   "extra": "AI 초안 · 주간 교육 리포트\n✕\n부모 확인 필요\n가족 전체\ngemini-3.5-flash-lite\n\n쓸 항목만 남기고 적용을 누르면 실제 데이터에 반영돼요. 적용하면 바로 한 번 되돌릴 수 있어요.\n\n주간 교육 리포트\n\n이번 주에는 계획한 1개 중 1개를 마쳤어요. 수학을 꾸준히 이"
+  },
+  {
+   "name": "리포트 저장",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "성장기록에 AI 기록",
+   "ok": true,
+   "extra": "GROWTH JOURNAL\n성장기록\n인쇄 · PDF\n+ 기록\n주간 배움 리포트\n‹ 지난주\n다음주 ›\n12월 7일 ~ 12월 13일\n하민\n1 / 1 완료\n지우\n0 / 0 완료\n배움 이야기\n+ 기록\n\n독서나 체험, 관찰"
+  },
+  {
+   "name": "저장한 리포트 다시 보기",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "리포트 인쇄물",
+   "ok": true,
+   "extra": "주간 교육 리포트\n    가족 공통 · 2026년 12월 7일 월요일 ~ 2026년 12월 13일 일요일\n    이번 주 배움이번 주에는 계획한 1개 중 1개를 마쳤어요. 수학을 꾸준히 이어 갔어요.\n    칭찬스스"
+  },
+  {
+   "name": "리포트 되돌리기",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "이 기기 키 저장",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "키는 가족 상태(S)에 담기지 않음",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "키는 서버(가족 JSON)에도 담기지 않음",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "이 기기 키로 AI 호출 성공",
+   "ok": true,
+   "extra": "AI 초안 · 주간 교육 리포트\n✕\n부모 확인 필요\n가족 전체\ngemini-3.5-flash-lite\n\n쓸 항목만 남기고 적용을 누르면 실제 데이터에 반영돼요. 적용하면 바로 한 번 되돌릴 수 있어요.\n\n주간 교육 "
+  },
+  {
+   "name": "무료 사용량 초과(429)를 부모에게 안내",
+   "ok": true,
+   "extra": "무료 사용량이 잠시 넘었어요\n✕\n\n무료 사용량이 잠시 넘었어요. 조금 뒤에 다시 시도해 주세요. (Resource has been exhausted)\n\nquota\n\n무료 티어 이용 시 입력 내용이 Google 서비스 개선에 활용될 수 있어요. 잠시 뒤 다시 시도하거나 내일 이어서 써 주"
+  },
+  {
+   "name": "키가 틀리면(400) bad_api_key 안내",
+   "ok": true,
+   "extra": "AI 키를 확인해 주세요\n✕\n\nAPI 키가 올바르지 않거나 이 모델을 쓸 수 없어요. 키를 다시 확인해 주세요. (API key not valid. Please pass a valid API key.)\n\nbad_api_key\n\n이 기기에서만 쓸 개인 API 키를 넣거나, 배포 설정에 G"
+  },
+  {
+   "name": "JSON 이 아닌 답은 bad_response 안내",
+   "ok": true,
+   "extra": "AI 답을 알아보지 못했어요\n✕\n\nAI 답을 알아보지 못했어요. 다시 시도해 주세요.\n\nbad_response\n\n닫기"
+  },
+  {
+   "name": "키가 없으면 no_api_key 안내(가짜 답 없음)",
+   "ok": true,
+   "extra": "AI 키를 먼저 설정해 주세요\n✕\n\nAI 자람교무실에 쓸 API 키가 아직 없어요. 교무실 AI 설정에서 이 기기 전용 키를 넣거나, 배포 설정의 GEMINI_API_KEY 를 넣어 주세요.\n\nno_api_key\n\n"
+  },
+  {
+   "name": "키 없음 시트에 키 넣기·발급 안내",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "설정에 방금 요청 다시 시도",
+   "ok": true,
+   "extra": "AI 자람교무실 설정\n✕\n오늘 10/20회\n이 기기 키 없음\n\n무료 티어 이용 시 입력 내용이 Google 서비스 개선에 활용될 수 있어요. AI가 만든 결과는 부모가 확인한 뒤에만 적용돼요.\n\n이 기기 전용 Gem"
+  },
+  {
+   "name": "키를 넣은 뒤 다시 시도하면 이전 입력이 채워짐",
+   "ok": true,
+   "extra": "읽기 습관"
+  },
+  {
+   "name": "다시 시도로 AI 호출 성공",
+   "ok": true,
+   "extra": "AI 초안 · 주간 교육 리포트\n✕\n부모 확인 필요\n가족 전체\ngemini-3.5-flash-lite\n\n쓸 항목만 남기고 적용을 누르면 실제 데이터에 반영돼요. 적용하면 바로 한 번 되돌릴 수 있어요.\n\n주간 교육 "
+  },
+  {
+   "name": "상한을 다 쓰면 폼 대신 안내",
+   "ok": true,
+   "extra": "오늘 AI 사용을 다 했어요\n✕\n\nAI 호출은 하루 20회까지예요. 오늘은 20회를 썼어요.\n\n내일 다시 쓸 수 있어요. 급하면 교무실에서 직접 계획을 세우거나, 기다리는 동안 다른 기능을 써 보세요.\n\n알겠어요"
+  },
+  {
+   "name": "상한에서 요청은 나가지 않음",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "날짜가 바뀌면 사용 횟수가 새로 시작",
+   "ok": true,
+   "extra": "주간 교육 리포트\n✕\n주간 교육 리포트\n오늘 0/20회 · 남은 20회\n\nAI가 만든 초안은 바로 저장되지 않아요. 미리보기에서 확인하고 적용을"
+  },
+  {
+   "name": "부모 기기에는 AI 카드",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "아이 화면에 AI 카드가 없음",
+   "ok": true,
+   "extra": "자람교실 · 12월 13일 (일)\n하민의 오늘\n\n작은 한 걸음도 배움이에요. 차근차근 해볼까요?\n\n마음이와 자람이가 응원해요.\n\n오늘 학습\n1\n완료\n1\n도움 요청\n0\n오늘의 학습\n+ 개인 학습 추가\n오늘의 배움\n12"
+  },
+  {
+   "name": "아이 화면에 AI 버튼 없음",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "아이는 ACTIONS.aiForm 차단",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "아이는 ACTIONS.aiApply 차단",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "아이 기기에서는 aiSection() 이 비어 있음",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "아이 성장기록에 AI 기록 없음",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "아이 화면 넘침 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "아이 기기에서 교무실을 열어도 AI 카드는 없음",
+   "ok": true,
+   "extra": "자람교무실 · 12월 13일 (일)\n오늘도 자라는 아이들\n\n하민 · 지우의 배움이 자라고 있어요.\n\n오늘 학습\n1\n완료\n1\n확인 요청\n0\n채점 대기\n0\n🌱\n하민\n오늘 학습 완료\n1"
+  },
+  {
+   "name": "아이 기기 교무실에서도 ACTIONS 차단",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "예전 데이터(aiDocs 없음)도 그대로 읽힘",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "기기 병합에서 AI 기록이 보존됨",
+   "ok": true,
+   "extra": "['docA', 'docB']"
+  },
+  {
+   "name": "백업 JSON 에 AI 기록 포함",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "PIN 잠금 상태 유지",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "원터치 완료/취소 회귀",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "아이 오늘의 학습·시간표 회귀",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "교육과정·교재 카드 회귀",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "교육과정 검색 회귀",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "성장기록 채점 기록 회귀",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "아이폰 부모 홈 넘침 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "아이폰 AI 폼 시트 넘침 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "아이폰 미리보기 시트 넘침 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "아이패드 부모 홈 넘침 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "아이패드 AI 폼 넘침 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "아이패드 미리보기 넘침 0",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "AI 기록이 서버 저장에도 함께 감",
+   "ok": true,
+   "extra": "list"
+  },
+  {
+   "name": "점검용 가족 데이터 비움",
+   "ok": true,
+   "extra": "cleared"
+  },
+  {
+   "name": "콘솔 오류 0건",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "name": "페이지 오류 0건",
+   "ok": true,
+   "extra": "[]"
+  }
+ ],
+ "console": [],
+ "page_errors": [],
+ "shots": [
+  "screenshots/ai-home-iphone.png",
+  "screenshots/ai-settings-iphone.png",
+  "screenshots/ai-form-toc-iphone.png",
+  "screenshots/ai-preview-toc-iphone.png",
+  "screenshots/ai-form-plan-iphone.png",
+  "screenshots/ai-preview-plan-iphone.png",
+  "screenshots/ai-applied-plan-iphone.png",
+  "screenshots/ai-preview-worksheet-iphone.png",
+  "screenshots/ai-doc-worksheet-iphone.png",
+  "screenshots/ai-preview-analysis-iphone.png",
+  "screenshots/ai-review-timetable-iphone.png",
+  "screenshots/ai-preview-report-iphone.png",
+  "screenshots/ai-growth-report-iphone.png",
+  "screenshots/ai-doc-report-iphone.png",
+  "screenshots/ai-error-quota-iphone.png",
+  "screenshots/ai-error-nokey-iphone.png",
+  "screenshots/ai-child-home-iphone.png",
+  "screenshots/ai-home-ipad.png",
+  "screenshots/ai-form-plan-ipad.png",
+  "screenshots/ai-preview-plan-ipad.png",
+  "screenshots/ai-applied-plan-ipad.png"
+ ],
+ "measures": {},
+ "family": "MJ-PYFU-DGK3",
+ "console_errors": [],
+ "summary": {
+  "pass": 132,
+  "fail": 0,
+  "page_errors": []
+ }
+}

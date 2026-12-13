@@ -66,6 +66,7 @@ assets/fonts/           나눔스퀘어라운드 웹폰트(R·B·EB, woff2) — 
 assets/app.js           상태·저장·병합·동기화·공통 도우미·아이콘(SVG)
 assets/views.js         홈·교육과정·시간표·성장기록·자람책장·인쇄 화면
 assets/forms.js         대화상자·폼·동작(클릭/제출 처리), 자람책장 폼·검색·기록
+assets/ai.js            AI 자람교무실 — 요청·미리보기·적용·되돌리기·키/동의/호출 수
 assets/icon-*.png       앱 아이콘(1024/512/192/32, apple-touch-icon) — 마음이·자람이
 assets/hero-*.webp      자람교무실·자람교실 히어로 그림(투명 배경)
 assets/char-*.webp      마음이·자람이 기본 자세(투명 배경)
@@ -73,6 +74,7 @@ assets/pose-*.webp      연필·책·잠·손 흔들기 포즈(투명 배경)
 assets/reading-pair.webp  성장기록·독서 맥락의 책 읽는 두 캐릭터
 supabase/mj-schema.sql  테이블·함수 정의(사진 보관함 포함)
 api/books.js            도서 검색 프록시(Vercel 서버리스) — Google Books v1 → GData 피드 → Open Library 순서
+api/ai.js               AI 자람교무실 프록시(Vercel 서버리스) — Gemini 구조화 응답, 환경변수/이 기기 키, no_api_key 안내
 tools/                  캐릭터 에셋 생성·데이터 시드·화면 점검·기능 점검 스크립트
 screenshots/            아이폰 375x812 · 아이패드 768x1024 화면 캡처와 점검 결과
 ```
@@ -84,6 +86,27 @@ screenshots/            아이폰 375x812 · 아이패드 768x1024 화면 캡처
 - 저장은 `rev`(버전) 검사를 거칩니다. 두 기기가 동시에 고치면 서버가 충돌을 알려 주고, 앱이 레코드 단위(`u` 타임스탬프)로 합친 뒤 다시 저장합니다. 삭제는 tombstone으로 남겨 다른 기기에서 되살아나지 않습니다.
 - 5초마다 `mj_rev`만 확인하고 바뀌었을 때만 전체를 받아오며, 내 변경은 0.7초 디바운스로 올립니다. 오프라인이면 기기에 저장해 두었다가 다시 연결되면 올립니다.
 - 사진(인증 사진·표지·프로필)은 `mj_photos`에 따로 보관하고 본문에는 `p:<id>` 참조만 둡니다(`mj_photo_put / mj_photo_get`). 그래서 기록이 쌓여도 동기화 용량이 커지지 않습니다. 사진을 올리지 못하는 상황에서는 예전처럼 본문에 직접 담습니다.
+
+## 점검 기록 (2026-12-13 · 5순위 AI 자람교무실)
+
+**구조**
+- `api/ai.js` — Vercel 서버리스 함수. 외부 SDK 없이 전역 `fetch`로 Google Gemini REST(`gemini-3.5-flash-lite`)를 부르고, `responseMimeType: application/json` + `responseSchema`로 구조화 응답을 받습니다. 키는 Vercel 환경변수 `GEMINI_API_KEY`를 먼저 쓰고, 없을 때만 요청 헤더 `x-ai-key`(이 기기 전용 키)를 씁니다. 둘 다 없으면 가짜 답을 만들지 않고 `{ ok:false, code:'no_api_key' }`와 설정 안내를 돌려줍니다. 같은 출처에서만 쓰도록 CORS를 열지 않았습니다(다른 사이트가 우리 키로 부르지 못하게).
+- `assets/ai.js` — AI 자람교무실 화면·요청·미리보기·적용·되돌리기. 아이 기기(`자람교실`, 그리고 아이 기기에서 PIN으로 연 교무실)에서는 카드를 그리지 않고 `ACTIONS` 직접 호출도 막습니다. 요청 본문은 보내기 전에 아이 이름을 모두 `아이`로 바꾸고(`aiScrub`), 적용할 때만 로컬 아이에게 잇습니다.
+- 이 기기 전용 키는 `localStorage`(`mj-ai-key`)에만 두고 `mj_families` 상태 JSON·백업·서버 어디에도 담지 않습니다(점검에서 상태·서버 JSON에 키 문자열이 없음을 확인).
+- 하루 호출 상한 20회(`mj-ai-quota`, 기기별·날짜별), 무료 티어 데이터 학습 안내와 첫 사용 동의(이 기기), `no_api_key·bad_api_key·quota·blocked·bad_response·upstream`별 안내를 둡니다.
+
+**6가지 기능 (모두 미리보기 → 부모 확인·선택 → `적용`, 적용 뒤 1회 `되돌리기`)**
+1. **교재 목차 사진 인식** — 목차 사진을 Gemini에 `inline_data`로 보내 단원·시작/끝 쪽·분량·요약을 받습니다. 단원을 골라 `교재 폼에 채우기`를 누르면 교재 등록 폼(이름·과목·전체 쪽수·목표일·단원 메모)이 자동으로 채워지고, 부모가 저장해야 실제 교재가 됩니다.
+2. **교육과정 설계** — 목표·기간·하루 가용 시간·학습 요일과 지금 쓰는 교재(참조 이름 `교재1`…)를 보내 주간 흐름과 교재별 배정안을 받습니다. 항목을 골라 적용하면 새 교재는 교육과정에 만들어지고, 기존 교재는 아직 시작하지 않은 앞으로의 학습만 목표일에 맞춰 다시 짜이며 완료 기록은 그대로 남습니다.
+3. **학습지·복습 문제** — 범위·주제·오답 번호·문제 수·난이도로 문제·정답·해설을 받아 미리보기에서 문제별로 고른 뒤 저장하고 `인쇄 · PDF`(문제 표 + 정답과 해설)로 뽑습니다.
+4. **독서 토론 질문** — 책장의 책을 고르면 제목·지은이가 채워지고, 질문·이유·이어 묻기·활동을 받아 고른 질문만 그 책의 **독후활동**(성장기록)으로 저장합니다. 책이 없으면 독서 메모로 남깁니다.
+5. **오답 분석·복습 제안** — 채점 기록이나 시험 결과를 고르면 오답 번호·점수·메모·오답 사진이 자동으로 채워지고, 취약점 요약과 복습 일정(내일·3일·7일)을 받습니다. 고른 날짜를 적용하면 아이의 오늘의 학습·시간표에 `복습 · …`으로 들어가고, 분석 요약은 성장기록 `관찰·피드백`에 남깁니다(선택).
+6. **주간 교육 리포트** — 최근 기간의 학습 계획/완료·과목·책·시험·복습·기록을 익명 통계로 보내 요약·칭찬·기억할 장면·다음 주 제안을 받아 저장하고, 성장기록 `AI 기록`에서 다시 보거나 인쇄합니다.
+
+**점검**: `tools/qa_ai.py` **132/132 통과** — 실제 `api/ai.js`를 브라우저에서 실행해 Gemini REST를 가짜 서버로 받는 방식으로, 키 없음(no_api_key, Gemini 호출 0회)·환경변수 키 우선·이 기기 키·잘못된 키·429/400/차단/빈 답/JSON 아닌 답·```json 울타리·사진 inline_data·시스템 지시·JSON 스키마·usage를 확인했고, 6가지 기능 각각의 요청 내용·미리보기·항목 선택·적용·1회 되돌리기(적용 전과 JSON 동일)·인쇄물, 동의 안내와 미동의 차단, 키 저장 후 다시 시도, 일일 상한 20회와 날짜 초기화, 아이 실명 미전송('하민'·'지우' 없음), 아이 화면·ACTIONS 차단(아이 기기에서 교무실을 열어도), 키가 상태·서버 JSON에 없음, 예전 데이터(`aiDocs` 없음)·기기 병합, 1~4순위 회귀, 아이폰·아이패드 넘침 0, 콘솔/페이지 오류 0 — `screenshots/ai-report.json`
+- **회귀**: `tools/qa_pin.py` 34/34, `tools/qa_exam.py` 126/126, `tools/qa_goals.py` 85/85, `tools/qa_learn.py` 64/66, `tools/qa_books.py` 58/60, `tools/qa_repeat.py --base local` 56/65. 날짜에 갈리는 항목(일요일·월수 반복 등)은 HEAD(`93defde`) 워크트리에서 같은 결과임을 확인했습니다.
+- 화면(375×812·768×1024): `ai-home-iphone.png`·`ai-home-ipad.png`(AI 카드·6버튼), `ai-form-plan-iphone.png`·`ai-form-plan-ipad.png`, `ai-preview-plan-iphone.png`·`ai-preview-plan-ipad.png`·`ai-applied-plan-iphone.png`·`ai-applied-plan-ipad.png`, `ai-form-toc-iphone.png`·`ai-preview-toc-iphone.png`, `ai-preview-worksheet-iphone.png`·`ai-doc-worksheet-iphone.png`, `ai-preview-analysis-iphone.png`·`ai-review-timetable-iphone.png`, `ai-preview-report-iphone.png`·`ai-doc-report-iphone.png`·`ai-growth-report-iphone.png`, `ai-settings-iphone.png`, `ai-error-nokey-iphone.png`·`ai-error-quota-iphone.png`, `ai-child-home-iphone.png`.
+- 이번 단계에서는 6순위(성장기록 리포트)를 구현하지 않았습니다.
 
 ## 점검 기록 (2026-12-13 · 4순위 학습 평가 및 복습)
 
@@ -181,11 +204,12 @@ screenshots/            아이폰 375x812 · 아이패드 768x1024 화면 캡처
 - 사진 보관함 업로드·다른 기기 표시 확인 — `screenshots/photo-second-device.png`
 - 인쇄 결과 PDF — `screenshots/iphone-growth-print.pdf`, `ipad-growth-print.pdf`
 
-점검 스크립트는 `tools/verify.py`, `tools/functional.py`, `tools/join_test.py`, `tools/photo_test.py`, `tools/qa_repeat.py`, `tools/shots_repeat.py`, `tools/qa_pin.py`, `tools/qa_books.py`, `tools/shots_books.py`, `tools/qa_learn.py`, `tools/shots_learn.py`, `tools/qa_goals.py`, `tools/qa_exam.py`, `tools/qa_deploy.py`, `tools/qa_deploy_books.py`, `tools/qa_deploy_learn.py`, `tools/qa_deploy_goals.py`, `tools/qa_deploy_exam.py`, `tools/shots_deploy.py`, `tools/font_check.py`, `tools/measure_hero.py` 이며,
+점검 스크립트는 `tools/verify.py`, `tools/functional.py`, `tools/join_test.py`, `tools/photo_test.py`, `tools/qa_repeat.py`, `tools/shots_repeat.py`, `tools/qa_pin.py`, `tools/qa_books.py`, `tools/shots_books.py`, `tools/qa_learn.py`, `tools/shots_learn.py`, `tools/qa_goals.py`, `tools/qa_exam.py`, `tools/qa_ai.py`, `tools/qa_deploy.py`, `tools/qa_deploy_books.py`, `tools/qa_deploy_learn.py`, `tools/qa_deploy_goals.py`, `tools/qa_deploy_exam.py`, `tools/shots_deploy.py`, `tools/font_check.py`, `tools/measure_hero.py` 이며,
 `LD_LIBRARY_PATH=/workspace/.libs-all` 로 실행합니다(이번에는 Chromium 의존 라이브러리를 `/workspace/.libs` 에 받아 같은 방식으로 실행).
 
 ## 알아 둘 점
 
+- **AI 자람교무실을 쓰려면 Gemini API 키가 하나 필요해요.** ①배포 설정(Vercel → Settings → Environment Variables)에 `GEMINI_API_KEY`를 넣거나 ②부모 기기의 자람교무실 → 설정 → AI 자람교무실에서 **이 기기 전용 키**를 넣으면 됩니다(그 브라우저에만 저장되고 가족 기록·서버에는 담기지 않아요). 키가 없으면 AI를 누를 때 설정 안내가 나오고, 다른 기능은 그대로 써요. Google AI Studio(https://aistudio.google.com/apikey)에서 무료로 받을 수 있고, 무료 티어는 입력 내용이 서비스 개선에 쓰일 수 있다는 안내에 첫 사용 때 동의하게 되어 있어요. 호출은 하루 20회로 막아 둡니다.
 - 가족 코드를 아는 사람은 그 가족 기록을 볼 수 있습니다. 코드는 가족끼리만 나눠 주세요. 코드를 바꾸려면 설정 → 가족 코드에서 새로 만들 수 있습니다(기존 기록은 그대로).
 - PIN은 아이의 실수를 막는 잠금입니다(네 자리). 기기를 함께 쓰는 가족 상황을 전제로 한 보호이지, 강한 암호가 필요하면 가족 코드를 새로 만드는 편이 안전합니다. PIN을 잊으면 부모 기기(이미 교무실에 들어와 있는 기기)의 설정 → PIN 잠금에서 새로 정할 수 있습니다.
 - Supabase 무료 프로젝트는 오래 쓰지 않으면 일시 정지될 수 있습니다. 그때는 대시보드에서 프로젝트를 다시 켜면 데이터는 그대로 살아납니다.

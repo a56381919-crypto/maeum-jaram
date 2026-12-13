@@ -187,12 +187,12 @@ const FAMILY_HINT = '가족 코드는 가족끼리만 나누는 열쇠예요. �
 function blankState() {
   return {
     v: 3, school: '마음자람홈스쿨', term: '', days: [1, 2, 3, 4, 5],
-    kids: [], courses: [], goals: [], exams: [], tasks: [], events: [], notes: [], requests: [], breaks: [], books: [],
+    kids: [], courses: [], goals: [], exams: [], tasks: [], events: [], notes: [], requests: [], breaks: [], books: [], aiDocs: [],
     pin: { on: false, hash: '' },
     tombstones: {}, stamp: Date.now()
   };
 }
-const COLLECTIONS = ['kids', 'courses', 'goals', 'exams', 'tasks', 'events', 'notes', 'requests', 'breaks', 'books'];
+const COLLECTIONS = ['kids', 'courses', 'goals', 'exams', 'tasks', 'events', 'notes', 'requests', 'breaks', 'books', 'aiDocs'];
 
 let S = null;
 let UI = {
@@ -290,6 +290,15 @@ function normalize(d) {
     courseId: b.courseId || '', finishNote: b.finishNote || '', reviewNote: b.reviewNote || '',
     plan: b.plan && typeof b.plan === 'object' ? b.plan : null,
     u: Number(b.u) || Date.now()
+  }));
+  // AI 기록 — 5순위에서 더한 주간 리포트·학습지. 없던 예전 데이터는 빈 목록으로 이어진다
+  out.aiDocs = (Array.isArray(out.aiDocs) ? out.aiDocs : []).filter(d => d && d.id).map(d => ({
+    ...d, kind: d.kind === 'worksheet' ? 'worksheet' : 'report', child: d.child || '',
+    title: String(d.title || 'AI 기록').slice(0, 120), date: d.date || TODAY(),
+    text: String(d.text || '').slice(0, 4000),
+    data: (d.data && typeof d.data === 'object') ? d.data : null,
+    period: (d.period && typeof d.period === 'object') ? d.period : null,
+    author: d.author || 'parent', u: Number(d.u) || Date.now()
   }));
   return out;
 }

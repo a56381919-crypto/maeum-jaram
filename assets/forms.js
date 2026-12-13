@@ -1837,7 +1837,8 @@ function settingsSheet() {
         <div class="pills">${S.pin.on ? btn('PIN 바꾸기', 'pinSet', 'change', 'sm soft') : btn('부모님 PIN 정하기', 'pinSet', 'setup', 'sm primary')}</div></div></section>
     <section class="section">${sectionHead('휴일 · 방학')}
       <div class="card" style="box-shadow:none">${S.breaks.map(b => `<div class="row"><div><b>${E((b.kind !== b.title ? b.kind + ' · ' : '') + b.title)}</b><p class="muted">${E(b.start)} ~ ${E(b.end)}</p></div>
-        <div class="actions">${btn('삭제', 'deleteBreak', b.id, 'danger sm')}</div></div>`).join('') || emptyBox('등록된 휴일이 없어요.')}</div></section>` : ''}
+        <div class="actions">${btn('삭제', 'deleteBreak', b.id, 'danger sm')}</div></div>`).join('') || emptyBox('등록된 휴일이 없어요.')}</div></section>
+    ${typeof aiSettingsInline === 'function' ? aiSettingsInline() : ''}` : ''}
     <section class="section">${sectionHead('백업 · 복원')}
       <div class="card" style="box-shadow:none"><p class="muted" style="font-size:13px">사진까지 담아 JSON 파일로 내려받아요. 기기를 바꿀 때 이 파일로 되살릴 수 있어요.</p>
         <div class="pills">${btn('백업 저장', 'backup', '', 'sm')}${parent ? `<label class="sm" style="font-size:13px;font-weight:700">백업 파일로 되살리기<input id="restoreFile" type="file" accept=".json,application/json"></label>` : ''}</div></div></section>

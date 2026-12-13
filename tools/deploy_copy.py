@@ -15,7 +15,7 @@ BASE = "https://maeum-jaram.vercel.app/"
 OUT = os.path.join(HERE, ".tmp", "deploy")
 FILES = [
     "index.html", "manifest.json",
-    "assets/styles.css", "assets/app.js", "assets/views.js", "assets/forms.js",
+    "assets/styles.css", "assets/app.js", "assets/views.js", "assets/forms.js", "assets/ai.js",
     "assets/icon-192.png", "assets/icon-32.png", "assets/apple-touch-icon.png",
     "assets/reading-pair.webp", "assets/hero-parent-alpha.webp", "assets/hero-student-alpha.webp",
     "assets/pose-rest.webp", "assets/pose-write-jarami.webp",

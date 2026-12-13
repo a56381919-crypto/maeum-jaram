@@ -210,6 +210,7 @@ function homeParent() {
         <span class="kid-top"><span class="avatar">${k.photo ? photoTag(k.photo, '', '아이 사진') : '🌱'}</span>
         <span><strong>${E(k.name)}</strong><small>${E(lead)}</small></span><span class="right">${n}/${all.length}</span></span>${bar(n, all.length, S.kids.indexOf(k) % 2 ? 'butter' : '')}</button>`;
     }).join('')}</div>
+    ${typeof aiSection === 'function' ? aiSection() : ''}
     ${waiting.length ? `<section class="section">${sectionHead(`채점을 기다리는 학습 ${waiting.length}`, `<small class="muted" style="font-size:12px">아이가 채점을 요청했어요</small>`)}
       <div class="card">${waiting.map(t => `<div class="row"><div style="flex:1">
         ${chip(kidName(t.child), 'line')}${chip('채점 요청됨', 'line')}${t.totalQ ? chip(`전체 ${t.totalQ}문제`) : ''}
@@ -524,6 +525,18 @@ function studyGroups() {
     return g;
   }).sort((a, b) => String(b.items[0]?.date || '').localeCompare(String(a.items[0]?.date || '')));
 }
+function growthAiSection() {
+  if (!isParent()) return '';
+  const list = (S.aiDocs || []).filter(d => mine(d.child))
+    .slice().sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.u || 0) - (a.u || 0));
+  if (!list.length) return '';
+  return `<section class="section">${sectionHead(`AI 기록 ${list.length}`, `<span class="muted" style="font-size:12.5px">주간 리포트 · 학습지</span>`)}
+    <div class="card">${list.slice(0, 20).map(d => `<div class="row"><div style="flex:1;min-width:0">
+      <div class="chips-row">${chip(d.kind === 'report' ? '주간 리포트' : '학습지', 'butter')}${chip(kidName(d.child), 'line')}${d.period && d.period.from ? chip(`${fmtMD(d.period.from)} ~ ${fmtMD(d.period.to)}`, 'line') : ''}</div>
+      <h3 style="margin-top:3px">${E(d.title)}</h3>
+      <p class="muted">${E([fmtMD(d.date), d.data && d.data.questions ? `${d.data.questions.length}문제` : ''].filter(Boolean).join(' · '))}</p>
+    </div><div class="actions">${btn('보기', 'aiDoc', d.kind + ':' + d.id, 'sm soft')}</div></div>`).join('')}</div></section>`;
+}
 function growthView() {
   const from = UI.week, to = addD(from, 6);
   const report = S.tasks.filter(t => t.date >= from && t.date <= to && live(t) && mine(t.child));
@@ -576,6 +589,7 @@ function growthView() {
           ${photoTag(e.photo, 'shot', '오답 사진')}
         </div><div class="actions">${btn('자세히', 'examDetail', e.id, 'sm soft')}${isParent() ? btn('고치기', 'examForm', e.id, 'sm') : ''}</div></div>`;
       }).join('') : emptyBox(gq ? '찾는 말이 들어간 시험 결과가 없어요.' : isParent() ? '단원평가·모의고사·검정고시·한능검·영어 기출 결과를 남겨 보세요.' : '아직 시험 결과가 없어요.')}</div></section>
+    ${growthAiSection()}
     <section class="section">${sectionHead('배움 기록', `<span class="muted" style="font-size:12.5px">학습 기록은 자동으로 쌓여요</span>`)}
       ${groups.length ? `<div class="card">${groups.map(g => `<div class="row"><div style="flex:1">
         ${chip(kidName(g.p.child), 'line')}${chip(g.p.subject, 'butter')}
