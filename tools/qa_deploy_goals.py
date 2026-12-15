@@ -115,7 +115,7 @@ with sync_playwright() as p:
     tp = page.evaluate("""() => { const f = document.querySelector('form[data-form=goalTemplate]');
         return { opts: [...f.querySelectorAll('select[name=tplKey] option')].length,
                  rows: f.querySelectorAll('#tplCourses .goal-tpl-row').length }; }""")
-    ok("배포본 목표 템플릿 5종", tp["opts"] == 5 and tp["rows"] == 6, tp)
+    ok("배포본 목표 템플릿 8종(맞춤 3 + 기존 5)", tp["opts"] == 8 and tp["rows"] == 15, tp)
     snap(page, "deploy-goals-template-iphone")
     page.select_option('form[data-form=goalTemplate] select[name=tplKey]', "read")
     page.wait_for_timeout(300)

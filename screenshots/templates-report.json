@@ -1,0 +1,267 @@
+{
+ "step": [
+  {
+   "name": "점검용 가족 준비(아이 2명)",
+   "ok": true,
+   "extra": "['mxo2tdp4s5x6y8', 'mxo2tdp4cphd40']"
+  },
+  {
+   "name": "목표 템플릿 8종(맞춤 3 + 기존 5)",
+   "ok": true,
+   "extra": "['초5 연간 홈스쿨 로드맵', '영어원서 브릿지 (매직트리 하우스)', '예비중1 입학 준비 (2월 말까지)', '초졸·중졸 검정고시', '한국사능력검정시험(한능검)', '학기별 기본 교과', '영어 시험 대비', '독서 프로젝트']"
+  },
+  {
+   "name": "처음 열면 초5 연간 로드맵이 골라져 있음",
+   "ok": true,
+   "extra": "{'key': 'g5year', 'title': '초5 연간 홈스쿨 로드맵', 'kind': '연간 목표'}"
+  },
+  {
+   "name": "초5 연간 목표일 기본값 2027-12-31",
+   "ok": true,
+   "extra": "2027-12-31"
+  },
+  {
+   "name": "초5 연간 교재 15개",
+   "ok": true,
+   "extra": "15"
+  },
+  {
+   "name": "교재 줄에 시기·요일·분량 포함",
+   "ok": true,
+   "extra": "초5 국어 독해 기본 (겨울)\n국어 · 페이지형 · 80쪽\n~2/28 · 월·수·금 · 30분"
+  },
+  {
+   "name": "템플릿 설명·메모가 채워짐",
+   "ok": true,
+   "extra": "2027년 초5 홈스쿨 연간 계획 — 겨울방학 준비 → 1학기 → 여름방학 보완 → 2학기. 오전 국어·수학"
+  },
+  {
+   "name": "영어원서 템플릿: 목표일 2027-01-31 · 교재 7개 · 책 등록 4권",
+   "ok": true,
+   "extra": "{'end': '2027-01-31', 'rows': 7, 'books': 4, 'kind': '프로젝트'}"
+  },
+  {
+   "name": "영어원서 템플릿: Nate 마무리 → 매직트리 1~4권 순서",
+   "ok": true,
+   "extra": "['Nate the Great 마무리 읽기', '매직트리 하우스 1권 맛보기', '매직트리 하우스 1권 · Dinosaurs Before Dark', '매직트리 하우스 2권 · The Knight at Dawn', '매직트리 하우스 3권 · Mummies in the Morning', '매직트리 하우스 4권 · Pirates Past Noon', '권마다 한 줄 감상 남기기']"
+  },
+  {
+   "name": "예비중1 템플릿: 목표일 2027-02-28 · 교재 12개",
+   "ok": true,
+   "extra": "{'end': '2027-02-28', 'rows': 12}"
+  },
+  {
+   "name": "예비중1 템플릿: 12월 점검 → 1월 선행 → 2월 적응",
+   "ok": true,
+   "extra": "12월 점검\n초6 수학 기초 점검 (분수·소수 혼합계산, 비와 비율)\n수학 · 페이지형 · 50쪽\n~12/31 · 월·화·수·목·금 · 30분\n초등 필수 영단어 800 복습\n영어 · 횟수형 · 12회\n~12/31 ·"
+  },
+  {
+   "name": "예비중1 템플릿: 45분 집중 교재",
+   "ok": true,
+   "extra": "['중1-1 소인수분해·정수와 유리수\\n수학 · 페이지형 · 160쪽\\n1/1~1/31 · 월·화·수·목·금 · 45분', '중1-1 문자와 식·일차방정식 입문\\n수학 · 페이지형 · 120쪽\\n2/1~2/28 · 월·화·수·목·금 · 45분']"
+  },
+  {
+   "name": "학년 과정 선택은 맞춤 템플릿에서 숨김",
+   "ok": true,
+   "extra": "none"
+  },
+  {
+   "name": "교재를 빼면 배정 개수가 줄어 안내",
+   "ok": true,
+   "extra": "초5 연간 홈스쿨 로드맵 · 교재 14개를 목표일에 맞춰 배정해요. 필요하면 만든 뒤 교재를 고쳐 주세요."
+  },
+  {
+   "name": "초5 연간 목표가 아이와 함께 만들어짐",
+   "ok": true,
+   "extra": "{'child': 'mxo2tdp4cphd40', 'kind': '연간 목표', 'start': '2026-12-15', 'end': '2027-12-31'}"
+  },
+  {
+   "name": "고른 교재 14개가 목표에 연결됨",
+   "ok": true,
+   "extra": "14"
+  },
+  {
+   "name": "목표 상세가 바로 열리고 교재 14개",
+   "ok": true,
+   "extra": "초5 연간 홈스쿨 로드맵\n✕\n연간 목표\n지우\nD-381\n\n2026년 12월 15일 화요일 시작 · 목표일 2027년 12월 31일 금요일\n\n2027년 초5 홈스쿨 연간 계획 — 겨울방학 준비 → 1학기 → 여름방학 보완 → 2학기. 오전 국어·수학, 오후 사회·과학·한국사(용선생 한국사"
+  },
+  {
+   "name": "겨울방학 교재는 2월 28일까지 · 월·수·금 · 100쪽으로 고친 분량",
+   "ok": true,
+   "extra": "{'start': '2026-12-15', 'end': '2027-02-28', 'wds': [3, 5, 1], 'sum': 100, 'minutes': 30}"
+  },
+  {
+   "name": "1학기 수학은 2027-03-02~07-16 · 월~금 · 240쪽 모두 배정",
+   "ok": true,
+   "extra": "{'start': '2027-03-02', 'end': '2027-07-16', 'sum': 240}"
+  },
+  {
+   "name": "글쓰기는 주 2회(화·목) 주간 목표로 배정",
+   "ok": true,
+   "extra": "{'assign': 'weekly', 'weekly': 2, 'wds': [2, 4], 'sum': 38}"
+  },
+  {
+   "name": "한자 급수는 연간 주 3회 · 월·수·금",
+   "ok": true,
+   "extra": "{'assign': 'weekly', 'weekly': 3, 'days': [1, 3, 5], 'total': 150}"
+  },
+  {
+   "name": "2학기 사회는 9월 1일~12월 31일 화·목",
+   "ok": true,
+   "extra": "{'start': '2027-09-01', 'end': '2027-12-31', 'wds': [4, 2], 'sum': 120}"
+  },
+  {
+   "name": "한국사 교재는 용선생 한국사 1회독(기존 포함 3~4회독)",
+   "ok": true,
+   "extra": "{'title': '용선생 한국사 1회독 (기존 포함 총 3~4회독)', 'start': '2026-12-15', 'end': '2027-02-28', 'days': [2, 4], 'assign': 'goal', 'total': 200, 'weekly': 1, 'minutes': 25, 'memo': '용선생 한국사로 1회독 더 — 기존 읽은 것까지 3~4회독이 되도록', 'sum': 200, 'dates': ['2026-12-15', '2026-12-17', '2026-12-22', '2026-12-24', '2026-12-29', '2026-12-31', '2027-01-05', '2027-01-07', '2027-01-12', '2027-01-14', '2027-01-19', '2027-01-21', '2027-01-26', '2027-01-28', '2027-02-02', '2027-02-04', '2027-02-09', '2027-02-11', '2027-02-16', '2"
+  },
+  {
+   "name": "초5 연간은 여름방학 보완 교재도 포함",
+   "ok": true,
+   "extra": "['초5 국어 독해 기본 (겨울)', '초4 연산·분수·소수 총정리와 5-1 예습', '용선생 한국사 1회독 (기존 포함 총 3~4회독)', '초5-1 국어 독해']"
+  },
+  {
+   "name": "초5 연간 교재는 모두 목표 기간 안에 있음",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "name": "초5 연간 교재마다 학습일 배정(빈 교재 없음)",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "name": "영어원서 목표가 만들어짐(1월 말까지)",
+   "ok": true,
+   "extra": "{'n': 7, 'end': '2027-01-31'}"
+  },
+  {
+   "name": "책장에 매직트리 하우스 4권이 등록됨",
+   "ok": true,
+   "extra": "[{'id': 'mxo2tk0t62bcs5', 'title': 'Magic Tree House #1 Dinosaurs Before Dark', 'child': 'mxo2tdp4s5x6y8', 'pages': 70, 'chapters': 10, 'status': '읽을 예정', 'courseId': 'mxo2tk0ta5jaic', 'plan': {'mode': 'goal', 'start': '2027-01-04', 'goal': '2027-01-10', 'perDay': 1, 'days': [1, 2, 3, 4, 5]}, 'author': 'Mary Pope Osborne'}, {'id': 'mxo2tk0tmimypt', 'title': 'Magic Tree House #2 The Knight at Dawn', 'child': 'mxo2tdp4s5x6y8', 'pages': 70, 'chapters': 10, 'status': '읽을 예정', 'courseId': 'mxo2tk0tcs"
+  },
+  {
+   "name": "책과 교재가 서로 연결됨(courseId·bookId)",
+   "ok": true,
+   "extra": "[{'book': 'Magic Tree House #1 Dinosaurs Before Dark', 'courseId': 'mxo2tk0ta5jaic'}, {'book': 'Magic Tree House #2 The Knight at Dawn', 'courseId': 'mxo2tk0tcsj7fw'}, {'book': 'Magic Tree House #3 Mummies in the Morning', 'courseId': 'mxo2tk0t0uuzch'}, {'book': 'Magic Tree House #4 Pirates Past Noon', 'courseId': 'mxo2tk0tdlfwz5'}]"
+  },
+  {
+   "name": "책은 '읽을 예정' + 목표일까지 계획(plan)",
+   "ok": true,
+   "extra": "[{'mode': 'goal', 'start': '2027-01-04', 'goal': '2027-01-10', 'perDay': 1, 'days': [1, 2, 3, 4, 5]}]"
+  },
+  {
+   "name": "매직트리 1~4권은 권마다 5일(평일) 70쪽 배정",
+   "ok": true,
+   "extra": "[{'t': '매직트리 하우스 1권 · Dinosaurs Before Dark', 'sum': 70, 'd': 5}, {'t': '매직트리 하우스 2권 · The Knight at Dawn', 'sum': 70, 'd': 5}, {'t': '매직트리 하우스 3권 · Mummies in the Morning', 'sum': 70, 'd': 5}, {'t': '매직트리 하우스 4권 · Pirates Past Noon', 'sum': 70, 'd': 5}]"
+  },
+  {
+   "name": "12월은 Nate the Great 마무리 + 1권 맛보기",
+   "ok": true,
+   "extra": "[{'title': 'Nate the Great 마무리 읽기', 'id': 'mxo2tk0sa7lp9h', 'start': '2026-12-15', 'end': '2026-12-31', 'total': 10, 'bookId': '', 'sum': 10, 'ndays': 10, 'ntask': 10}, {'title': '매직트리 하우스 1권 맛보기', 'id': 'mxo2tk0tw97fhi', 'start': '2026-12-28', 'end': '2026-12-31', 'total': 2, 'bookId': '', 'sum': 2, 'ndays': 2, 'ntask': 2}]"
+  },
+  {
+   "name": "자람책장에 등록한 책이 보임",
+   "ok": true,
+   "extra": "‹ 자람교무실\nBOOKSHELF\n자람책장\n+ 책 등록\n전체 4\n읽는 중 0\n읽을 예정 4\n완독 0\n책장\n가족 전체\n가족 공용\n하민\n지우\n읽는 중 0\n\n지금 읽는 책이 없어요.\n\n읽을 예정 4\nMagic Tree House #1 Dinosaurs Before Dark\nMagic Tree House #1 Dinosaurs Before Dark\nMary Pope"
+  },
+  {
+   "name": "책 교재의 학습을 마치면 책 진도가 오름",
+   "ok": true,
+   "extra": "{'lastPage': 14, 'status': '읽는 중', 'qty': 14, 'taskDone': 'done'}"
+  },
+  {
+   "name": "책 등록을 끄면 책장 책을 만들지 않고 교재만 생김",
+   "ok": true,
+   "extra": "{'nb': {'n': 7, 'books': 4, 'linked': 0}, 'before': 4}"
+  },
+  {
+   "name": "예비중1 목표가 2월 말까지로 만들어짐",
+   "ok": true,
+   "extra": "{'end': '2027-02-28', 'kind': '학기 목표', 'n': 12}"
+  },
+  {
+   "name": "12월 기초 점검은 12월 31일까지",
+   "ok": true,
+   "extra": "['2026-12-31', '2026-12-31', '2026-12-31']"
+  },
+  {
+   "name": "1월 선행은 소인수분해·정수와 45분 수학",
+   "ok": true,
+   "extra": "{'title': '중1-1 소인수분해·정수와 유리수', 'start': '2027-01-01', 'end': '2027-01-31', 'minutes': 45, 'days': [1, 2, 3, 4, 5], 'sum': 160}"
+  },
+  {
+   "name": "2월 적응은 문자와 식·학교 리듬 훈련",
+   "ok": true,
+   "extra": "['중1-1 문자와 식·일차방정식 입문', '중1 1단원 듣기·대화문 따라 말하기', '학교 리듬 훈련 (45분 집중·노트 필기)']"
+  },
+  {
+   "name": "예비중1 교재도 모두 학습일이 배정됨",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "name": "시작일을 9월로 옮기면 지난 시기 교재를 빼고 안내",
+   "ok": true,
+   "extra": "초5 연간 홈스쿨 로드맵 · 교재 5개를 목표일에 맞춰 배정해요. 시작일이 지나 이번 목표에 넣지 않는 교재 10개가 있어요. 필요하면 만든 뒤 교재를 고쳐 주세요."
+  },
+  {
+   "name": "9월에 시작해도 2학기 교재는 만들어지고 겨울방학 교재는 빠짐",
+   "ok": true,
+   "extra": "{'n': 5, 'titles': ['초5-2 국어 독해·글쓰기', '초5-2 수학 (수의 범위·분수 소수 곱셈·합동과 대칭)', '초5-2 사회 (조선~근현대사 흐름)', '초5-2 과학 (날씨·물체의 운동·산과 염기)', '한자 급수 (연간)']}"
+  },
+  {
+   "name": "9월 시작 목표에는 모든 교재가 9월 이후",
+   "ok": true,
+   "extra": "['2027-09-02', '2027-09-02', '2027-09-02', '2027-09-02', '2027-09-02']"
+  },
+  {
+   "name": "기존 검정고시 템플릿 그대로(교재 6·중졸 제목·75일 뒤)",
+   "ok": true,
+   "extra": "{'title': '중졸 검정고시 대비', 'rows': 6, 'end': '2027-05-14', 'books': 0}"
+  },
+  {
+   "name": "기존 독서 템플릿 교재 2개",
+   "ok": true,
+   "extra": "2"
+  },
+  {
+   "name": "기존 템플릿 적용도 그대로(교재 6·분량 다 배정)",
+   "ok": true,
+   "extra": "{'n': 6, 'sums': [400, 360, 320, 280, 280, 240], 'totals': [400, 360, 320, 280, 280, 240]}"
+  },
+  {
+   "name": "아이폰 템플릿 시트 가로 넘침 0",
+   "ok": true,
+   "extra": "{'page': 0, 'sheet': 0}"
+  },
+  {
+   "name": "아이패드 템플릿 시트 가로 넘침 0",
+   "ok": true,
+   "extra": "0"
+  }
+ ],
+ "console": [],
+ "page_errors": [],
+ "shots": [
+  "screenshots/tpl-annual-iphone.png",
+  "screenshots/tpl-english-iphone.png",
+  "screenshots/tpl-premid-iphone.png",
+  "screenshots/tpl-annual-picked-iphone.png",
+  "screenshots/tpl-annual-applied-iphone.png",
+  "screenshots/tpl-english-picked-iphone.png",
+  "screenshots/tpl-english-applied-iphone.png",
+  "screenshots/tpl-books-shelf-iphone.png",
+  "screenshots/tpl-premid-picked-iphone.png",
+  "screenshots/tpl-english-ipad.png"
+ ],
+ "measures": {
+  "tpl_rows_text": "초5 연간 홈스쿨 로드맵 · 교재 15개를 목표일에 맞춰 배정해요. 필요하면 만든 뒤 교재를 고쳐 주세요."
+ },
+ "console_errors": [],
+ "summary": {
+  "pass": 48,
+  "fail": 0,
+  "page_errors": []
+ }
+}

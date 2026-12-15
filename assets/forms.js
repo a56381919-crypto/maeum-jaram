@@ -1429,24 +1429,30 @@ FORMS.goalCopy = f => runForm(f, async (fd) => {
 function goalTemplateSheet() {
   const tpls = goalTemplates();
   const t0 = tpls[0];
-  const courseHtml = t => t.courses.map((c, i) => {
-    const unit = unitOf({ type: c.type });
-    return `<div class="goal-tpl-row">
+  const courseHtml = t => {
+    let phase = null;
+    return t.courses.map((c, i) => {
+      const unit = unitOf({ type: c.type });
+      const head = c.phase && c.phase !== phase ? `<div class="goal-tpl-phase">${E(c.phase)}</div>` : '';
+      phase = c.phase || phase;
+      const book = c.book ? `<label class="goal-tpl-book"><input type="checkbox" name="bk${i}" value="1" checked> 자람책장에도 책으로 등록</label>` : '';
+      return head + `<div class="goal-tpl-row">
       <input type="checkbox" name="pick" value="${i}" checked aria-label="${E(c.title)}">
-      <span><b>${E(c.title)}</b><small>${E([c.subject, c.type, c.total ? `${c.total}${unit}` : '분량 없이'].join(' · '))}</small></span>
+      <span><b>${E(c.title)}</b><small>${E([c.subject, c.type, c.total ? `${c.total}${unit}` : '분량 없이'].join(' · '))}</small><em>${E(tplWhen(c))}</em>${book}</span>
       <input type="number" name="total${i}" value="${E(c.total || '')}" min="0" max="10000" step="1" aria-label="${E(c.title)} 전체 분량">
     </div>`;
-  }).join('');
+    }).join('');
+  };
   formSheet('목표 템플릿으로 시작',
     `<p class="muted" style="font-size:13px">템플릿을 고르면 목표와 기본 교재 묶음이 생겨요. 지금 바로 고쳐 쓸 수 있어요.</p>` +
     selF('템플릿', 'tplKey', tpls.map(t => [t.key, t.name]), t0.key) +
     selF('아이', 'child', people(true), UI.filter || '') +
     `<div class="cols">${selF('학년 과정', 'level', ['초졸', '중졸'], '초졸')}${fld('시작일', 'start', TODAY(), 'date', 'required')}</div>` +
     fld('목표 제목', 'title', t0.title('초졸'), 'text', 'maxlength="80" required') +
-    fld('목표일·시험일', 'end', addD(TODAY(), t0.span), 'date', 'required') +
+    fld('목표일·시험일', 'end', tplEnd(t0, TODAY()), 'date', 'required') +
     `<input type="hidden" name="kind" value="${E(t0.kind)}">
     <div class="goal-tpl" id="tplCourses">${courseHtml(t0)}</div>` +
-    areaF('목표 설명·메모 (선택)', 'memo', '') +
+    areaF('목표 설명·메모 (선택)', 'memo', t0.memo || '') +
     `<p class="note" id="tplCalc" aria-live="polite"></p>`,
     '목표와 교재 만들기', 'goalTemplate', {
       onMount: d => {
@@ -1457,13 +1463,21 @@ function goalTemplateSheet() {
           f.elements.kind.value = t.kind;
           f.elements.level.closest('label').style.display = t.levels ? '' : 'none';
           if (fresh) {
+            const start = f.elements.start.value || TODAY();
             f.elements.title.value = t.title(t.levels ? f.elements.level.value : '');
-            f.elements.end.value = addD(f.elements.start.value || TODAY(), t.span);
+            f.elements.end.value = tplEnd(t, start);
+            f.elements.memo.value = t.memo || '';
             box.innerHTML = courseHtml(t);
           }
+          const start = f.elements.start.value || TODAY(), end = f.elements.end.value || start;
           const picks = [...box.querySelectorAll('input[name=pick]')];
-          const n = picks.filter(x => x.checked).length;
-          el.textContent = `${t.name} · 교재 ${n}개를 목표일에 맞춰 배정해요. 필요하면 만든 뒤 교재를 고쳐 주세요.`;
+          /* 템플릿을 바꾸는 중에는 예전 줄이 잠깐 남아 있을 수 있어, 그 템플릿에 있는 교재만 센다 */
+          const on = picks.filter(x => x.checked && t.courses[Number(x.value)]);
+          const fit = on.filter(x => tplRange(t.courses[Number(x.value)], start, end));
+          const out = on.length - fit.length;
+          el.textContent = `${t.name} · 교재 ${fit.length}개를 목표일에 맞춰 배정해요.`
+            + (out ? ` 시작일이 지나 이번 목표에 넣지 않는 교재 ${out}개가 있어요.` : '')
+            + ' 필요하면 만든 뒤 교재를 고쳐 주세요.';
         };
         f.elements.tplKey.addEventListener('change', () => sync(true));
         f.elements.level.addEventListener('change', () => sync(true));
@@ -1473,11 +1487,18 @@ function goalTemplateSheet() {
       }
     });
 }
+/* 템플릿의 기본 목표일 — 템플릿에 정한 학사일(goalEnd)을 먼저 쓰고, 없으면 기간(span)만큼 */
+function tplEnd(t, start) {
+  const lim = addD(start, 1100);
+  const end = (t.goalEnd && t.goalEnd >= start) ? t.goalEnd : addD(start, t.span || 60);
+  return end <= lim ? end : lim;
+}
 FORMS.goalTemplate = f => runForm(f, async (fd) => {
   const t = goalTemplateOf(val(fd, 'tplKey'));
   const start = need(val(fd, 'start'), '시작일을 골라 주세요.');
   const end = need(val(fd, 'end'), '목표일·시험일을 골라 주세요.');
   need(end >= start, '목표일은 시작일과 같거나 그 뒤로 골라 주세요.');
+  need(end <= addD(start, 1100), '목표일은 시작일 이후 3년 안으로 골라 주세요.');
   const child = val(fd, 'child');
   const level = t.levels ? val(fd, 'level') : '';
   const g = {
@@ -1491,23 +1512,38 @@ FORMS.goalTemplate = f => runForm(f, async (fd) => {
   picks.forEach(i => {
     const spec = t.courses[i];
     if (!spec) return;
+    /* 템플릿에 정한 시기를 목표 기간 안으로 잘라 쓴다. 이미 지난 시기(예: 학기가 지난 뒤 겨울방학 교재)는 건너뛴다 */
+    const range = tplRange(spec, start, end);
+    if (!range) return;
+    const [cs, ce] = range;
     const total = Math.max(0, Number(fd.get('total' + i)) || 0);
+    const assign = ASSIGN_KEYS.includes(spec.assign) ? spec.assign : (total > 0 ? 'goal' : 'free');
     const c = {
       id: UID(), u: Date.now(), goalId: g.id, child, type: spec.type, subject: spec.subject, title: spec.title,
-      status: '진행 중', start, end, initial: 0, total, daily: 1, weekly: 0, minutes: 0, memo: '',
-      days: S.days.slice(), link: '', cover: '', places: ['가정'], generated: '', time: '', endTime: '', order: 0,
-      assign: total > 0 ? 'goal' : 'free'
+      status: '진행 중', start: cs, end: ce, initial: 0, total,
+      daily: Math.max(1, Number(spec.daily) || 1), weekly: Math.max(1, Number(spec.weekly) || 1),
+      minutes: Math.max(0, Number(spec.minutes) || 0), memo: spec.memo || '',
+      days: (Array.isArray(spec.days) && spec.days.length ? spec.days : S.days).slice(),
+      link: '', cover: '', places: ['가정'], generated: '', time: '', endTime: '', order: 0,
+      assign, finite: false, bookId: ''
     };
-    c.finite = total > 0;
+    c.finite = ['goal', 'weekly', 'unit'].includes(assign) || (assign === 'daily' && c.total > 0);
+    if (['goal', 'weekly', 'unit'].includes(assign)) need(c.total >= 1, `「${spec.title}」 전체 분량을 1 이상으로 적어 주세요.`);
     if (!c.finite) { c.end = ''; c.total = 0; }
-    const list = c.finite ? planTasks(c, start, end) : planTasks(c, start, addD(start, 55));
-    if (c.finite && !list.length) throw new Error(`「${spec.title}」을(를) 목표일까지 배정할 학습일이 없어요. 목표일을 넓혀 주세요.`);
-    if (!c.finite) c.generated = addD(start, 55);
-    plans.push({ c, list });
+    const list = c.finite ? planTasks(c, cs, ce) : planTasks(c, cs, ce <= addD(cs, 55) ? ce : addD(cs, 55));
+    if (!list.length) throw new Error(`「${spec.title}」을(를) 배정할 학습일이 없어요. 기간이나 학습 요일을 넓혀 주세요.`);
+    if (!c.finite) c.generated = list[list.length - 1].date;
+    plans.push({ c, list, spec, i });
   });
+  need(plans.length, '이 기간에 배정할 교재가 없어요. 시작일을 앞당기거나 목표일을 늘려 주세요.');
   S.goals.push(g);
-  plans.forEach(({ c, list }) => { S.courses.push(c); pushTasks(c, list); });
-  toast(`${t.name} 템플릿으로 목표와 교재 ${plans.length}개를 만들었어요.`);
+  const books = [];
+  plans.forEach(({ c, list, spec, i }) => {
+    S.courses.push(c);
+    pushTasks(c, list);
+    if (spec.book && fd.get('bk' + i)) books.push(tplBookLink(c, spec.book, child));
+  });
+  toast(`${t.name} 템플릿으로 목표와 교재 ${plans.length}개${books.length ? `, 책장에 책 ${books.length}권` : ''}을 만들었어요.`);
   save();
   goalDetailSheet(g);
   return 'keep';

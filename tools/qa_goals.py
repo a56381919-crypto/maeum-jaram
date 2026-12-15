@@ -438,7 +438,13 @@ with sync_playwright() as p:
         return { opts: [...f.querySelectorAll('select[name=tplKey] option')].map(o => o.textContent),
                  rows: f.querySelectorAll('#tplCourses .goal-tpl-row').length, title: f.elements.title.value,
                  kind: f.elements.kind.value, level: !f.elements.level.closest('label').style.display }; }""")
-    ok("목표 템플릿 5가지", bool(tpl) and tpl["opts"] == ["초졸·중졸 검정고시", "한국사능력검정시험(한능검)", "학기별 기본 교과", "영어 시험 대비", "독서 프로젝트"], tpl and tpl["opts"])
+    ok("목표 템플릿 8가지(맞춤 3 + 기존 5)", bool(tpl) and tpl["opts"] == ["초5 연간 홈스쿨 로드맵", "영어원서 브릿지 (매직트리 하우스)", "예비중1 입학 준비 (2월 말까지)",
+                                                                     "초졸·중졸 검정고시", "한국사능력검정시험(한능검)", "학기별 기본 교과", "영어 시험 대비", "독서 프로젝트"], tpl and tpl["opts"])
+    page.select_option('form[data-form=goalTemplate] select[name=tplKey]', "ged")
+    page.wait_for_timeout(280)
+    tpl = page.evaluate("""() => { const f = document.querySelector('form[data-form=goalTemplate]'); if (!f) return null;
+        return { rows: f.querySelectorAll('#tplCourses .goal-tpl-row').length, title: f.elements.title.value,
+                 kind: f.elements.kind.value, level: !f.elements.level.closest('label').style.display }; }""")
     ok("검정고시 템플릿은 기본 교재 6개를 채움", bool(tpl) and tpl["rows"] == 6 and tpl["kind"] == "검정고시", tpl)
     snap(page, "goals-template-iphone")
     page.select_option('form[data-form=goalTemplate] select[name=tplKey]', "hankuk")

@@ -506,8 +506,66 @@ function goalSort(a, b) {
 const goalDateLabel = g => (g && GOAL_EXAM_KINDS.includes(goalKindOf(g)) ? '시험일' : '목표일');
 
 /* 목표 템플릿 — 템플릿을 고르면 목표와 기본 교재 묶음이 생긴다 */
+/* 요일 약어: 0=일 … 6=토 */
+const TPL_SCHOOL = [1, 2, 3, 4, 5], TPL_MWF = [1, 3, 5], TPL_TT = [2, 4], TPL_TF = [3, 5], TPL_MW = [1, 3], TPL_FRI = [5];
 function goalTemplates() {
   return [
+    /* 사용자 맞춤 3종 — 초5 연간 로드맵 · 영어원서 브릿지 · 예비중1 입학 준비 (2027학년도) */
+    {
+      key: 'g5year', name: '초5 연간 홈스쿨 로드맵', kind: '연간 목표', span: 381, goalEnd: '2027-12-31',
+      title: () => '초5 연간 홈스쿨 로드맵',
+      memo: '2027년 초5 홈스쿨 연간 계획 — 겨울방학 준비 → 1학기 → 여름방학 보완 → 2학기. 오전 국어·수학, 오후 사회·과학·한국사(용선생 한국사 3~4회독) 번갈아 + 자유독서 리듬.',
+      courses: [
+        { subject: '국어', title: '초5 국어 독해 기본 (겨울)', type: '페이지형', total: 80, days: TPL_MWF, assign: 'goal', minutes: 30, phase: '겨울방학', end: '2027-02-28', memo: '짧은 지문 1개씩 읽고 문제 풀이' },
+        { subject: '수학', title: '초4 연산·분수·소수 총정리와 5-1 예습', type: '페이지형', total: 120, days: TPL_SCHOOL, assign: 'goal', minutes: 30, phase: '겨울방학', end: '2027-02-28', memo: '약수와 배수·약분과 통분 맛보기까지' },
+        { subject: '한국사', title: '용선생 한국사 1회독 (기존 포함 총 3~4회독)', type: '페이지형', total: 200, days: TPL_TT, assign: 'goal', minutes: 25, phase: '겨울방학', end: '2027-02-28', memo: '용선생 한국사로 1회독 더 — 기존 읽은 것까지 3~4회독이 되도록' },
+        { subject: '국어', title: '초5-1 국어 독해', type: '페이지형', total: 120, days: TPL_MWF, assign: 'goal', minutes: 30, phase: '1학기', start: '2027-03-02', end: '2027-07-16' },
+        { subject: '국어', title: '요약·주장하는 글쓰기', type: '횟수형', total: 38, days: TPL_TT, assign: 'weekly', weekly: 2, minutes: 30, phase: '1학기', start: '2027-03-02', end: '2027-07-16', memo: '주 2회 · 한 편 쓰고 소리 내어 읽기' },
+        { subject: '수학', title: '초5-1 수학 개념+심화', type: '페이지형', total: 240, days: TPL_SCHOOL, assign: 'goal', minutes: 40, phase: '1학기', start: '2027-03-02', end: '2027-07-16', memo: '개념 1단원 → 익힘 → 심화 순서' },
+        { subject: '사회', title: '초5-1 사회 (국토·인권·헌법)', type: '페이지형', total: 120, days: TPL_TT, assign: 'goal', minutes: 25, phase: '1학기', start: '2027-03-02', end: '2027-07-16' },
+        { subject: '과학', title: '초5-1 과학 (온도와 열·태양계·용해)', type: '페이지형', total: 100, days: TPL_TF, assign: 'goal', minutes: 25, phase: '1학기', start: '2027-03-02', end: '2027-07-16' },
+        { subject: '수학', title: '1학기 보완 + 초5-2 수학 예습', type: '페이지형', total: 80, days: TPL_SCHOOL, assign: 'goal', minutes: 30, phase: '여름방학', start: '2027-07-19', end: '2027-08-31', memo: '틀린 단원 다시 풀고 5-2 맛보기' },
+        { subject: '독서', title: '여름 긴 호흡 독서·서평', type: '페이지형', total: 300, days: TPL_SCHOOL, assign: 'goal', minutes: 40, phase: '여름방학', start: '2027-07-19', end: '2027-08-31', memo: '장편 동화·인물전 + 서평 2편' },
+        { subject: '국어', title: '초5-2 국어 독해·글쓰기', type: '페이지형', total: 120, days: TPL_MWF, assign: 'goal', minutes: 30, phase: '2학기', start: '2027-09-01', end: '2027-12-31' },
+        { subject: '수학', title: '초5-2 수학 (수의 범위·분수 소수 곱셈·합동과 대칭)', type: '페이지형', total: 240, days: TPL_SCHOOL, assign: 'goal', minutes: 40, phase: '2학기', start: '2027-09-01', end: '2027-12-31' },
+        { subject: '사회', title: '초5-2 사회 (조선~근현대사 흐름)', type: '페이지형', total: 120, days: TPL_TT, assign: 'goal', minutes: 25, phase: '2학기', start: '2027-09-01', end: '2027-12-31' },
+        { subject: '과학', title: '초5-2 과학 (날씨·물체의 운동·산과 염기)', type: '페이지형', total: 100, days: TPL_TF, assign: 'goal', minutes: 25, phase: '2학기', start: '2027-09-01', end: '2027-12-31' },
+        { subject: '한자', title: '한자 급수 (연간)', type: '횟수형', total: 150, days: TPL_MWF, assign: 'weekly', weekly: 3, minutes: 15, phase: '연간', memo: '주 3회 · 새 한자 8자 + 복습' }
+      ]
+    },
+    {
+      key: 'mth', name: '영어원서 브릿지 (매직트리 하우스)', kind: '프로젝트', span: 47, goalEnd: '2027-01-31',
+      title: () => '영어원서 브릿지 (매직트리 하우스)',
+      memo: 'Nate the Great 마무리(12월) → Magic Tree House 1~4권 주 1권 완독(1월). 오디오북과 함께 묵독으로 부담을 줄이고, 권마다 한 줄 감상을 남겨요.',
+      courses: [
+        { subject: '영어', title: 'Nate the Great 마무리 읽기', type: '횟수형', total: 10, days: TPL_SCHOOL, assign: 'goal', minutes: 20, phase: '12월 적응', end: '2026-12-31', memo: '하루 반 권~한 권 · 오디오북 따라 읽기' },
+        { subject: '영어', title: '매직트리 하우스 1권 맛보기', type: '횟수형', total: 2, days: TPL_SCHOOL, assign: 'goal', minutes: 20, phase: '12월 맛보기', start: '2026-12-28', end: '2026-12-31', memo: '1~2챕터만 소리 내어 읽기' },
+        { subject: '영어', title: '매직트리 하우스 1권 · Dinosaurs Before Dark', type: '페이지형', total: 70, days: TPL_SCHOOL, assign: 'goal', minutes: 30, phase: '1월 1주', start: '2027-01-04', end: '2027-01-10', book: { title: 'Magic Tree House #1 Dinosaurs Before Dark', author: 'Mary Pope Osborne', chapters: 10, category: '외국어' } },
+        { subject: '영어', title: '매직트리 하우스 2권 · The Knight at Dawn', type: '페이지형', total: 70, days: TPL_SCHOOL, assign: 'goal', minutes: 30, phase: '1월 2주', start: '2027-01-11', end: '2027-01-17', book: { title: 'Magic Tree House #2 The Knight at Dawn', author: 'Mary Pope Osborne', chapters: 10, category: '외국어' } },
+        { subject: '영어', title: '매직트리 하우스 3권 · Mummies in the Morning', type: '페이지형', total: 70, days: TPL_SCHOOL, assign: 'goal', minutes: 30, phase: '1월 3주', start: '2027-01-18', end: '2027-01-24', book: { title: 'Magic Tree House #3 Mummies in the Morning', author: 'Mary Pope Osborne', chapters: 10, category: '외국어' } },
+        { subject: '영어', title: '매직트리 하우스 4권 · Pirates Past Noon', type: '페이지형', total: 70, days: TPL_SCHOOL, assign: 'goal', minutes: 30, phase: '1월 4주', start: '2027-01-25', end: '2027-01-31', book: { title: 'Magic Tree House #4 Pirates Past Noon', author: 'Mary Pope Osborne', chapters: 10, category: '외국어' } },
+        { subject: '영어', title: '권마다 한 줄 감상 남기기', type: '횟수형', total: 4, days: TPL_FRI, assign: 'goal', minutes: 10, phase: '1월 마무리', start: '2027-01-08', end: '2027-01-31', memo: '제일 재밌었던 장면 한 줄 말하기·그리기' }
+      ]
+    },
+    {
+      key: 'premid', name: '예비중1 입학 준비 (2월 말까지)', kind: '학기 목표', span: 75, goalEnd: '2027-02-28',
+      title: () => '예비중1 입학 준비',
+      memo: '중1-1 핵심 선행 + 45분 수업·노트 필기 리듬 + 중등 서술형 적응. 12월 기초 점검 → 1월 선행 → 2월 실전 적응.',
+      courses: [
+        { subject: '수학', title: '초6 수학 기초 점검 (분수·소수 혼합계산, 비와 비율)', type: '페이지형', total: 50, days: TPL_SCHOOL, assign: 'goal', minutes: 30, phase: '12월 점검', end: '2026-12-31', memo: '틀린 유형만 표시해 두고 1월에 다시' },
+        { subject: '영어', title: '초등 필수 영단어 800 복습', type: '횟수형', total: 12, days: TPL_SCHOOL, assign: 'goal', minutes: 20, phase: '12월 점검', end: '2026-12-31', memo: '하루 70개씩 보고 못 외운 것만 표시' },
+        { subject: '국어', title: '비문학 문단 요약 연습', type: '횟수형', total: 10, days: TPL_MWF, assign: 'goal', minutes: 25, phase: '12월 점검', end: '2026-12-31', memo: '문단마다 핵심어 하나 + 한 문장 요약' },
+        { subject: '수학', title: '중1-1 소인수분해·정수와 유리수', type: '페이지형', total: 160, days: TPL_SCHOOL, assign: 'goal', minutes: 45, phase: '1월 선행', start: '2027-01-01', end: '2027-01-31', memo: '계산 실수 줄이기 — 검산 습관까지' },
+        { subject: '영어', title: '중등 기초 영단어 (매일 15~20개)', type: '횟수형', total: 20, days: TPL_SCHOOL, assign: 'goal', minutes: 20, phase: '1월 선행', start: '2027-01-01', end: '2027-01-31', memo: '매일 15~20개 · 주말에 밀린 것 복습' },
+        { subject: '영어', title: 'be동사·일반동사 현재·과거 시제 문장 쓰기', type: '횟수형', total: 16, days: TPL_TT, assign: 'goal', minutes: 30, phase: '1월 선행', start: '2027-01-01', end: '2027-01-31' },
+        { subject: '국어', title: '중1 문학 기초 개념어', type: '페이지형', total: 60, days: TPL_MW, assign: 'goal', minutes: 30, phase: '1월 선행', start: '2027-01-01', end: '2027-01-31', memo: '개념어 카드 만들어 예시와 함께' },
+        { subject: '국어', title: '400자 주장하는 글쓰기', type: '횟수형', total: 8, days: TPL_FRI, assign: 'goal', minutes: 40, phase: '1월 선행', start: '2027-01-01', end: '2027-01-31', memo: '주제 → 근거 2개 → 결론 구조로' },
+        { subject: '정보', title: '문서 작성·발표 자료 기초', type: '프로젝트형', total: 4, days: TPL_FRI, assign: 'goal', minutes: 30, phase: '1월 선행', start: '2027-01-08', end: '2027-01-31' },
+        { subject: '수학', title: '중1-1 문자와 식·일차방정식 입문', type: '페이지형', total: 120, days: TPL_SCHOOL, assign: 'goal', minutes: 45, phase: '2월 적응', start: '2027-02-01', end: '2027-02-28' },
+        { subject: '영어', title: '중1 1단원 듣기·대화문 따라 말하기', type: '횟수형', total: 12, days: TPL_TT, assign: 'goal', minutes: 25, phase: '2월 적응', start: '2027-02-01', end: '2027-02-28', memo: '듣고 → 따라 말하고 → 받아쓰기' },
+        { subject: '국어', title: '학교 리듬 훈련 (45분 집중·노트 필기)', type: '프로젝트형', total: 20, days: TPL_SCHOOL, assign: 'goal', minutes: 45, phase: '2월 적응', start: '2027-02-01', end: '2027-02-28', memo: '45분 공부 + 10분 휴식 타이머 · 제목-핵심-예시 필기' }
+      ]
+    },
     {
       key: 'ged', name: '초졸·중졸 검정고시', kind: '검정고시', span: 150,
       title: (lv) => `${lv} 검정고시 대비`, levels: ['초졸', '중졸'],
@@ -560,6 +618,43 @@ function goalTemplates() {
   ];
 }
 const goalTemplateOf = key => goalTemplates().find(t => t.key === key) || goalTemplates()[0];
+/* 템플릿 교재의 기간 — 템플릿에 정한 시기(절대 날짜)를 목표 기간 안으로 잘라 쓴다. 겹치는 날이 없으면 null */
+function tplRange(spec, start, end) {
+  const s = spec.start && spec.start > start ? spec.start : start;
+  const e = spec.end && spec.end < end ? spec.end : end;
+  return s <= e ? [s, e] : null;
+}
+/* 템플릿 교재의 요일·분량 안내 — 폼에서 고르기 전에 한눈에 보이게 */
+function tplWhen(c) {
+  const unit = unitOf({ type: c.type });
+  const md = s => `${Number(String(s).slice(5, 7))}/${Number(String(s).slice(8))}`;
+  const days = Array.isArray(c.days) && c.days.length
+    ? c.days.slice().sort((a, b) => wdOrder(a) - wdOrder(b)).map(d => WD[d]).join('·') : '';
+  const how = (c.assign === 'weekly' || c.assign === 'unit') ? `주 ${c.weekly || 1}${unit}`
+    : c.assign === 'daily' ? `하루 ${c.daily || 1}${unit}`
+      : c.assign === 'free' ? '자유 학습' : '';
+  const when = c.start && c.end ? `${md(c.start)}~${md(c.end)}` : c.end ? `~${md(c.end)}` : c.start ? `${md(c.start)}~` : '';
+  return [when, days, how, c.minutes ? `${c.minutes}분` : ''].filter(Boolean).join(' · ');
+}
+/* 템플릿의 책 교재 — 자람책장에 같은 책이 있으면 그 책과 잇고, 없으면 읽을 책으로 새로 등록한다 */
+function tplBookLink(c, info, child) {
+  const title = String(info.title || '').trim();
+  const same = S.books.find(b => b.child === child && !b.courseId && b.status !== '완독' && String(b.title).trim() === title);
+  const b = same || {
+    id: UID(), u: Date.now(), child, title, author: info.author || '', publisher: info.publisher || '', isbn: '',
+    pages: 0, chapters: 0, category: info.category || '외국어', cover: '', memo: info.memo || '',
+    status: '읽을 예정', lastPage: 0, lastChapter: 0, started: '', finished: '',
+    courseId: '', finishNote: '', reviewNote: '', plan: null
+  };
+  b.pages = Math.max(Number(b.pages) || 0, Number(c.total) || 0);
+  b.chapters = Math.max(Number(b.chapters) || 0, Number(info.chapters) || 0);
+  if (!b.plan) b.plan = { mode: 'goal', start: c.start, goal: c.end, perDay: Math.max(1, Number(c.daily) || 1), days: c.days.slice() };
+  if (b.status === '읽을 예정' && c.start <= TODAY()) b.status = '읽는 중';
+  b.courseId = c.id; b.u = Date.now();
+  if (!same) S.books.push(b);
+  c.bookId = b.id;
+  return b;
+}
 
 function planDates(p, start, end, mode = 'fit', pace = 1, skip = new Set()) {
   const dates = []; let left = remainQty(p); const limit = addD(start, 1100);

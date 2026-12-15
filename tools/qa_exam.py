@@ -665,7 +665,7 @@ with sync_playwright() as p:
     js(page, "ACTIONS.goalTemplate()")
     page.wait_for_timeout(400)
     tpl = js(page, "document.querySelectorAll('form[data-form=goalTemplate] #tplCourses .goal-tpl-row').length")
-    ok("목표 템플릿 5종 유지(회귀)", js(page, "document.querySelectorAll('form[data-form=goalTemplate] select[name=tplKey] option').length") == 5 and tpl == 6, tpl)
+    ok("목표 템플릿 8종 유지(회귀)", js(page, "document.querySelectorAll('form[data-form=goalTemplate] select[name=tplKey] option').length") == 8 and tpl == 15, tpl)
     js(page, "ACTIONS.close()")
     page.wait_for_timeout(200)
     gdchk = page.evaluate("""(today) => {
