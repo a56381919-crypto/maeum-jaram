@@ -561,7 +561,7 @@ with sync_playwright() as p:
     ok("아이 오늘 화면: 날짜·이름·캐릭터·오늘의 배움", "하민의 오늘" in kid["hero"] and kid["topImg"] and kid["rows"] > 0, kid["hero"])
     ok("학습 카드: 과목별 손그림 SVG·과목명·오늘 분량 강조", all(k.startswith("sub-") or k in ("mgr-checklist",) for k in kid["illus"]) and "수학" in kid["subj"] and any(kid["amt"]), (kid["illus"], kid["subj"], kid["amt"]))
     ok("큰 원터치 체크 버튼(34px 이상)", kid["tickSize"] >= 34, kid["tickSize"])
-    ok("포인트 비활성 안내(3단계 전)", "별 포인트" in kid["point"] and "3단계" in kid["point"], kid["point"])
+    ok("아이 화면에는 개발 단계 안내 문구 없음", "별 포인트" not in kid["point"] and "3단계" not in page.inner_text("#main"), kid["point"])
     ok("오늘의 학습에서 자녀 선택(자녀가 2명일 때)", page.evaluate("!!document.querySelector('select[data-u=studentId]')"))
     # 진행률·교재 진도
     prog = page.evaluate("""() => { const r = [...document.querySelectorAll('.study-row')].find(r => r.innerText.includes('수학 5-1 개념')); if (!r) return null;

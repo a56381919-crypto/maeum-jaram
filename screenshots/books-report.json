@@ -3,7 +3,7 @@
   {
    "name": "가족 코드 발급(회귀)",
    "ok": true,
-   "extra": "MJ-GMSQ-TFYC"
+   "extra": "MJ-DPQ7-UMRA"
   },
   {
    "name": "부모 홈에 자람책장 바로가기",
@@ -53,12 +53,12 @@
   {
    "name": "책이 저장됨(읽는 중·계획 포함)",
    "ok": true,
-   "extra": "{'id': 'mxpuljmkfq9cf0', 'title': '몽실 언니', 'child': 'mxpulfvja6kcsl', 'status': '읽는 중', 'pages': 300, 'courseId': 'mxpuljmknw3eo6', 'plan': {'mode': 'goal', 'start': '2026-12-16', 'goal': '2027-01-05', 'perDay': 5, 'days': [1, 2, 3, 4, 5]}}"
+   "extra": "{'id': 'mxpyg2nfkufffx', 'title': '몽실 언니', 'child': 'mxpyfywcbk3rgn', 'status': '읽는 중', 'pages': 300, 'courseId': 'mxpyg2nf3b2ny4', 'plan': {'mode': 'goal', 'start': '2026-12-16', 'goal': '2027-01-05', 'perDay': 5, 'days': [1, 2, 3, 4, 5]}}"
   },
   {
    "name": "교육과정(책 읽기)이 단일 연결로 생김",
    "ok": true,
-   "extra": "{'id': 'mxpuljmknw3eo6', 'title': '몽실 언니 읽기', 'subject': '독서', 'bookId': 'mxpuljmkfq9cf0', 'finite': True, 'total': 300, 'initial': 0, 'tasks': 15, 'first': '2026-12-16'}"
+   "extra": "{'id': 'mxpyg2nf3b2ny4', 'title': '몽실 언니 읽기', 'subject': '독서', 'bookId': 'mxpyg2nfkufffx', 'finite': True, 'total': 300, 'initial': 0, 'tasks': 15, 'first': '2026-12-16'}"
   },
   {
    "name": "책장 카드가 읽는 중에 보임",
@@ -118,7 +118,7 @@
   {
    "name": "완독 처리(진도 100%)",
    "ok": true,
-   "extra": "{'status': '완독', 'lastPage': 300, 'finished': True, 'courseStatus': '완료', 'notes': ['『몽실 언니』 완독'], 'ids': ['mxpulns8zjurxy']}"
+   "extra": "{'status': '완독', 'lastPage': 300, 'finished': True, 'courseStatus': '완료', 'notes': ['『몽실 언니』 완독'], 'ids': ['mxpyg6s0rojmue']}"
   },
   {
    "name": "연결된 계획도 완료",
@@ -183,7 +183,7 @@
   {
    "name": "표지 사진이 mj_photos 참조로 저장됨",
    "ok": true,
-   "extra": "p:mxpuls4xik"
+   "extra": "p:mxpygb3ich"
   },
   {
    "name": "책장에 올린 표지가 보임",
@@ -253,7 +253,7 @@
   {
    "name": "아이 홈에 책 읽기 학습",
    "ok": true,
-   "extra": "자람교실 · 12월 16일 (수)\n하민의 오늘\n\n작은 한 걸음도 배움이에요. 차근차근 해볼까요?\n\n마음이와 자람이가 응원해요.\n\n오늘 학습\n3\n완료\n1\n도움 요청\n0\n오늘의 학습\n+ 개인 학습 추가\n오늘의 배움\n12월 16일 (수) · 하민\n1/3 완료\n별 포인트 · 3단계에서 열려요\n자녀 선택\n하민\n지우\n독서\n정글북 읽기\n오늘\n10쪽\n독서 · 10쪽\n⋯\n"
+   "extra": "자람교실 · 12월 16일 (수)\n하민의 오늘\n+ 개인 학습\n자녀\n하민\n지우\n오늘의 학습\n12월 16일 (수) · 하민\n1/3 완료\n독서\n오늘\n10쪽\n정글북 읽기\n독서\n⋯\n수학\n오늘\n4쪽\n교재 0/60쪽\n초등 수학 4-2\n수학\n⋯\n독서\n오늘\n20쪽\n교재 40/300쪽\n몽실 언니 읽기\n독서 · 25분\n채점 요청하기\n✓\n완료\n⋯\n자람책장\n\n책과 함께 자라는 나"
   },
   {
    "name": "아이 책장에 자기 책 + 가족 공용",
@@ -329,7 +329,7 @@
    "rows": 5
   }
  },
- "family": "MJ-GMSQ-TFYC",
+ "family": "MJ-DPQ7-UMRA",
  "searches": [
   "몽실언니",
   "9788936401092",

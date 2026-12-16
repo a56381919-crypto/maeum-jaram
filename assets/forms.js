@@ -594,7 +594,7 @@ function recordSheet(t) {
     fld(`실제로 한 분량 (${unit})`, 'actual', t.actual || planned, 'number', 'min="0" max="10000" step="1"') +
     fld('학습 시간 (분, 선택)', 'minutes', t.minutes || '', 'number', 'min="0" max="600" step="5"') +
     picF('인증 사진 (선택)') +
-    `<div class="pills"><button type="button" class="sm soft" data-a="request" data-id="${E(t.id)}">질문 · 도움 요청</button>${t.gradeStatus === 'done' ? `<button type="button" class="sm" data-a="gradeResult" data-id="${E(t.id)}">채점 결과 보기</button>` : (t.status === 'done' ? (isParent() ? `<button type="button" class="sm primary" data-a="gradeForm" data-id="${E(t.id)}">${t.gradeStatus === 'requested' ? '채점하기' : '채점'}</button>` : (t.gradeStatus === 'requested' ? `<span class="chip line">채점 요청됨</span>` : `<button type="button" class="sm primary" data-a="gradeAsk" data-id="${E(t.id)}">채점 요청</button>`)) : '')}${p && p.link ? `<a class="chip line" href="${E(p.link)}" target="_blank" rel="noopener">교재 열기 ↗</a>` : ''}</div>` +
+    `<div class="pills"><button type="button" class="sm soft" data-a="request" data-id="${E(t.id)}">질문 · 도움 요청</button>${t.gradeStatus === 'done' ? `<button type="button" class="sm" data-a="gradeResult" data-id="${E(t.id)}">채점 결과 보기</button>` : (t.status === 'done' ? (isParent() ? `<button type="button" class="sm primary" data-a="gradeForm" data-id="${E(t.id)}">${t.gradeStatus === 'requested' ? '채점하기' : '채점'}</button>` : (t.gradeStatus === 'requested' ? `<span class="chip line">채점 요청됨</span>` : `<button type="button" class="sm primary" data-a="gradeAsk" data-id="${E(t.id)}">채점 요청</button>`)) : '')}${p ? `<button type="button" class="sm ghost" data-a="projectOpen" data-id="${E(p.id)}">성장 여정</button>` : ''}${p && p.link ? `<a class="chip line" href="${E(p.link)}" target="_blank" rel="noopener">교재 열기 ↗</a>` : ''}</div>` +
     (t.started ? `<small class="muted">시작 ${new Date(t.started).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</small>` : '') +
     `<p class="note">체크 한 번으로도 완료할 수 있어요. 일부만 했거나 인증 사진·학습 시간을 남기고 싶을 때만 여기에서 적어 주세요.</p>`,
     '기록 저장', 'record', {
@@ -1248,7 +1248,10 @@ function copyCourseToChild(p, child, start) {
     goalId: '', bookId: '', generated: '', cover: p.cover || '',
     days: Array.isArray(p.days) ? p.days.slice() : [], places: placesOf(p).slice(),
     assign: assignOf(p), end: p.finite && p.end ? addD(start, dur) : '',
-    weekly: Math.max(1, Number(p.weekly) || 1), daily: Math.max(1, Number(p.daily) || 1), minutes: Number(p.minutes) || 0
+    weekly: Math.max(1, Number(p.weekly) || 1), daily: Math.max(1, Number(p.daily) || 1), minutes: Number(p.minutes) || 0,
+    // 복사한 계획은 같은 교재의 중간 목표를 이어받되, 특별 보상은 그 아이와의 약속이라 비워 둔다
+    milestones: Array.isArray(p.milestones) ? p.milestones.map(m => ({ ...m, id: UID() })) : undefined,
+    reward: null
   };
   if (assignOf(p) === 'daily' && !(rec.total > 0)) rec.total = Math.max(1, Number(p.total) || 1);
   return registerQuickCourse(rec);
@@ -1667,6 +1670,38 @@ FORMS.bookReview = f => runForm(f, async (fd) => {
   toast('독후활동을 성장기록에 남겼어요.');
   save();
 });
+
+/* ---------- 2단계: 중간 목표 · 특별 보상 (배움 여정) ---------- */
+function msFormSheet(id, editId) {
+  const p = courseOf(id);
+  if (!p) return;
+  if (!isParent()) throw new Error('중간 목표는 부모님(자람교무실)만 고칠 수 있어요.');
+  const { list, auto } = msOf(p);
+  const old = editId ? list.find(m => String(m.id) === String(editId)) : null;
+  const st = projectStats(p), unit = typeUnit(p), max = (p.finite && Number(p.total) > 0) ? Number(p.total) : 9999;
+  formSheet(old ? '중간 목표 고치기' : '중간 목표 더하기',
+    `<p class="muted" style="font-size:13px">${E(p.title)} · ${E(kidName(p.child))} · 지금 ${st.done} / ${st.total}${E(unit)}</p>` +
+    fld('목표 이름', 'name', old ? old.name : '', 'text', 'maxlength="40" required placeholder="예: 1단원 끝내기"') +
+    fld(`목표 분량 (${unit})`, 'at', old ? old.at : '', 'number', `min="1" max="${max}" step="1" required`) +
+    areaF('메모 (선택)', 'memo', old ? old.memo : '') +
+    `<p class="note">${auto ? '지금은 교재 분량으로 자동 만든 목표예요. 고치면 부모님이 정한 목표 목록으로 바뀌어요. ' : ''}아이 화면에서는 읽기만 해요.</p>` +
+    (old ? `<div class="dialog-foot" style="justify-content:flex-start"><button type="button" class="danger sm" data-a="msDelete" data-id="${E(id + '|' + old.id)}">이 중간 목표 지우기</button></div>` : ''),
+    old ? '저장' : '더하기', 'milestone', {
+      onMount: d => { d.querySelector('form').dataset.id = id + '|' + (old ? old.id : ''); }
+    });
+}
+function rewardFormSheet(id) {
+  const p = courseOf(id);
+  if (!p) return;
+  if (!isParent()) throw new Error('특별 보상은 부모님(자람교무실)만 정할 수 있어요.');
+  const rw = rewardOf(p);
+  formSheet('특별 보상 정하기',
+    `<p class="muted" style="font-size:13px">${E(p.title)} · ${E(kidName(p.child))}</p>` +
+    `<fieldset><legend>보상 아이콘</legend><div class="reward-picks">${REWARD_ICONS.map(([k, n]) => `<label><input type="radio" name="icon" value="${E(k)}"${(rw ? rw.icon : 'rew-gift') === k ? ' checked' : ''}><span>${illusImg(k, 'illus-sm', n)}<small>${E(n)}</small></span></label>`).join('')}</div></fieldset>` +
+    fld('보상 내용', 'text', rw ? rw.text : '', 'text', 'maxlength="80" placeholder="예: 가족 영화관 나들이, 원하는 책 한 권"') +
+    `<p class="note">보상 문구는 이 배움 여정과 아이 화면에 보여요. 별 포인트 적립·소원함 교환은 3단계에서 이어져요. 내용을 비우고 저장하면 보상을 지워요.</p>`,
+    '저장', 'reward', { onMount: d => { d.querySelector('form').dataset.id = id; } });
+}
 
 /* ---------- 교육 목표 ---------- */
 function parentOnly(fn, msg) {
@@ -2248,6 +2283,40 @@ function examDetailSheet(e) {
     <div class="pills" style="margin-top:14px">${isParent() ? btn('시험 결과 고치기', 'examForm', e.id, 'primary') : ''}${isParent() ? btn('시험 결과 삭제', 'examDelete', e.id, 'danger sm') : ''}</div>`);
 }
 
+FORMS.reward = f => runForm(f, async (fd) => {
+  const p = courseOf(f.dataset.id); need(p, '교재를 찾지 못했어요.');
+  need(isParent(), '특별 보상은 부모님(자람교무실)만 정할 수 있어요.');
+  const text = val(fd, 'text').slice(0, 80);
+  const icon = REWARD_ICONS.some(x => x[0] === val(fd, 'icon')) ? val(fd, 'icon') : 'rew-gift';
+  p.reward = text ? { text, icon } : null;
+  p.u = Date.now();
+  toast(text ? '특별 보상을 정했어요.' : '특별 보상을 지웠어요.');
+  save();
+});
+FORMS.milestone = f => runForm(f, async (fd) => {
+  const [cid, mid] = String(f.dataset.id || '').split('|');
+  const p = courseOf(cid); need(p, '교재를 찾지 못했어요.');
+  need(isParent(), '중간 목표는 부모님(자람교무실)만 고칠 수 있어요.');
+  const name = need(val(fd, 'name'), '목표 이름을 적어 주세요.');
+  const at = Math.floor(num(fd, 'at'));
+  need(at >= 1, '목표 분량을 1 이상으로 적어 주세요.');
+  const unit = typeUnit(p);
+  if (p.finite && Number(p.total) > 0) need(at <= Number(p.total), `전체 분량(${p.total}${unit})보다 많을 수 없어요.`);
+  if (!Array.isArray(p.milestones)) p.milestones = msOf(p).list.map(m => ({ ...m }));
+  const memo = val(fd, 'memo');
+  if (mid) {
+    const m = p.milestones.find(x => String(x.id) === String(mid));
+    need(m, '중간 목표를 찾지 못했어요.');
+    Object.assign(m, { name, at, memo });
+  } else {
+    p.milestones.push({ id: UID(), name, at, memo });
+  }
+  p.milestones.sort((a, b) => a.at - b.at);
+  p.u = Date.now();
+  toast(mid ? '중간 목표를 고쳤어요.' : '중간 목표를 더했어요.');
+  save();
+});
+
 /* ---------- 관리 메뉴·설정 ---------- */
 function courseMenuSheet(p) {
   const pending = tasksOf(p).filter(t => t.status !== 'done').length;
@@ -2256,7 +2325,7 @@ function courseMenuSheet(p) {
   openSheet(p.title, `<div class="sheet-title-row">${illusImg(subjectIllusKey(p.subject, p.title), 'illus-md', p.subject)}<p class="muted" style="font-size:13px">${E(kidName(p.child))} · ${E(p.subject)} · ${E(assignLabel(p))} · ${p.finite ? `남은 ${remainQty(p)}${typeUnit(p)}` : (assignOf(p) === 'free' ? '자유 학습' : '반복 학습')} · 예정 ${pending}건${p.minutes ? ` · 약 ${p.minutes}분` : ''}</p></div>
     ${g ? `<p class="muted" style="font-size:13px">🎯 목표 「${E(g.title)}」에 연결돼 있어요 · <b>${goalStats(g).pct}%</b></p>` : ''}
     <div class="pills" style="margin-top:14px">
-      ${btn('고치기', 'courseForm', p.id, 'soft')}${btn('복사·수정', 'copyCourse', p.id)}
+      ${btn('배움 여정 보기', 'projectOpen', p.id, 'primary')}${btn('고치기', 'courseForm', p.id, 'soft')}${btn('복사·수정', 'copyCourse', p.id)}
       ${parent ? btn('다른 자녀에게 복사', 'copyToKids', p.id) : ''}
       ${parent ? btn('남은 진도 재배정', 'replan', p.id) : ''}${parent ? btn(p.status === '일시중단' ? '다시 진행' : '일시중단', 'pause', p.id) : ''}
       ${parent ? btn(p.status === '완료' ? '진행 중으로' : '완료로 보관', 'archive', p.id) : ''}
@@ -2423,6 +2492,46 @@ const ACTIONS = {
   courseForm: id => courseForm(id),
   courseMenu: id => courseMenuSheet(courseOf(id)),
   copyCourse: id => copyPlanSheet(id),
+  /* ---- 2단계: 배움 여정 (교재별 성장 프로젝트) ---- */
+  projectOpen: id => {
+    const p = courseOf(id);
+    if (!p) return;
+    if (!projectVisible(p)) { toast('다른 아이의 배움 여정은 부모님(자람교무실)만 볼 수 있어요.'); return; }
+    closeSheet();
+    UI.page = 'project'; UI.projectId = id; UI.tab = 1;
+    saveLocalOnly(); render({ keepScroll: false });
+  },
+  projectBack: () => { closeSheet(); UI.page = ''; UI.projectId = ''; saveLocalOnly(); render({ keepScroll: false }); },
+  projectToday: id => {
+    const p = courseOf(id);
+    if (p && p.child) UI.homeChild = p.child;
+    closeSheet(); UI.page = ''; UI.tab = 0;
+    saveLocalOnly(); render({ keepScroll: false });
+  },
+  msForm: id => parentOnly(() => { const [cid, mid] = String(id || '').split('|'); msFormSheet(cid, mid); }, '중간 목표는 부모님(자람교무실)만 고칠 수 있어요.'),
+  msDelete: id => parentOnly(() => {
+    const [cid, mid] = String(id || '').split('|');
+    const p = courseOf(cid); if (!p) return;
+    const cur = msOf(p).list.find(m => String(m.id) === String(mid));
+    if (!cur) return;
+    confirmDialog('중간 목표를 지울까요?', `「${cur.name}」 목표를 지워요. 학습 기록과 진도는 그대로 남아요.`, '지우기', () => {
+      if (!Array.isArray(p.milestones)) p.milestones = msOf(p).list.map(m => ({ ...m }));
+      p.milestones = p.milestones.filter(m => String(m.id) !== String(mid));
+      p.u = Date.now();
+      toast('중간 목표를 지웠어요.');
+      save();
+    }, true);
+  }, '중간 목표는 부모님(자람교무실)만 지울 수 있어요.'),
+  msReset: id => parentOnly(() => {
+    const p = courseOf(id); if (!p) return;
+    confirmDialog('자동 중간 목표로 되돌릴까요?', '부모님이 고친 중간 목표가 지워지고 교재 분량에 맞춘 기본 목표(25·50·75·100%)로 다시 보여요. 학습 기록과 진도는 그대로예요.', '되돌리기', () => {
+      delete p.milestones;
+      p.u = Date.now();
+      toast('자동 중간 목표로 되돌렸어요.');
+      save();
+    }, true);
+  }, '중간 목표는 부모님(자람교무실)만 바꿀 수 있어요.'),
+  rewardForm: id => parentOnly(() => rewardFormSheet(id), '특별 보상은 부모님(자람교무실)만 정할 수 있어요.'),
   copyCourseFull: id => courseForm(id, true),
   copyToKids: id => copyToKidsSheet(id),
   replan: id => replanSheet(courseOf(id)),
@@ -2519,6 +2628,7 @@ const ACTIONS = {
     toast(dir === 'up' ? '위로 옮겼어요.' : '아래로 옮겼어요.');
     save({ keepScroll: true });
   },
+  editCards: () => { UI.cardTools = !UI.cardTools; saveLocalOnly(); render({ keepScroll: true }); },
   personalForm: id => personalSheet(id),
   openBk: id => { UI.page = 'books'; UI.bkStatus = BOOK_STATUS.includes(id) ? id : '전체'; UI.bkQuery = ''; saveLocalOnly(); render({ keepScroll: false }); },
   requestDetail: id => {

@@ -1,0 +1,376 @@
+{
+ "step": [
+  {
+   "name": "성장 단계 일러스트 6종 파일 존재",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "2단계 여정 코드·스타일 반영",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "가족·아이 2명 생성",
+   "ok": true,
+   "extra": "MJ-FPMU-ESGP"
+  },
+  {
+   "name": "빠른 등록(완주형) → 배움 프로젝트 자동 생성",
+   "ok": true,
+   "extra": "{'done': 0, 'total': 40, 'pct': 0, 'stage': 0, 'unit': '쪽'}"
+  },
+  {
+   "name": "일괄 등록한 두 과목도 프로젝트로 생김",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "상세 등록(교재·활동) 교재도 프로젝트로 생김",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "계획 복사도 별도 프로젝트로 생김",
+   "ok": true,
+   "extra": "6"
+  },
+  {
+   "name": "목록 카드 수 = 교재 수(교재마다 하나의 프로젝트)",
+   "ok": true,
+   "extra": "(6, 6)"
+  },
+  {
+   "name": "카드 6가지 항목: 이미지·이름·현재/전체·진행률·예상 완료일·성장 단계",
+   "ok": true,
+   "extra": "[{'illus': True, 'title': '수학 5-1 개념', 'count': True, 'pct': '0%', 'eta': '예정 완료일 12월 29일 (화)', 'road': 5, 'stages': ['on now', '', '', '', '']}, {'illus': True, 'title': '국어 독해 기본', 'count': True, 'pct': '0%', 'eta': '예정 완료일 12월 22일 (화)', 'road': 5, 'stages': ['on now', '', '', '', '']}]"
+  },
+  {
+   "name": "목록 상단 요약(프로젝트 수·꽃과 열매·평균 진행률)",
+   "ok": true,
+   "extra": "{'n': 3, 'text': '성장 프로젝트\\n6개\\n꽃과 열매까지\\n0개\\n평균 진행률\\n0%'}"
+  },
+  {
+   "name": "상세 화면 열림(배움 여정)",
+   "ok": true,
+   "extra": "배움 여정"
+  },
+  {
+   "name": "성장 여정 5단계 일러스트(씨앗·새싹·어린잎·꽃봉오리·꽃과 열매)",
+   "ok": true,
+   "extra": "['grow-seed', 'grow-sprout', 'grow-leaf', 'grow-bud', 'grow-fruit']"
+  },
+  {
+   "name": "시작 단계만 활성(0%)",
+   "ok": true,
+   "extra": "['pj-stop on now', 'pj-stop ', 'pj-stop ', 'pj-stop ', 'pj-stop ']"
+  },
+  {
+   "name": "5단계 지점 표시 + 3단계 별 포인트 안내",
+   "ok": true,
+   "extra": "4"
+  },
+  {
+   "name": "상세에 진도·진행률·예상 완료일·중간 목표·특별 보상",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "교재 분량 기준 중간 목표 4개 자동 생성(25/50/75/100%)",
+   "ok": true,
+   "extra": "[{'id': 'auto-25', 'at': 10, 'name': '25% · 새싹', 'memo': '10쪽까지 오면 새싹 단계'}, {'id': 'auto-50', 'at': 20, 'name': '50% · 어린잎', 'memo': '20쪽까지 오면 어린잎 단계'}, {'id': 'auto-75', 'at': 30, 'name': '75% · 꽃봉오리', 'memo': '30쪽까지 오면 꽃봉오리 단계'}, {'id': 'auto-100', 'at': 40, 'name': '100% · 꽃과 열매', 'memo': '전체 40쪽를 끝까지'}]"
+  },
+  {
+   "name": "중간 목표가 자동 생성임을 안내",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "부모: 중간 목표 고치기 양식(이름·목표 분량·메모·삭제)",
+   "ok": true,
+   "extra": "25% · 새싹"
+  },
+  {
+   "name": "중간 목표 이름·분량·메모 저장",
+   "ok": true,
+   "extra": "{'id': 'auto-25', 'at': 12, 'name': '1단원 끝내기', 'memo': '단원평가 전에 한 번 더'}"
+  },
+  {
+   "name": "중간 목표 추가(분량 순서로 정렬)",
+   "ok": true,
+   "extra": "[12, 20, 25, 30, 40]"
+  },
+  {
+   "name": "중간 목표 삭제",
+   "ok": true,
+   "extra": "[12, 20, 25, 40]"
+  },
+  {
+   "name": "자동 중간 목표로 되돌리기",
+   "ok": true,
+   "extra": "{'own': True, 'list': [10, 20, 30, 40]}"
+  },
+  {
+   "name": "전체 분량보다 큰 중간 목표는 거절",
+   "ok": true,
+   "extra": "전체 분량(40쪽)보다 많을 수 없어요."
+  },
+  {
+   "name": "특별 보상 양식: 아이콘 6종 + 문구 + 3단계 안내",
+   "ok": true,
+   "extra": "6"
+  },
+  {
+   "name": "특별 보상 문구·아이콘 저장",
+   "ok": true,
+   "extra": "{'text': '가족 영화관 나들이', 'icon': 'rew-trophy'}"
+  },
+  {
+   "name": "상세에 특별 보상 표시 + 3단계 연동 예정 안내",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "목록 카드에도 특별 보상 표시",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "학습이 날짜별로 배정됨",
+   "ok": true,
+   "extra": "10"
+  },
+  {
+   "name": "오늘 완료 → 진도·진행률 즉시 반영",
+   "ok": true,
+   "extra": "{'done': 4, 'pct': 10, 'stage': 0}"
+  },
+  {
+   "name": "화면 숫자도 함께 바뀜",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "완료 취소 → 진도 되돌림",
+   "ok": true,
+   "extra": "{'done': 0, 'pct': 0}"
+  },
+  {
+   "name": "25% 넘으면 새싹 단계 활성 + 중간 목표 도착",
+   "ok": true,
+   "extra": "({'done': 12, 'pct': 30, 'stage': 1}, {'on': 2, 'now': 1, 'hit': 1, 'next': '다음 목표'})"
+  },
+  {
+   "name": "취소하면 단계·목표도 되돌아감",
+   "ok": true,
+   "extra": "20"
+  },
+  {
+   "name": "진도 수정(상세 기록)도 여정에 반영",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "재배정 뒤에도 진도 유지·예상 완료일 다시 계산",
+   "ok": true,
+   "extra": "({'date': '2026-12-29', 'label': '예정 완료일', 'text': '예정 완료일 12월 29일 (화)', 'alt': '속도대로면 12월 21일', 'last': '2026-12-29'}, {'date': '2026-12-29', 'label': '예정 완료일', 'text': '예정 완료일 12월 29일 (화)', 'alt': '속도대로면 12월 21일', 'last': '2026-12-29'})"
+  },
+  {
+   "name": "분량 없는 반복 학습도 기본 마일스톤으로 깨지지 않음",
+   "ok": true,
+   "extra": "{'total': 100, 'pct': 0, 'ms': [10, 30, 60, 100], 'unit': '회'}"
+  },
+  {
+   "name": "반복 학습 여정 화면 안내",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "아이 배움 여정: 자기 프로젝트 카드 + 관리 버튼 없음",
+   "ok": true,
+   "extra": "{'rows': 5, 'manage': 0, 'journey': 5}"
+  },
+  {
+   "name": "아이 여정은 읽기 전용(중간 목표·보상·재배정 편집 없음)",
+   "ok": true,
+   "extra": "‹ 교재·목표\nGROWTH JOURNEY · 배움 여정\n배움 여정\n하민수학진행 중\n수학 5-1 개념\n\n페이지형 · 하루 분량 기준 · 가정\n\n현재 진도\n12 / 40쪽\n진행률\n30%\n예정 완료일\n12월 29일\n\n예정 완료일 12월 29일 (화) · 속도대로면 12월 21일\n\n성장 길\n새"
+  },
+  {
+   "name": "아이가 중간 목표 수정을 직접 불러도 막힘",
+   "ok": true,
+   "extra": "{'open': False, 'toast': '중간 목표는 부모님(자람교무실)만 고칠 수 있어요.'}"
+  },
+  {
+   "name": "아이가 특별 보상을 직접 불러도 막힘",
+   "ok": true,
+   "extra": "{'open': False, 'toast': '특별 보상은 부모님(자람교무실)만 정할 수 있어요.'}"
+  },
+  {
+   "name": "아이가 다른 아이의 배움 여정은 볼 수 없음",
+   "ok": true,
+   "extra": "{'page': '', 'toast': '다른 아이의 배움 여정은 부모님(자람교무실)만 볼 수 있어요.'}"
+  },
+  {
+   "name": "부모 여정에는 편집·재배정 버튼",
+   "ok": true,
+   "extra": "{'add': 5, 'reward': 1, 'replan': 1, 'manage': 1}"
+  },
+  {
+   "name": "진한 검은 테두리 대신 부드러운 테두리(히어로·카드·버튼)",
+   "ok": true,
+   "extra": "{'heroH': 65, 'heroBorder': 'rgb(237, 230, 216)', 'cardBorder': 'rgb(237, 230, 216)', 'btnBorder': 'rgb(74, 59, 48)', 'summaries': 1, 'summaryWrap': True, 'rows': 6, 'subjBgs': ['rgb(253, 240, 238)', 'rgb(238, 246, 253)', 'rgb(237, 247, 239)', 'rgb(255, 248, 226)', 'rgb(251, 241, 247)'], 'rowIllus': 50, 'amtSize': 18, 'titleSize': 14.5, 'heroFirst': True, 'firstRowTop': 493}"
+  },
+  {
+   "name": "상단 인사 영역 컴팩트(90px 이하)",
+   "ok": true,
+   "extra": "65"
+  },
+  {
+   "name": "진행률·요약을 '오늘의 배움' 카드 하나로 통합",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "name": "과목별 카드 바탕색 구분(3가지 이상)",
+   "ok": true,
+   "extra": "['rgb(253, 240, 238)', 'rgb(238, 246, 253)', 'rgb(237, 247, 239)', 'rgb(255, 248, 226)', 'rgb(251, 241, 247)']"
+  },
+  {
+   "name": "오늘 분량이 교재명보다 크게",
+   "ok": true,
+   "extra": "(18, 14.5)"
+  },
+  {
+   "name": "과목 일러스트 48px 이상(학부모 화면)",
+   "ok": true,
+   "extra": "50"
+  },
+  {
+   "name": "첫 화면에서 오늘의 학습이 보임(첫 줄 700px 이내)",
+   "ok": true,
+   "extra": "493"
+  },
+  {
+   "name": "아이 화면 원터치 체크 44px 이상·카드 오른쪽",
+   "ok": true,
+   "extra": "(44, True)"
+  },
+  {
+   "name": "아이 화면 순서 변경(위/아래) 기본 숨김",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "아이 화면 과목 일러스트 46px 이상",
+   "ok": true,
+   "extra": "46"
+  },
+  {
+   "name": "아이 화면 분량 강조(18px 이상, 교재명보다 큼)",
+   "ok": true,
+   "extra": "(19, 14)"
+  },
+  {
+   "name": "아이 화면 과목별 바탕색 구분",
+   "ok": true,
+   "extra": "['rgb(253, 240, 238)', 'rgb(238, 246, 253)', 'rgb(237, 247, 239)', 'rgb(255, 248, 226)']"
+  },
+  {
+   "name": "아이 화면에 개발 단계 안내 없음(3단계·준비 중·별 포인트)",
+   "ok": true,
+   "extra": "자람교실 · 12월 16일 (수)\n하민의 오늘\n+ 개인 학습\n자녀\n하민\n지우\n오늘의 학습\n12월 16일 (수) · 하민\n1/5 완료\n국어\n오늘\n4쪽\n교재 0/20쪽\n국어 독해 기본\n국어\n⋯\n영어\n오늘\n1회\n영어 단어\n영어\n⋯\n과학\n오늘\n2쪽\n교재 0/30쪽\n과학 실험 노트\n과학\n⋯\n수학\n오늘\n4쪽\n교재 0/40쪽\n수학 5-1 개념\n수학\n⋯\n수학\n오늘\n4쪽\n"
+  },
+  {
+   "name": "본문 글씨 15px·학습 카드 글씨 14px 이상",
+   "ok": true,
+   "extra": "(15, 14)"
+  },
+  {
+   "name": "아이 화면에 32px 미만 작은 버튼 없음",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "name": "'순서 바꾸기'를 켜면 위/아래 버튼이 보임",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "모든 화면의 그림이 실제로 그려짐(깨진 이미지 0)",
+   "ok": true,
+   "extra": "{'parent': [], 'journey': [], 'detail': [], 'books': [], 'wish': [], 'growth': [], 'kid': []}"
+  },
+  {
+   "name": "기기 병합에도 중간 목표·특별 보상 유지",
+   "ok": true,
+   "extra": "{'ms': [{'id': 'm-custom', 'at': 5, 'name': '내 목표', 'memo': '메모'}], 'reward': {'text': '자전거', 'icon': 'rew-crown'}}"
+  },
+  {
+   "name": "아이폰 375 가로 넘침 0(목록·여정 상세·중간 목표·보상)",
+   "ok": true,
+   "extra": "{'list': 0, 'detail': 0, 'detail2': 0, 'ms': 0, 'reward': 0}"
+  },
+  {
+   "name": "아이패드 768 가로 넘침 0(목록·여정·폼)",
+   "ok": true,
+   "extra": "{'list': 0, 'detail': 0, 'ms': 0, 'reward': 0}"
+  },
+  {
+   "name": "점검용 가족 데이터 비움",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "예전 교재도 자동 프로젝트로 보임(중간 목표 자동·보상 없음)",
+   "ok": true,
+   "extra": "{'rows': 1, 'eta': '예정 완료일 12월 16일 (수) · 목표일 12월 26일', 'ms': 4, 'reward': None}"
+  },
+  {
+   "name": "예전 데이터 여정 상세가 정상(5단계·진도 계산)",
+   "ok": true,
+   "extra": "2"
+  },
+  {
+   "name": "예전 데이터 화면 오류 없음",
+   "ok": true,
+   "extra": "[]"
+  }
+ ],
+ "console": [],
+ "page_errors": [],
+ "shots": [
+  "screenshots/stage2-projects-iphone.png",
+  "screenshots/stage2-journey-iphone.png",
+  "screenshots/stage2-journey-path-iphone.png",
+  "screenshots/stage2-ms-form-iphone.png",
+  "screenshots/stage2-reward-form-iphone.png",
+  "screenshots/stage2-reward-iphone.png",
+  "screenshots/stage2-journey-live-iphone.png",
+  "screenshots/stage2-journey-repeat-iphone.png",
+  "screenshots/stage2-kid-journey-iphone.png",
+  "screenshots/stage2-ui-parent-today-iphone.png",
+  "screenshots/stage2-ui-kid-today-iphone.png",
+  "screenshots/stage2-projects-ipad.png",
+  "screenshots/stage2-journey-ipad.png",
+  "screenshots/stage2-journey-path-ipad.png",
+  "screenshots/stage2-ms-form-ipad.png",
+  "screenshots/stage2-old-data-iphone.png"
+ ],
+ "measures": {
+  "broken_images": {
+   "parent": [],
+   "journey": [],
+   "detail": [],
+   "books": [],
+   "wish": [],
+   "growth": [],
+   "kid": []
+  }
+ },
+ "console_errors": [],
+ "summary": {
+  "pass": 67,
+  "fail": 0,
+  "page_errors": []
+ }
+}

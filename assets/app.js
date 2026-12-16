@@ -71,6 +71,13 @@ function subjectIllusKey(subject, title = '') {
   return 'sub-etc';
 }
 const SUBJECTS = ILLUS_SUBJECTS;
+/* 과목별 은은한 카드 바탕색 — 오늘의 학습 카드가 한눈에 구분되게 */
+const SUBJECT_CLASS = {
+  '국어': 'subj-korean', '영어': 'subj-english', '수학': 'subj-math', '한국사': 'subj-history',
+  '과학': 'subj-science', '사회': 'subj-social', '독서': 'subj-reading', '성경': 'subj-bible',
+  '음악': 'subj-music', '미술': 'subj-art', '체육': 'subj-pe', '복습': 'subj-review'
+};
+const subjectClass = s => SUBJECT_CLASS[String(s || '').trim()] || 'subj-etc';
 const subjOf = (p) => (p && p.subject) ? p.subject : '기타';
 function taskSubject(t) {
   if (!t) return '';
@@ -258,7 +265,7 @@ let S = null;
 let UI = {
   code: '', rev: 0, role: 'parent', studentId: '', localOnly: false, device: '',
   tab: 0, page: '', day: TODAY(), view: 'week', layout: 'calendar',
-  filter: '', subject: '', place: '', phase: '진행 중', week: weekStart(TODAY()), goalView: 'course',
+  filter: '', subject: '', place: '', phase: '진행 중', week: weekStart(TODAY()), goalView: 'course', projectId: '', cardTools: false,
   bkChild: '', bkStatus: '전체', bkQuery: '', courseQuery: '', growQuery: '', homeChild: '', celebrate: '',
   sync: 'off', at: 0, busy: false
 };
@@ -303,7 +310,15 @@ function normalize(d) {
       ...p, endTime: p.endTime || '', places: placesOf(p), assign,
       goalId: p.goalId || '',
       weekly: Math.max(0, Number(p.weekly) || (assign === 'unit' ? 1 : 0)),
-      minutes: Math.max(0, Number(p.minutes) || 0), memo: p.memo || ''
+      minutes: Math.max(0, Number(p.minutes) || 0), memo: p.memo || '',
+      // 2단계 — 중간 목표는 부모가 고친 적이 있을 때만 저장돼요(없으면 교재 분량으로 자동 생성)
+      milestones: Array.isArray(p.milestones) ? p.milestones.filter(m => m && (m.name || m.at)).map(m => ({
+        id: String(m.id || UID()), at: Math.max(0, Number(m.at) || 0),
+        name: String(m.name || '').slice(0, 60), memo: String(m.memo || '').slice(0, 300)
+      })) : undefined,
+      // 특별 보상 — 문구와 아이콘만 저장하고, 별 포인트 적립은 3단계에서 이어져요
+      reward: (p.reward && String(p.reward.text || '').trim())
+        ? { text: String(p.reward.text).trim().slice(0, 80), icon: p.reward.icon || 'rew-gift' } : null
     };
   });
   // 학습 하나하나에 학습 시간·오늘 순서·개인 학습 표시가 더해졌다(없던 기록도 그대로 이어진다)
@@ -574,6 +589,113 @@ function goalSort(a, b) {
   return String(a.end || '9999-12-31').localeCompare(String(b.end || '9999-12-31')) || String(a.title).localeCompare(String(b.title));
 }
 const goalDateLabel = g => (g && GOAL_EXAM_KINDS.includes(goalKindOf(g)) ? '시험일' : '목표일');
+
+/* ---------- 2단계: 배움 여정 — 교재별 성장 프로젝트 ----------
+   교재(교육과정) 하나가 곧 배움 프로젝트 하나예요. 따로 등록하지 않아도
+   교재가 생기면 여정이 함께 생기고, 진도는 학습 기록에서 그대로 계산해요. */
+const GROW_STAGES = [
+  { pct: 0, key: 'grow-seed', name: '씨앗', note: '여정을 시작했어요' },
+  { pct: 25, key: 'grow-sprout', name: '새싹', note: '작은 싹이 올라왔어요' },
+  { pct: 50, key: 'grow-leaf', name: '어린잎', note: '잎이 넓게 펴졌어요' },
+  { pct: 75, key: 'grow-bud', name: '꽃봉오리', note: '꽃이 필 준비를 해요' },
+  { pct: 100, key: 'grow-fruit', name: '꽃과 열매', note: '끝까지 걸어 열매를 맺었어요' }
+];
+const REWARD_ICONS = [['rew-star', '별'], ['rew-trophy', '트로피'], ['rew-medal', '메달'], ['rew-crown', '왕관'], ['rew-gift', '선물'], ['rew-wishbox', '소원함']];
+const rewardIconOf = p => {
+  const ic = p && p.reward && p.reward.icon;
+  return REWARD_ICONS.some(x => x[0] === ic) ? ic : 'rew-gift';
+};
+const rewardOf = p => {
+  const t = p && p.reward && String(p.reward.text || '').trim();
+  return t ? { text: t.slice(0, 80), icon: rewardIconOf(p) } : null;
+};
+/* 분량(쪽·강·단원)이 있는 교재는 25/50/75/100% 지점을, 반복 학습은 누적 분량 지점을 기본 중간 목표로 삼아요 */
+function autoMilestones(p) {
+  const unit = typeUnit(p);
+  if (p && p.finite && Number(p.total) > 0) {
+    const total = Number(p.total);
+    return [[25, '새싹'], [50, '어린잎'], [75, '꽃봉오리'], [100, '꽃과 열매']].map(([pct, stage]) => {
+      const at = clamp(Math.max(1, Math.round(total * pct / 100)), 1, total);
+      return {
+        id: 'auto-' + pct, at, name: `${pct}% · ${stage}`,
+        memo: pct === 100 ? `전체 ${total}${unit}를 끝까지` : `${at}${unit}까지 오면 ${stage} 단계`
+      };
+    });
+  }
+  const steps = unit === '분' ? [60, 180, 360, 600] : [10, 30, 60, 100];
+  const names = ['새싹', '어린잎', '꽃봉오리', '꽃과 열매'];
+  return steps.map((at, i) => ({
+    id: 'auto-c' + at, at, name: `누적 ${at}${unit} · ${names[i]}`,
+    memo: i === 3 ? '여기까지 오면 열매를 맺어요' : '분량을 정하지 않은 학습이라 누적한 만큼으로 세요'
+  }));
+}
+/* 중간 목표 — 부모가 고친 적이 있으면 그 목록을, 아니면 자동 목표를 보여 줘요 */
+function msOf(p) {
+  if (!p) return { list: [], auto: false };
+  if (Array.isArray(p.milestones)) {
+    return {
+      auto: false,
+      list: p.milestones.filter(m => m && (String(m.name || '').trim() || Number(m.at) > 0)).map(m => ({
+        id: String(m.id || m.name), at: Math.max(0, Number(m.at) || 0),
+        name: String(m.name || `목표 ${m.at}`), memo: String(m.memo || '')
+      })).sort((a, b) => a.at - b.at)
+    };
+  }
+  return { auto: true, list: autoMilestones(p) };
+}
+/* 여정의 전체 학습량 — 분량이 없으면 마지막 중간 목표(또는 지금까지 한 만큼)를 기준으로 삼아요 */
+function projectTotal(p) {
+  if (!p) return 0;
+  if (p.finite && Number(p.total) > 0) return Number(p.total);
+  const { list } = msOf(p);
+  const last = list.reduce((n, m) => Math.max(n, Number(m.at) || 0), 0);
+  return Math.max(last, doneQty(p) || 0);
+}
+function projectStats(p) {
+  const total = projectTotal(p), raw = doneQty(p) || 0;
+  const done = total > 0 ? Math.min(raw, total) : raw;
+  const pct = total > 0 ? clamp(Math.round(done / total * 100), 0, 100) : 0;
+  let stage = 0;
+  GROW_STAGES.forEach((g, i) => { if (pct >= g.pct) stage = i; });
+  const next = GROW_STAGES[stage + 1] || null;
+  return {
+    done, raw, total, pct, unit: typeUnit(p), stage, next,
+    left: Math.max(0, total - done),
+    need: next && total > 0 ? Math.max(0, Math.ceil(total * next.pct / 100) - done) : 0,
+    stageKey: pct >= 100 ? 'grow-flower' : GROW_STAGES[stage].key
+  };
+}
+/* 예상 완료일 — 배정된 마지막 날 → 목표일 → 지난 진행 속도 순으로 잡아요 */
+function projectEta(p) {
+  const st = projectStats(p);
+  if (st.total > 0 && st.pct >= 100) return { date: '', label: '완주', text: '끝까지 걸었어요', alt: '' };
+  const days = tasksOf(p).filter(t => Number(t.qty) > 0 || t.status === 'done').map(t => t.date).sort();
+  const last = days.length ? days[days.length - 1] : '';
+  const goal = p && p.end ? p.end : '';
+  const future = days.filter(d => d >= TODAY()).pop() || '';
+  let pace = '';
+  const start = p && p.start && p.start <= TODAY() ? p.start : (days[0] || '');
+  const raw = doneQty(p) || 0;
+  if (raw > 0 && st.left > 0 && start) {
+    let passed = 0;
+    for (let d = start; d <= TODAY(); d = addD(d, 1)) if (openOn(p, d)) passed++;
+    const per = raw / Math.max(1, passed);
+    let need = Math.min(1200, Math.ceil(st.left / per));
+    let d = TODAY();
+    for (let i = 0; i < 1300 && need > 0; i++) { d = addD(d, 1); if (openOn(p, d)) need--; }
+    if (need <= 0) pace = d;
+  }
+  const pick = future ? { date: future, label: '예정 완료일' }
+    : (goal && goal >= TODAY() ? { date: goal, label: '목표 완료일' }
+      : (pace ? { date: pace, label: '예상 완료일' } : null));
+  if (!pick) return { date: '', label: '', text: st.total > 0 ? '남은 학습을 다시 나눠 볼까요' : '학습을 시작하면 알려 드려요', alt: '' };
+  const alt = goal && goal !== pick.date ? `목표일 ${fmtMD(goal)}` : (pace && pace !== pick.date ? `속도대로면 ${fmtMD(pace)}` : '');
+  return { date: pick.date, label: pick.label, text: `${pick.label} ${fmtMD(pick.date)} (${WD[wdOf(pick.date)]})`, alt, last };
+}
+const msHit = (m, st) => (Number(m.at) || 0) <= st.done;
+const msPct = (m, st) => st.total > 0 ? clamp(Math.round((Number(m.at) || 0) / st.total * 100), 0, 100) : 0;
+const projectVisible = p => !!p && (isParent() || !p.child || p.child === UI.studentId);
+const nextTaskOf = p => (p ? tasksOf(p).filter(t => t.status !== 'done').sort((a, b) => a.date.localeCompare(b.date))[0] || null : null);
 
 /* 목표 템플릿 — 템플릿을 고르면 목표와 기본 교재 묶음이 생긴다 */
 /* 요일 약어: 0=일 … 6=토 */
@@ -1086,8 +1208,8 @@ function header() {
 }
 function navBar() {
   /* 하단 메뉴 4개 — 1. 오늘 / 2. 배움 여정 / 3. 자람책장 / 4. 소원함
-     (배움 여정 안에서 교재·목표(교육과정) · 시간표 · 성장기록을 오가요) */
-  const cur = UI.page === 'books' ? 2 : UI.page === 'wish' ? 3 : (UI.tab === 0 ? 0 : 1);
+     (배움 여정 안에서 교재·목표(교재별 성장 프로젝트) · 시간표 · 성장기록을 오가요) */
+  const cur = UI.page === 'books' ? 2 : UI.page === 'wish' ? 3 : (UI.tab === 0 && UI.page !== 'project' ? 0 : 1);
   const items = [[0, '오늘', 'menu-today'], [1, '배움 여정', 'menu-journey'], [2, '자람책장', 'menu-books'], [3, '소원함', 'menu-wish']];
   $('#nav').innerHTML = items.map(([i, label, icon]) =>
     `<button type="button" data-a="nav" data-id="${i}" class="${i === cur ? 'on' : ''}" ${i === cur ? 'aria-current="page"' : ''} aria-label="${label}">${illusImg(icon, 'nav-illus', '')}<span>${label}</span></button>`).join('');
@@ -1110,6 +1232,7 @@ function render(opts = {}) {
   let body;
   if (UI.page === 'books') body = booksView();
   else if (UI.page === 'wish') body = (typeof wishView === 'function' ? wishView() : '');
+  else if (UI.page === 'project') body = projectPage();
   else if (UI.tab === 0) body = homeView();
   else body = journeyTabs() + ([coursesView, scheduleView, growthView][UI.tab - 1] || coursesView)();
   $('#main').innerHTML = body;

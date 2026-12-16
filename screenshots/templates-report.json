@@ -3,7 +3,7 @@
   {
    "name": "점검용 가족 준비(아이 2명)",
    "ok": true,
-   "extra": "['mxpuktppyoeoml', 'mxpuktppx16axz']"
+   "extra": "['mxpydwltmsdoc1', 'mxpydwlth1300r']"
   },
   {
    "name": "목표 템플릿 8종(맞춤 3 + 기존 5)",
@@ -73,7 +73,7 @@
   {
    "name": "초5 연간 목표가 아이와 함께 만들어짐",
    "ok": true,
-   "extra": "{'child': 'mxpuktppx16axz', 'kind': '연간 목표', 'start': '2026-12-16', 'end': '2027-12-31'}"
+   "extra": "{'child': 'mxpydwlth1300r', 'kind': '연간 목표', 'start': '2026-12-16', 'end': '2027-12-31'}"
   },
   {
    "name": "고른 교재 14개가 목표에 연결됨",
@@ -138,12 +138,12 @@
   {
    "name": "책장에 매직트리 하우스 4권이 등록됨",
    "ok": true,
-   "extra": "[{'id': 'mxpukzr886s1x1', 'title': 'Magic Tree House #1 Dinosaurs Before Dark', 'child': 'mxpuktppyoeoml', 'pages': 70, 'chapters': 10, 'status': '읽을 예정', 'courseId': 'mxpukzr8p7sqsq', 'plan': {'mode': 'goal', 'start': '2027-01-04', 'goal': '2027-01-10', 'perDay': 1, 'days': [1, 2, 3, 4, 5]}, 'author': 'Mary Pope Osborne'}, {'id': 'mxpukzr8ztwcri', 'title': 'Magic Tree House #2 The Knight at Dawn', 'child': 'mxpuktppyoeoml', 'pages': 70, 'chapters': 10, 'status': '읽을 예정', 'courseId': 'mxpukzr8h6"
+   "extra": "[{'id': 'mxpye2jo43nh8u', 'title': 'Magic Tree House #1 Dinosaurs Before Dark', 'child': 'mxpydwltmsdoc1', 'pages': 70, 'chapters': 10, 'status': '읽을 예정', 'courseId': 'mxpye2joqvsnxh', 'plan': {'mode': 'goal', 'start': '2027-01-04', 'goal': '2027-01-10', 'perDay': 1, 'days': [1, 2, 3, 4, 5]}, 'author': 'Mary Pope Osborne'}, {'id': 'mxpye2jo33d5vl', 'title': 'Magic Tree House #2 The Knight at Dawn', 'child': 'mxpydwltmsdoc1', 'pages': 70, 'chapters': 10, 'status': '읽을 예정', 'courseId': 'mxpye2jozc"
   },
   {
    "name": "책과 교재가 서로 연결됨(courseId·bookId)",
    "ok": true,
-   "extra": "[{'book': 'Magic Tree House #1 Dinosaurs Before Dark', 'courseId': 'mxpukzr8p7sqsq'}, {'book': 'Magic Tree House #2 The Knight at Dawn', 'courseId': 'mxpukzr8h6knzg'}, {'book': 'Magic Tree House #3 Mummies in the Morning', 'courseId': 'mxpukzr8mcl16l'}, {'book': 'Magic Tree House #4 Pirates Past Noon', 'courseId': 'mxpukzr85tgyog'}]"
+   "extra": "[{'book': 'Magic Tree House #1 Dinosaurs Before Dark', 'courseId': 'mxpye2joqvsnxh'}, {'book': 'Magic Tree House #2 The Knight at Dawn', 'courseId': 'mxpye2jozcux83'}, {'book': 'Magic Tree House #3 Mummies in the Morning', 'courseId': 'mxpye2jov00q29'}, {'book': 'Magic Tree House #4 Pirates Past Noon', 'courseId': 'mxpye2jo4htd6c'}]"
   },
   {
    "name": "책은 '읽을 예정' + 목표일까지 계획(plan)",
@@ -158,7 +158,7 @@
   {
    "name": "12월은 Nate the Great 마무리 + 1권 맛보기",
    "ok": true,
-   "extra": "[{'title': 'Nate the Great 마무리 읽기', 'id': 'mxpukzr8ji7817', 'start': '2026-12-16', 'end': '2026-12-31', 'total': 10, 'bookId': '', 'sum': 10, 'ndays': 10, 'ntask': 10}, {'title': '매직트리 하우스 1권 맛보기', 'id': 'mxpukzr89ozic7', 'start': '2026-12-28', 'end': '2026-12-31', 'total': 2, 'bookId': '', 'sum': 2, 'ndays': 2, 'ntask': 2}]"
+   "extra": "[{'title': 'Nate the Great 마무리 읽기', 'id': 'mxpye2jopklv0e', 'start': '2026-12-16', 'end': '2026-12-31', 'total': 10, 'bookId': '', 'sum': 10, 'ndays': 10, 'ntask': 10}, {'title': '매직트리 하우스 1권 맛보기', 'id': 'mxpye2jovhrm1b', 'start': '2026-12-28', 'end': '2026-12-31', 'total': 2, 'bookId': '', 'sum': 2, 'ndays': 2, 'ntask': 2}]"
   },
   {
    "name": "자람책장에 등록한 책이 보임",

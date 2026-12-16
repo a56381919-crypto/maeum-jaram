@@ -391,6 +391,97 @@ details.adv[open] > summary{border-bottom:1px solid var(--line)}
 .goal-tpl-book{display:inline-flex;align-items:center;gap:5px;margin-top:4px;font-size:11px;font-weight:700;color:#5C5044}
 .goal-tpl-book input[type=checkbox]{margin:0;justify-self:auto}
 
+/* ---------- 2단계: 배움 여정 (교재별 성장 프로젝트) ---------- */
+.pj-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;margin-bottom:8px}
+.pj-summary > div{display:grid;gap:1px;min-width:0}
+.pj-summary small{font-size:11.5px;color:var(--muted);font-weight:700}
+.pj-summary b{font-size:19px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.pj-summary b span{font-size:11.5px;font-weight:700;margin-left:1px;color:var(--muted)}
+.pj-hint{font-size:12.5px;color:var(--muted);margin:0 2px 10px;line-height:1.5}
+.pj-thumb{grid-area:thumb}
+.pj-head{grid-area:head;min-width:0}
+.pj-head h3{margin-top:3px;overflow-wrap:anywhere}
+.pj-body{grid-area:body;min-width:0}
+.pj-actions{grid-area:acts;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.course-row.project-row{display:grid;grid-template-columns:56px minmax(0,1fr);grid-template-areas:"thumb head" "body body" "acts acts";gap:6px 9px;align-items:start}
+.pj-count{display:flex;align-items:baseline;gap:4px;margin-top:4px;min-width:0}
+.pj-count b{font-size:17px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.pj-count span{font-size:12px;color:var(--muted);font-weight:700}
+.pj-count .pj-percent{margin-left:auto;font-size:14px;color:var(--blue-ink);background:var(--blue);border-radius:999px;padding:1px 8px;font-weight:800}
+.pj-road{display:flex;align-items:center;gap:2px;margin:3px 0 2px;flex-wrap:wrap}
+.pj-road span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#F4F1E7;opacity:.45;flex:none}
+.pj-road span.on{opacity:1;background:var(--butter-soft)}
+.pj-road span.now{box-shadow:0 0 0 1.5px var(--charcoal) inset}
+.pj-road .illus-xs{width:16px;height:16px}
+.pj-road small{font-size:11px;font-weight:800;color:#6B5B45;margin-left:4px}
+.pj-eta{font-size:12.5px;font-weight:700;color:#4A4740;margin-top:2px;overflow-wrap:anywhere}
+.pj-reward-line{display:flex;align-items:center;gap:3px;font-size:12.5px;font-weight:750;color:#7A3145;background:var(--pink);border-radius:999px;padding:2px 9px 2px 5px;margin-top:4px;max-width:100%;width:fit-content}
+.pj-reward-line .illus-xs{width:18px;height:18px}
+.pj-reward-line span{min-width:0;overflow-wrap:anywhere;text-align:left}
+.pj-actions{align-self:flex-start}
+/* 상세 — 성장 여정 */
+.pj-hero{display:grid;gap:8px}
+.pj-hero-top{display:flex;align-items:center;gap:10px}
+.pj-hero-art{display:grid;place-items:center;flex:none;width:72px}
+.pj-hero-art .illus{width:64px;height:64px}
+.pj-hero-art .course-cover{width:58px;height:76px;border-radius:8px}
+.pj-hero-body{min-width:0}
+.pj-hero-body h2{font-size:18px;margin:3px 0 2px;overflow-wrap:anywhere}
+.pj-hero-body p{font-size:12.5px}
+.pj-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:2px}
+.pj-nums > div{background:#F8F5EC;border:1px solid #E4DECD;border-radius:12px;padding:6px 8px;min-width:0}
+.pj-nums small{display:block;font-size:10.5px;color:var(--muted);font-weight:700}
+.pj-nums b{display:block;font-size:14px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.pj-road-card{display:grid;gap:8px}
+.pj-road-lead{font-size:12.5px}
+.pj-path{position:relative;margin:6px 0 4px 34px;padding-left:14px;border-left:3px dotted #CFC7B6;display:grid;gap:8px}
+.pj-stop{position:relative;display:flex;align-items:center;gap:6px;padding:7px 10px 7px 12px;border-radius:14px;background:#F7F5EC;border:1.5px solid #E3DED1;opacity:.62;min-width:0}
+.pj-stop.on{opacity:1;background:var(--butter-soft);border-color:#E7D49A}
+.pj-stop.now{background:#FFF8D9;border-color:var(--charcoal);box-shadow:2px 2px 0 rgba(48,48,48,.10)}
+.pj-node{position:absolute;left:-44px;top:50%;transform:translateY(-50%);width:42px;height:42px;display:grid;place-items:center;background:#FFFDF8;border:2px solid #D9D4C7;border-radius:50%;z-index:1}
+.pj-stop.on .pj-node{border-color:var(--charcoal)}
+.pj-node .illus{width:30px;height:30px}
+.pj-stop-body{min-width:0;display:grid;gap:1px}
+.pj-stop-body b{font-size:13.5px;letter-spacing:-.02em}
+.pj-stop-body small{font-size:11.5px;color:var(--muted);overflow-wrap:anywhere}
+.pj-here{font-style:normal;font-size:10.5px;font-weight:800;color:var(--butter-ink);background:var(--butter);border-radius:999px;padding:1px 7px;margin-left:5px;white-space:nowrap}
+.pj-star{font-style:normal;margin-left:auto;font-size:13px;color:#C9BFA8;flex:none}
+.pj-star.on{color:#E2A93B}
+.pj-star-note{display:flex;gap:6px;align-items:flex-start;font-size:12px;color:#6B5526;background:#FFF8E4;border:1.5px solid #EBD79F;border-radius:12px;padding:7px 9px;line-height:1.45}
+.pj-star-note .pj-star{margin:0;flex:none}
+.pj-star-note span{min-width:0}
+.pj-ms-list{display:grid;gap:2px}
+.pj-ms{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.pj-ms:last-of-type{border-bottom:0}
+.pj-ms-mark{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid #D9D4C7;background:#FFFDF8;display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--sage-ink)}
+.pj-ms.hit .pj-ms-mark{background:var(--sage);border-color:var(--sage-ink)}
+.pj-ms-body{flex:1;min-width:0;display:grid;gap:1px}
+.pj-ms-body b{font-size:14px;letter-spacing:-.02em;overflow-wrap:anywhere}
+.pj-ms-body small{font-size:11.5px;color:var(--muted);overflow-wrap:anywhere}
+.pj-ms .chip{flex:none;margin:0}
+.pj-reward-card{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pj-reward-card .illus-lg{width:56px;height:56px}
+.pj-reward-card > div{min-width:0}
+.pj-reward-card b{font-size:15px;overflow-wrap:anywhere}
+.pj-reward-card .note{flex-basis:100%}
+.pj-trail{display:grid;gap:3px;margin-top:8px;border-top:1px dashed var(--line);padding-top:7px}
+.pj-trail span{font-size:12.5px;color:#4A4740}
+.reward-picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:4px}
+.reward-picks label{position:relative;display:grid;justify-items:center;gap:2px;padding:8px 4px;border:1.5px solid #D9D4C7;border-radius:12px;background:#FFFDF8;cursor:pointer}
+.reward-picks input{position:absolute;opacity:0;width:1px;height:1px}
+.reward-picks label:has(input:checked){border-color:var(--charcoal);background:var(--butter-soft);box-shadow:2px 2px 0 rgba(48,48,48,.10)}
+.reward-picks label:has(input:focus-visible){outline:3px solid #9DBEDC;outline-offset:2px}
+.reward-picks small{font-size:11px;font-weight:700}
+.reward-picks .illus-sm{width:30px;height:30px}
+@media (max-width:480px){
+  .pj-nums b{font-size:13px}
+  .pj-hero-art{width:60px}
+  .pj-hero-art .illus{width:54px;height:54px}
+  .pj-hero-art .course-cover{width:50px;height:66px}
+  .pj-ms .chip{font-size:11px;padding:1px 7px}
+  .pj-path{margin-left:32px;padding-left:12px}
+}
+
 /* ---------- forms & dialog ---------- */
 dialog{border:0;padding:0;background:transparent;max-width:100%;max-height:100%}
 dialog::backdrop{background:rgba(38,29,22,.42);backdrop-filter:blur(2px)}
@@ -947,3 +1038,205 @@ nav.tabbar button svg{display:none}
   .journey-tabs button{font-size:10.5px}
   .journey-tabs .illus-xs{display:none}
 }
+
+/* ============================================================
+   2단계 UI 다듬기 — 부드러운 테두리 · 오늘의 학습 중심 화면
+   ============================================================ */
+/* ---------- 1) 진한 검은 테두리 → 얇고 부드러운 톤 ---------- */
+header.app{border-bottom:1px solid #EDE6D8;box-shadow:0 1px 2px rgba(74,58,44,.04)}
+nav.tabbar{border-top:1px solid #EDE6D8}
+button{border:1px solid #E7DFD0;box-shadow:0 1px 2px rgba(74,58,44,.05);font-weight:700}
+button:hover{border-color:#D8CBB4}
+button.primary{background:#4A3B30;border-color:#4A3B30}
+button.primary:hover{background:#594738}
+button.soft,button.ghost{border-color:transparent;box-shadow:none}
+.icon-btn,.role-chip{border:1px solid #EBE3D4;box-shadow:none}
+.brand img{border:1px solid #EDE6D8;box-shadow:none}
+.card,.goal-card,.portfolio,.study-card,.today-top,.study-row,.journey-bar,.pin-banner,.note,.wish-tile,.shelf-home,.hero,.sheet,.goal-courses,.dash-summary > div,.goal-tpl,.goal-pick,.bulk-row,.study-today{border:1.5px solid #EDE6D8;box-shadow:0 2px 10px rgba(74,58,44,.05)}
+.card,.goal-card,.study-card,.today-top,.shelf-home,.hero,.sheet{border-radius:20px}
+.journey-bar{border-radius:18px;box-shadow:0 2px 8px rgba(74,58,44,.04)}
+.chip{border-width:1px;border-color:transparent}
+.chip.line{border-color:#E3DACA;color:#6E6558}
+.chip.butter{border-color:#F2E2AE}
+.chip.sage{border-color:#CFE6D3}
+.chip.pink{border-color:#F5D6DF}
+.progress{border:1px solid #EFE8DA;background:#F4F1E8}
+.progress i{background:#8FB9DC}
+.progress.butter i{background:#EBC96B}
+.progress.sage i{background:#93BE9C}
+.badge-soon{border:1px solid #EFE0B4;background:#FFF6D9;font-weight:700}
+.study-subj{border:1px solid #F0E2B9}
+.mini-chip{border:1px solid #DCE9F4}
+.mv,.dots{border:1px solid #EDE5D6;box-shadow:none;background:#FFFDF8}
+.task-amt .subj{border:1px solid #F0E2B9}
+.course-cover{border:1.5px solid #E7DFD0}
+.goal-dday,.goal-kind{border:1px solid #EFE7D8}
+.today-top .tag,.hero .tag{border:1px solid #EDE6D8}
+.pin-banner-go{border:1px solid #E7D5A3}
+.checks label.method-opt{border:1px solid #E7DFD0}
+.link-back{border:0}
+dl,table{border-color:#EDE6D8}
+.row{border-bottom:1px dashed #EFE8DA}
+
+/* ---------- 2) 상단 인사 영역 축소 ---------- */
+.hero.compact-hero{padding:9px 14px;margin-bottom:10px;align-items:center;min-height:0;border-radius:18px;background:#F5F9FD}
+.hero.compact-hero h1{font-size:clamp(17px,3vw,21px);margin:2px 0 0}
+.hero.compact-hero .tag{font-size:9.5px;padding:1px 8px;letter-spacing:.08em}
+.hero.compact-hero .hero-line{font-size:12px;margin-top:2px;max-width:26em;line-height:1.35}
+.hero.compact-hero .hero-art{max-width:84px;align-self:center}
+.hero.student-hero.compact-hero{background:#FFF7DC}
+.hero.student-hero.compact-hero .hero-art{max-width:76px}
+
+/* ---------- 3) 오늘의 배움 카드 · 진행률 하나로 ---------- */
+.today-top{padding:12px 14px;border-radius:20px;background:#FFF9E3}
+.today-head{gap:8px}
+.today-head h2{font-size:18px}
+.today-head p{font-size:12.5px}
+.today-char img{width:44px;height:44px}
+.today-progress{margin-top:6px;gap:7px}
+.today-progress b{font-size:24px}
+.today-top .dash-summary{margin-top:8px;gap:6px}
+.dash-summary.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.today-top .dash-summary > div{padding:6px 4px;background:#FFFDF6;border-radius:12px;border-width:1px}
+.today-top .dash-summary small{font-size:10.5px}
+.today-top .dash-summary b{font-size:17px;line-height:1.2}
+.today-kids{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.kid-pill{display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:4px 10px 4px 5px;border-radius:999px;background:#FFFDF6;border:1px solid #EDE6D8;font-size:12.5px;font-weight:700;box-shadow:none}
+.kid-pill .avatar{width:26px;height:26px;font-size:14px}
+.kid-pill b{font-weight:800;letter-spacing:-.02em}
+.kid-pill small{color:var(--muted);font-size:11.5px;font-weight:700}
+.kid-pill.on{background:var(--butter);border-color:#EBD79F}
+.study-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:12px 2px 8px}
+.study-tools .kid-switch{margin-left:auto}
+.plan-quick{margin-top:12px}
+.pill-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill-row button{min-height:40px}
+
+/* ---------- 4) 과목별 은은한 카드 바탕색 ---------- */
+.study-row,.today-row{--subj-bg:#FFFDF8}
+.study-row.subj-korean,.today-row.subj-korean{--subj-bg:#FDF0EE}
+.study-row.subj-english,.today-row.subj-english{--subj-bg:#EEF6FD}
+.study-row.subj-math,.today-row.subj-math{--subj-bg:#FFF8E2}
+.study-row.subj-history,.today-row.subj-history{--subj-bg:#F8F1E6}
+.study-row.subj-science,.today-row.subj-science{--subj-bg:#EDF7EF}
+.study-row.subj-social,.today-row.subj-social{--subj-bg:#F3F0FB}
+.study-row.subj-reading,.today-row.subj-reading{--subj-bg:#FEF0F5}
+.study-row.subj-bible,.today-row.subj-bible{--subj-bg:#F7F4E8}
+.study-row.subj-music,.study-row.subj-art,.study-row.subj-pe,.today-row.subj-music,.today-row.subj-art,.today-row.subj-pe{--subj-bg:#FBF1F7}
+.study-row.subj-review,.today-row.subj-review{--subj-bg:#F4F6F1}
+.today-list .today-row{background:var(--subj-bg);border:1px solid #F0E9DA;border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.today-list .today-row:last-child{margin-bottom:0;border-bottom:1px solid #F0E9DA}
+
+/* ---------- 5) 오늘 분량 먼저 · 큰 체크 버튼 ---------- */
+.study-row{grid-template-columns:66px minmax(0,1fr) 54px;grid-template-areas:"illus main tick" "side side side" "move move move";gap:4px 8px;align-items:start;padding:12px;border-radius:18px;background:var(--subj-bg)}
+.study-row:first-child{border-top:1.5px solid #EDE6D8}
+.study-illus{grid-area:illus;justify-content:flex-start;padding-top:2px}
+.study-illus .illus{width:56px;height:56px}
+.study-illus .course-cover{width:52px;height:68px}
+.study-main{grid-area:main}
+.study-label{margin-bottom:1px}
+.study-amount{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;font-size:12.5px;color:#7A7264;font-weight:700}
+.study-amount b{font-size:22px;line-height:1.15;letter-spacing:-.04em;color:#2F2C27;font-variant-numeric:tabular-nums}
+.study-amount .study-total{font-size:11.5px;color:#8A8172;font-weight:700}
+.study-title{font-size:14px;font-weight:700;color:#57503F;margin-top:1px;letter-spacing:-.02em;overflow-wrap:anywhere}
+.study-meta{font-size:12px;color:#8A8172;margin-top:3px}
+.study-row .tick{grid-area:tick;width:50px;height:50px;font-size:24px;border-radius:50%;border:2px solid #DCEBD9;background:#F4FAF3;color:#5F8A56;box-shadow:0 2px 6px rgba(74,58,44,.06);justify-self:end}
+.study-row .tick.on{background:var(--green);border-color:#5E9A6B;color:#fff}
+.study-row .study-side{grid-area:side;justify-content:flex-end;align-items:center;gap:4px}
+.study-row .study-side .dots{margin-left:2px}
+.study-row .study-move{grid-area:move;justify-content:flex-end;gap:6px;display:none}
+.study-card.tools .study-move{display:flex}
+.study-row .dots{width:36px;height:34px;color:#9A9080;background:transparent}
+.study-req-line{display:flex;align-items:center;gap:6px;margin-top:6px}
+.today-row .task-amt b{font-size:19px;color:#2F2C27;letter-spacing:-.03em}
+.today-row h3{font-size:14.5px;color:#57503F;margin:1px 0 0}
+.row-illus{width:58px}
+.row-illus .illus{width:54px;height:54px}
+.row-illus .course-cover{width:48px;height:62px}
+.today-row .actions .sm{min-height:34px}
+.today-row.done .row-illus img{filter:grayscale(.25);opacity:.75}
+
+/* ---------- 6) 글씨·터치 크기 ---------- */
+body{font-size:15px}
+.chip{font-size:12px}
+.muted{color:#6E6558}
+button.sm{font-size:13px;min-height:36px}
+button{padding:9px 14px;min-height:40px}
+.study-count{font-size:13px}
+@media (max-width:640px){
+  .hero.compact-hero{padding:8px 12px}
+  .hero.compact-hero .hero-art{max-width:70px}
+  .hero.compact-hero .hero-line{display:none}
+  .study-row{grid-template-columns:60px minmax(0,1fr) 50px;padding:11px}
+  .study-illus .illus{width:52px;height:52px}
+  .study-illus .course-cover{width:48px;height:62px}
+  .study-row .tick{width:48px;height:48px}
+  .study-amount b{font-size:21px}
+  .today-row .task-amt b{font-size:18px}
+  .row-illus{width:54px}
+  .row-illus .illus{width:50px;height:50px}
+  .today-top .dash-summary b{font-size:16px}
+}
+@media (max-width:380px){
+  .study-row{grid-template-columns:54px minmax(0,1fr) 46px}
+  .study-illus .illus{width:46px;height:46px}
+  .study-row .tick{width:44px;height:44px;font-size:21px}
+  .study-amount b{font-size:19px}
+}
+
+/* ---------- 오늘의 학습 줄 — 글자 폭을 넓히고 버튼은 아래 줄로 ---------- */
+.today-list .today-row{display:grid;grid-template-columns:58px minmax(0,1fr);grid-template-areas:"illus main" "acts acts";gap:4px 10px;align-items:start}
+.today-list .today-row .row-illus{grid-area:illus}
+.today-row .today-main{grid-area:main;min-width:0}
+.today-row .today-acts{grid-area:acts;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:2px}
+.today-row .today-acts button{min-height:34px}
+.today-row h3{overflow-wrap:anywhere}
+.today-row .task-amt{margin-top:1px}
+.today-top .tag{display:inline-block;background:transparent;border:0;padding:0;letter-spacing:.1em}
+.today-head{padding:0}
+
+/* ---------- 완료 카드·작은 링크·책장 카드 다듬기 ---------- */
+.study-row.done{background:var(--subj-bg);border-color:#EDE6D8;opacity:.96}
+.study-row.done .study-title,.study-row.done .study-amount b{color:#6B6355}
+.study-row.done .progress{opacity:.8}
+.mini-link,.link-back{background:transparent!important;border:0!important;box-shadow:none!important;min-height:0!important;padding:2px 0!important;color:#3E6389;text-decoration:underline;text-underline-offset:2px;font-size:12.5px}
+.mini-link:hover,.link-back:hover{color:#2E4F6E}
+.shelf-home{background:#FFF8E8;border:1.5px solid #F1E5CE}
+.shelf-stat{border:1px solid #F1E5CE;border-radius:15px;box-shadow:none}
+.shelf-stat:hover{border-color:#E7D5B4}
+.shelf-more{min-height:40px}
+.study-row .tick:not(.on)::after{content:'✓';font-size:20px;color:#9DBEDC;opacity:.55;line-height:1}
+.study-row .tick:hover{background:#EAF4E8;border-color:#C9E0C4}
+.today-row .today-acts .ghost{color:#7A7264}
+.study-row .dots{border:0;background:transparent;color:#B3A794;box-shadow:none;width:38px;height:36px;font-size:17px}
+.study-row .dots:hover{background:#F3EEE2;color:#7A7264}
+
+/* 히어로·배지 테두리는 클래스가 겹친 규칙보다 한 단계 더 (부드러운 톤 유지) */
+.hero.brand-hero.compact-hero{background:#F5F9FD;border:1.5px solid #EDE6D8}
+.hero.student-hero.compact-hero{background:#FFF7DC;border:1.5px solid #F3E3B0}
+.hero .tag{border:1px solid #EDE6D8;background:#FFFDF8}
+.study-count{border:1px solid #D8E8D6}
+.badge-soon{border:1px solid #EFE0B4}
+.pin-banner{border:1.5px solid #EDE6D8}
+/* 작은 글자 링크도 누르기 편하게 알약 모양 버튼으로 */
+.mini-link{min-height:36px!important;padding:5px 12px!important;border-radius:999px!important;background:#EDF5FC!important;color:#2F5B7A!important;border:1px solid #D9E8F4!important;text-decoration:none!important;font-size:12.5px!important}
+.mini-link:hover{background:#E2EFFA!important;color:#234A66!important}
+.link-back{background:transparent!important;border:0!important;min-height:32px!important;padding:2px 0!important;color:#6E6558!important;text-decoration:none!important;font-size:13px!important}
+/* 입력칸·AI 카드·선택된 탭도 같은 부드러운 톤으로 */
+input,select,textarea{border:1.5px solid #E4DBC9;border-radius:12px;background:#FFFDF8;box-shadow:0 1px 1px rgba(74,58,44,.03)}
+input:focus,select:focus,textarea:focus{border-color:#AFCDE4;box-shadow:0 0 0 3px rgba(157,190,220,.25)}
+.ai-card,.ai-tile,.ai-grid > div{border:1.5px solid #EDE6D8;box-shadow:0 2px 10px rgba(74,58,44,.05)}
+.journey-tabs button.on,.view-tabs button.on,.seg.on,button.on{border-color:transparent}
+.growth-road span.on{border-color:#E7D49A}
+/* 버튼·입력·달력·기록 카드까지 같은 톤으로 마무리 */
+button.butter,button.soft,button.danger,button[aria-pressed="true"],.seg.on{border-color:#EFE4C9}
+button:hover{border-color:#D8CBB4;box-shadow:0 2px 6px rgba(74,58,44,.08);transform:none}
+nav.tabbar button.on{border-color:transparent;box-shadow:none}
+input:not([type=checkbox]):not([type=radio]),select,textarea{border:1.5px solid #E4DBC9;background:#FFFDF8}
+input:not([type=checkbox]):not([type=radio]):focus,select:focus,textarea:focus{border-color:#AFCDE4;box-shadow:0 0 0 3px rgba(157,190,220,.25)}
+.cal,.week-day,.portfolio,.pin-pad .pin-keys button{border:1.5px solid #EDE6D8;box-shadow:0 2px 10px rgba(74,58,44,.05)}
+.cal-cell.today,.cal-cell.sel,.week-day.today{border-color:#E7D49A}
+.goal-card:hover,.shelf-stat:hover,.ai-tile:hover{border-color:#E7D9BE}
+.study-row .tick.on{border-color:#5E9A6B}
+.onboard .card,.onboard .hero-on{border:1.5px solid #EDE6D8}
+#toast{border-width:0;box-shadow:0 6px 18px rgba(48,48,48,.18)}

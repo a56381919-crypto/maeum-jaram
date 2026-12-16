@@ -18,22 +18,22 @@
   {
    "name": "가족 코드가 만들어짐",
    "ok": true,
-   "extra": "MJ-HGE6-YR4K"
+   "extra": "MJ-DFCB-ZGNM"
   },
   {
    "name": "온보딩에서 정한 PIN 이 바로 설정됨",
    "ok": true,
-   "extra": "{'on': True, 'hash': '2c5306bd542a7a489bc95628a81884c9bae0a16102e081e9006da6c2a7bd4ec1', 'device': 'parent', 'role': 'parent'}"
+   "extra": "{'on': True, 'hash': '617481cfc39cfb37bcdf0fbbbf0034d68f29124ac2539cbb0e26e01b1992a653', 'device': 'parent', 'role': 'parent'}"
   },
   {
    "name": "만든 기기는 부모 기기",
    "ok": true,
-   "extra": "{'on': True, 'hash': '2c5306bd542a7a489bc95628a81884c9bae0a16102e081e9006da6c2a7bd4ec1', 'device': 'parent', 'role': 'parent'}"
+   "extra": "{'on': True, 'hash': '617481cfc39cfb37bcdf0fbbbf0034d68f29124ac2539cbb0e26e01b1992a653', 'device': 'parent', 'role': 'parent'}"
   },
   {
    "name": "서버에 PIN 이 함께 저장됨",
    "ok": true,
-   "extra": "{'on': True, 'hash': '2c5306bd542a7a489bc95628a81884c9bae0a16102e081e9006da6c2a7bd4ec1'}"
+   "extra": "{'on': True, 'hash': '617481cfc39cfb37bcdf0fbbbf0034d68f29124ac2539cbb0e26e01b1992a653'}"
   },
   {
    "name": "코드 안내 문구",
@@ -51,9 +51,9 @@
    "extra": "오늘도 자라는 아이들"
   },
   {
-   "name": "iphone 배너 높이 절반 이하 (94px / 예전 267px)",
+   "name": "iphone 배너 높이 절반 이하 (65px / 예전 267px)",
    "ok": true,
-   "extra": "{'h': 94, 'artW': 100, 'artH': 61, 'titleSize': '19px', 'titleFont': 'NanumSquareRound', 'kidTop': 642, 'overflow': 0, 'fontLoaded': True, 'fontStatus': 'NanumSquareRound/400/loaded NanumSquareRound/700/loaded NanumSquareRound/800/loaded'}"
+   "extra": "{'h': 65, 'artW': 70, 'artH': 43, 'titleSize': '17px', 'titleFont': 'NanumSquareRound', 'kidTop': 0, 'overflow': 0, 'fontLoaded': True, 'fontStatus': 'NanumSquareRound/400/loaded NanumSquareRound/700/loaded NanumSquareRound/800/loaded'}"
   },
   {
    "name": "iphone 나눔스퀘어라운드 로딩",
@@ -66,9 +66,9 @@
    "extra": "0"
   },
   {
-   "name": "ipad 배너 높이 절반 이하 (115px / 예전 220px)",
+   "name": "ipad 배너 높이 절반 이하 (90px / 예전 220px)",
    "ok": true,
-   "extra": "{'h': 115, 'artW': 146, 'artH': 89, 'titleSize': '23px', 'titleFont': 'NanumSquareRound', 'kidTop': 593, 'overflow': 0, 'fontLoaded': True, 'fontStatus': 'NanumSquareRound/400/loaded NanumSquareRound/700/loaded NanumSquareRound/800/loaded'}"
+   "extra": "{'h': 90, 'artW': 84, 'artH': 51, 'titleSize': '21px', 'titleFont': 'NanumSquareRound', 'kidTop': 0, 'overflow': 0, 'fontLoaded': True, 'fontStatus': 'NanumSquareRound/400/loaded NanumSquareRound/700/loaded NanumSquareRound/800/loaded'}"
   },
   {
    "name": "ipad 나눔스퀘어라운드 로딩",
@@ -83,12 +83,12 @@
   {
    "name": "설정에 PIN 바꾸기만 있고 끄기는 없음",
    "ok": true,
-   "extra": "설정\n✕\n\n마음자람홈스쿨\n\n학교 이름·학기\n+ 아이\n+ 휴일·방학\n가족 코드 · 기기 연결\nMJ-HGE6-YR4K\n\n동기화됨 · 오후 05:06\n\n공유\n지금 동기화\n아이\n하민\n고치기\n지우\n고치기\n아이 학습계획 권한\n아이가 스스로 학습계획 등록·수정\n\n켜면 자람교실에서도 간편 등록·일괄 등록·계획 복사와 수정을 쓸 수 있어요. 다른 아이의 계획·채점·설정은 "
+   "extra": "설정\n✕\n\n마음자람홈스쿨\n\n학교 이름·학기\n+ 아이\n+ 휴일·방학\n가족 코드 · 기기 연결\nMJ-DFCB-ZGNM\n\n동기화됨 · 오후 06:57\n\n공유\n지금 동기화\n아이\n하민\n고치기\n지우\n고치기\n아이 학습계획 권한\n아이가 스스로 학습계획 등록·수정\n\n켜면 자람교실에서도 간편 등록·일괄 등록·계획 복사와 수정을 쓸 수 있어요. 다른 아이의 계획·채점·설정은 "
   },
   {
    "name": "가족 코드 기기는 아이 기기·자람교실로 시작",
    "ok": true,
-   "extra": "{'code': 'MJ-HGE6-YR4K', 'device': 'child', 'role': 'student'}"
+   "extra": "{'code': 'MJ-DFCB-ZGNM', 'device': 'child', 'role': 'student'}"
   },
   {
    "name": "아이 고르기 시트",
@@ -158,7 +158,7 @@
   {
    "name": "설정에서 부모님 PIN 정하기",
    "ok": true,
-   "extra": "설정\n✕\n\n마음자람홈스쿨\n\n학교 이름·학기\n+ 아이\n+ 휴일·방학\n가족 코드 · 기기 연결\nMJ-OLD-0001\n\n동기화됨 · 오후 05:06\n\n공유\n지금 동기화\n아이\n하민\n고치기\n지우\n고치기\n아이 학습계획 권한\n아이가 스스로 학습계획 등록·수정\n\n켜면 자람교실에서도 간편 등록·일괄 등"
+   "extra": "설정\n✕\n\n마음자람홈스쿨\n\n학교 이름·학기\n+ 아이\n+ 휴일·방학\n가족 코드 · 기기 연결\nMJ-OLD-0001\n\n동기화됨 · 오후 06:57\n\n공유\n지금 동기화\n아이\n하민\n고치기\n지우\n고치기\n아이 학습계획 권한\n아이가 스스로 학습계획 등록·수정\n\n켜면 자람교실에서도 간편 등록·일괄 등"
   },
   {
    "name": "설정에서 정한 PIN 이 저장됨",
@@ -191,23 +191,23 @@
  ],
  "measures": {
   "iphone": {
-   "h": 94,
-   "artW": 100,
-   "artH": 61,
-   "titleSize": "19px",
+   "h": 65,
+   "artW": 70,
+   "artH": 43,
+   "titleSize": "17px",
    "titleFont": "NanumSquareRound",
-   "kidTop": 642,
+   "kidTop": 0,
    "overflow": 0,
    "fontLoaded": true,
    "fontStatus": "NanumSquareRound/400/loaded NanumSquareRound/700/loaded NanumSquareRound/800/loaded"
   },
   "ipad": {
-   "h": 115,
-   "artW": 146,
-   "artH": 89,
-   "titleSize": "23px",
+   "h": 90,
+   "artW": 84,
+   "artH": 51,
+   "titleSize": "21px",
    "titleFont": "NanumSquareRound",
-   "kidTop": 593,
+   "kidTop": 0,
    "overflow": 0,
    "fontLoaded": true,
    "fontStatus": "NanumSquareRound/400/loaded NanumSquareRound/700/loaded NanumSquareRound/800/loaded"

@@ -48,7 +48,7 @@
   {
    "name": "가족·아이 2명 생성",
    "ok": true,
-   "extra": "MJ-HWGZ-HGXQ"
+   "extra": "MJ-AUSB-UDLM"
   },
   {
    "name": "하단 메뉴 4개: 오늘·배움 여정·자람책장·소원함",
@@ -118,7 +118,7 @@
   {
    "name": "상단·하단 문구 '배움으로 자라고, 나눔으로 마음을 키워요'",
    "ok": true,
-   "extra": "마음자람홈스쿨\n자람교무실 가족 코드 MJ-HWGZ-HGXQ · 마음자람홈스쿨 · 배움으로 자라고, 나눔으로 마음을 키워요"
+   "extra": "마음자람홈스쿨\n자람교무실 가족 코드 MJ-AUSB-UDLM · 마음자람홈스쿨 · 배움으로 자라고, 나눔으로 마음을 키워요"
   },
   {
    "name": "이미지 누락 시 기본 그림(default.svg) 자동 폴백",
@@ -138,7 +138,7 @@
   {
    "name": "빠른 등록: 자녀 + 가족 공통",
    "ok": true,
-   "extra": "[['', '가족 공통'], ['mxpugykwg8zhms', '하민'], ['mxpugykwjdc0tu', '지우']]"
+   "extra": "[['', '가족 공통'], ['mxpybqmmbeqbu2', '하민'], ['mxpybqmmfldeko', '지우']]"
   },
   {
    "name": "빠른 등록: 오늘만 방식은 필요한 항목만 보임(분량만)",
@@ -148,7 +148,7 @@
   {
    "name": "오늘만 학습 등록(개인 학습·과목·단위·오늘 날짜)",
    "ok": true,
-   "extra": "[{'id': 'mxpuh35waq8xip', 'u': 1797408267332, 'course': '', 'child': 'mxpugykwg8zhms', 'date': '2026-12-16', 'qty': 1, 'actual': 0, 'status': 'todo', 'time': '', 'endTime': '', 'order': 0, 'seq': None, 'minutes': 0, 'personal': 1, 'label': '오늘 영단어 10개', 'title': '오늘 영단어 10개', 'subject': '영어', 'unit': '회', 'photo': '', 'started': 0, 'finished': ''}]"
+   "extra": "[{'id': 'mxpybv7cug9jgs', 'u': 1797414742200, 'course': '', 'child': 'mxpybqmmbeqbu2', 'date': '2026-12-16', 'qty': 1, 'actual': 0, 'status': 'todo', 'time': '', 'endTime': '', 'order': 0, 'seq': None, 'minutes': 0, 'personal': 1, 'label': '오늘 영단어 10개', 'title': '오늘 영단어 10개', 'subject': '영어', 'unit': '회', 'photo': '', 'started': 0, 'finished': ''}]"
   },
   {
    "name": "요일별 반복: 요일 칸 보이고 전체 분량은 숨김 + 미리보기",
@@ -193,7 +193,7 @@
   {
    "name": "자주 쓰는 학습 저장",
    "ok": true,
-   "extra": "[{'id': 'mxpuh6bqgt1x42', 'u': 1797408271430, 'subject': '수학', 'title': '수학 5-1 개념', 'method': 'finish', 'unit': '쪽', 'qty': 1, 'total': 40, 'daily': 4, 'basis': 'daily', 'end': '2026-12-29', 'days': [1, 2, 3, 4, 5], 'minutes': 0, 'time': '', 'endTime': ''}]"
+   "extra": "[{'id': 'mxpybyd5u0cvn8', 'u': 1797414746297, 'subject': '수학', 'title': '수학 5-1 개념', 'method': 'finish', 'unit': '쪽', 'qty': 1, 'total': 40, 'daily': 4, 'basis': 'daily', 'end': '2026-12-29', 'days': [1, 2, 3, 4, 5], 'minutes': 0, 'time': '', 'endTime': ''}]"
   },
   {
    "name": "완주형(목표일): 목표일 칸 보이고 하루량 칸 숨김",
@@ -243,7 +243,7 @@
   {
    "name": "일괄 등록: 세 과목 계획이 한 번에 만들어짐",
    "ok": true,
-   "extra": "{'a': {'subject': '국어', 'child': 'mxpugykwg8zhms', 'assign': 'daily', 'n': 10, 'sum': 20, 'daily': 2}, 'b': {'subject': '수학', 'child': 'mxpugykwg8zhms', 'assign': 'daily', 'n': 3, 'sum': 15, 'daily': 5}, 'c': {'subject': '영어', 'child': 'mxpugykwg8zhms', 'assign': 'repeat', 'n': 39, 'sum': 39, 'daily': 1}}"
+   "extra": "{'a': {'subject': '국어', 'child': 'mxpybqmmbeqbu2', 'assign': 'daily', 'n': 10, 'sum': 20, 'daily': 2}, 'b': {'subject': '수학', 'child': 'mxpybqmmbeqbu2', 'assign': 'daily', 'n': 3, 'sum': 15, 'daily': 5}, 'c': {'subject': '영어', 'child': 'mxpybqmmbeqbu2', 'assign': 'repeat', 'n': 39, 'sum': 39, 'daily': 1}}"
   },
   {
    "name": "일괄 등록: 학습 이름이 비면 안내",
@@ -268,7 +268,7 @@
   {
    "name": "계획 관리 메뉴에 복사·수정·다른 자녀에게 복사",
    "ok": true,
-   "extra": "수학 5-1 개념\n✕\n\n하민 · 수학 · 하루 분량 기준 · 남은 40쪽 · 예정 10건\n\n고치기\n복사·수정\n다른 자녀에게 복사\n남은 진도 재배정\n일시중단\n완료로 보관\n이 교재 삭제\n\n삭제하면 이 교재의 일정과 학습 기록도 함께 지워져요."
+   "extra": "수학 5-1 개념\n✕\n\n하민 · 수학 · 하루 분량 기준 · 남은 40쪽 · 예정 10건\n\n배움 여정 보기\n고치기\n복사·수정\n다른 자녀에게 복사\n남은 진도 재배정\n일시중단\n완료로 보관\n이 교재 삭제\n\n삭제하면 이 교재의 일정과 학습 기록도 함께 지워져요."
   },
   {
    "name": "기존 계획 복사·수정: 원래 값이 채워진 복사 폼",
@@ -278,7 +278,7 @@
   {
    "name": "기존 계획 복사·수정: 고친 값으로 새 계획 생성, 원래 계획 유지",
    "ok": true,
-   "extra": "{'exists': True, 'child': 'mxpugykwjdc0tu', 'total': 20, 'sum': 20, 'orig': True, 'origChild': 'mxpugykwg8zhms', 'origTotal': 40, 'origTasks': 10}"
+   "extra": "{'exists': True, 'child': 'mxpybqmmfldeko', 'total': 20, 'sum': 20, 'orig': True, 'origChild': 'mxpybqmmbeqbu2', 'origTotal': 40, 'origTasks': 10}"
   },
   {
    "name": "복사 폼에서 '상세 양식으로 복사'로 기존 상세 폼 연결",
@@ -288,12 +288,12 @@
   {
    "name": "다른 자녀에게 복사: 나머지 자녀 선택지",
    "ok": true,
-   "extra": "{'opts': [['mxpugykwg8zhms', '하민'], ['', '가족 공통']], 'start': '2026-12-16'}"
+   "extra": "{'opts': [['mxpybqmmbeqbu2', '하민'], ['', '가족 공통']], 'start': '2026-12-16'}"
   },
   {
    "name": "다른 자녀에게 복사: 같은 분량·같은 기간으로 새 일정",
    "ok": true,
-   "extra": "{'n': 2, 'child': 'mxpugykwg8zhms', 'start': '2026-12-23', 'end': '2027-01-05', 'sum': 30, 'first': '2026-12-23', 'origChild': 'mxpugykwjdc0tu', 'origEnd': '2026-12-29'}"
+   "extra": "{'n': 2, 'child': 'mxpybqmmbeqbu2', 'start': '2026-12-23', 'end': '2027-01-05', 'sum': 30, 'first': '2026-12-23', 'origChild': 'mxpybqmmfldeko', 'origEnd': '2026-12-29'}"
   },
   {
    "name": "시간 지정: 종료 시각이 시작보다 빠르면 거부",
@@ -308,17 +308,17 @@
   {
    "name": "학습 카드: 과목별 손그림 SVG·과목명·오늘 분량 강조",
    "ok": true,
-   "extra": "(['sub-bible', 'sub-english', 'sub-math', 'sub-korean', 'sub-english', 'sub-math', 'sub-korean'], ['성경', '영어', '수학', '국어', '영어', '수학', '국어'], ['2쪽', '1회', '4쪽', '2쪽', '1회', '5쪽', ''])"
+   "extra": "(['sub-bible', 'sub-english', 'sub-math', 'sub-math', 'sub-english', 'sub-korean', 'sub-korean'], ['성경', '영어', '수학', '수학', '영어', '국어', '국어'], ['2쪽', '1회', '4쪽', '5쪽', '1회', '2쪽', '자유'])"
   },
   {
    "name": "큰 원터치 체크 버튼(34px 이상)",
    "ok": true,
-   "extra": "34"
+   "extra": "44"
   },
   {
-   "name": "포인트 비활성 안내(3단계 전)",
+   "name": "아이 화면에는 개발 단계 안내 문구 없음",
    "ok": true,
-   "extra": "별 포인트 · 3단계에서 열려요"
+   "extra": ""
   },
   {
    "name": "오늘의 학습에서 자녀 선택(자녀가 2명일 때)",
@@ -398,7 +398,7 @@
   {
    "name": "부모 오늘: 날짜·자녀 선택·오늘의 배움·진행률·포인트 안내",
    "ok": true,
-   "extra": "{'hero': '오늘도 자라는 아이들', 'top': True, 'kidSel': True, 'opts': ['전체 아이', '하민', '지우'], 'badge': '별 포인트 · 3단계에서 열려요', 'prog': '0/10\\n완료', 'quick': True, 'rows': 10, 'illus': 10, 'amt': True, 'wait': True, 'ai': True, 'shelf': True}"
+   "extra": "{'hero': '오늘도 자라는 아이들', 'top': True, 'kidSel': True, 'opts': ['전체 아이', '하민', '지우'], 'badge': '별 포인트 · 3단계에서', 'prog': '0/10\\n완료', 'quick': True, 'rows': 10, 'illus': 10, 'amt': True, 'wait': True, 'ai': True, 'shelf': True}"
   },
   {
    "name": "부모 오늘: 학습계획 빠른 등록 버튼 묶음",
@@ -418,17 +418,17 @@
   {
    "name": "자녀 선택 시 그 아이의 오늘 학습만 표시",
    "ok": true,
-   "extra": "('지우의 오늘 학습이에요.', '지우가정1–3쪽\\n과학 완주\\n\\n과학\\n오늘 3쪽\\n교재 0/30쪽\\n\\n과학 · 예정\\n\\n조정 지우가정1–4쪽\\n수학 5-1 개념 (지우)\\n\\n수학\\n오늘 4쪽\\n교재 0/40쪽\\n\\n수학 · 예정\\n\\n조정 지우가정1–2쪽\\n수학 5-1 개', True)"
+   "extra": "('지우의 오늘 학습이에요.', '지우\\n\\n과학\\n오늘 3쪽\\n교재 0/30쪽\\n\\n과학 완주\\n\\n조정\\n여정 지우\\n\\n수학\\n오늘 4쪽\\n교재 0/40쪽\\n\\n수학 5-1 개념 (지우)\\n\\n조정\\n여정 지우\\n\\n수학\\n오늘 2쪽\\n교재 0/20쪽\\n\\n수학 5-1 개념 (복사·수정', True)"
   },
   {
    "name": "부모 설정: 아이 학습계획 권한 토글(기본 꺼짐)",
    "ok": true,
-   "extra": "설정\n✕\n\n마음자람홈스쿨\n\n학교 이름·학기\n+ 아이\n+ 휴일·방학\n가족 코드 · 기기 연결\nMJ-HWGZ-HGXQ\n\n동기화됨 · 오후 05:04\n\n공유\n지금 동기화\n아이\n하민\n고치기\n지우\n고치기\n아이 학습계획 권한\n아이가 스스로 학습계획 등록·수정\n\n켜면 자람교실에서도 간편 등록·일괄 "
+   "extra": "설정\n✕\n\n마음자람홈스쿨\n\n학교 이름·학기\n+ 아이\n+ 휴일·방학\n가족 코드 · 기기 연결\nMJ-AUSB-UDLM\n\n동기화됨 · 오후 06:52\n\n공유\n지금 동기화\n아이\n하민\n고치기\n지우\n고치기\n아이 학습계획 권한\n아이가 스스로 학습계획 등록·수정\n\n켜면 자람교실에서도 간편 등록·일괄 "
   },
   {
    "name": "권한 토글 켜짐 → S.perms.kidPlan = true",
    "ok": true,
-   "extra": "설정\n✕\n\n마음자람홈스쿨\n\n학교 이름·학기\n+ 아이\n+ 휴일·방학\n가족 코드 · 기기 연결\nMJ-HWGZ-HGXQ\n\n동기화됨 · 오후 05:04\n\n공유\n지금 동기화\n아이\n하민\n고치기\n지우\n고치기\n아이 학습계획 권한\n"
+   "extra": "설정\n✕\n\n마음자람홈스쿨\n\n학교 이름·학기\n+ 아이\n+ 휴일·방학\n가족 코드 · 기기 연결\nMJ-AUSB-UDLM\n\n동기화됨 · 오후 06:52\n\n공유\n지금 동기화\n아이\n하민\n고치기\n지우\n고치기\n아이 학습계획 권한\n"
   },
   {
    "name": "권한 켜짐: 아이 오늘·배움 여정에 등록 버튼 표시",
@@ -443,7 +443,7 @@
   {
    "name": "권한 켜짐: 아이 빠른 등록의 자녀는 자기 자신만",
    "ok": true,
-   "extra": "{'opts': [['mxpugykwg8zhms', '하민']], 'dis': False}"
+   "extra": "{'opts': [['mxpybqmmbeqbu2', '하민']], 'dis': False}"
   },
   {
    "name": "권한 켜짐: 아이가 스스로 학습계획 등록",
@@ -463,7 +463,7 @@
   {
    "name": "상세 등록: 가족 공통 선택지 + 배정 6종 + 고급 접힘 유지",
    "ok": true,
-   "extra": "{'childOpts': [['', '가족 공통'], ['mxpugykwg8zhms', '하민'], ['mxpugykwjdc0tu', '지우']], 'assigns': ['goal', 'daily', 'weekly', 'unit', 'repeat', 'free'], 'adv': True}"
+   "extra": "{'childOpts': [['', '가족 공통'], ['mxpybqmmbeqbu2', '하민'], ['mxpybqmmfldeko', '지우']], 'assigns': ['goal', 'daily', 'weekly', 'unit', 'repeat', 'free'], 'adv': True}"
   },
   {
    "name": "상세 등록: 가족 공통·시각 지정형 학습 저장",
@@ -579,7 +579,7 @@
   "screenshots/stage1-today-kid-ipad.png"
  ],
  "measures": {},
- "family": "MJ-HWGZ-HGXQ",
+ "family": "MJ-AUSB-UDLM",
  "console_errors": [],
  "summary": {
   "pass": 109,
