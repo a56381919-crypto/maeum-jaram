@@ -143,6 +143,10 @@ with sync_playwright() as p:
     # 일괄 등록
     page.click('[data-a="quickBulk"]')
     page.wait_for_timeout(400)
+    page.click('form[data-form=quickBulk] .bulk-row:last-child [data-a=bulkDel]')
+    page.wait_for_timeout(120)
+    page.click('form[data-form=quickBulk] .bulk-row:last-child [data-a=bulkDel]')
+    page.wait_for_timeout(150)
     page.fill('form[data-form=quickBulk] .bulk-row .b-title', "배포 국어 독해")
     page.fill('form[data-form=quickBulk] .bulk-row .b-total', "10")
     page.fill('form[data-form=quickBulk] .bulk-row .b-qty', "2")
