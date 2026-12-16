@@ -297,6 +297,47 @@ I["rew-wishbox"] = (
     + star5(24, 10, 5, "#FFDA59", 1.8) + star5(41, 8, 4.2, "#F49BB4", 1.6)
     + spark(32, 38, 3.4, "#FFDA59") + heart(41, 42, 3.4, "#F49BB4", 1.6)
 )
+# ---------- 보상 그림 5종 — 보상 종류에 어울리는 구체적인 손그림 ----------
+I["rew-snack"] = (
+    '<path d="M22 30 H42 L32 56 Z" fill="#F8CB4B" ' + STROKE + '/>'
+    '<path d="M25 36 H39 M27 42 H37 M29 48 H35" fill="none" ' + STROKE + ' stroke-width="1.6"/>'
+    '<path d="M19 31 Q15 18 26 14 Q32 10 38 15 Q48 16 45 31 Z" fill="#F49BB4" ' + STROKE + '/>'
+    '<path d="M22 24 Q26 20 31 23" fill="none" stroke="#FFFDF8" stroke-width="2.2" stroke-linecap="round"/>'
+    '<circle cx="44" cy="12" r="4.2" fill="#F76D7C" ' + STROKE + ' stroke-width="2"/>'
+    '<path d="M44 8 Q46 4 50 4" fill="none" ' + STROKE + ' stroke-width="1.8"/>'
+    + spark(12, 40, 3, "#FFDA59") + spark(52, 44, 2.8, "#69AFE0")
+)
+I["rew-movie"] = (
+    '<path d="M18 26 H46 L43 56 H21 Z" fill="#F76D7C" ' + STROKE + '/>'
+    '<path d="M26 26 L24.5 56 M38 26 L39.5 56" fill="none" stroke="#FFFDF8" stroke-width="4"/>'
+    '<rect x="16" y="22" width="32" height="7" rx="3" fill="#FFFDF8" ' + STROKE + ' stroke-width="2.2"/>'
+    '<circle cx="23" cy="18" r="5" fill="#FFDA59" ' + STROKE + ' stroke-width="2"/>'
+    '<circle cx="32" cy="14" r="5.4" fill="#FFF3C4" ' + STROKE + ' stroke-width="2"/>'
+    '<circle cx="41" cy="18" r="5" fill="#FFDA59" ' + STROKE + ' stroke-width="2"/>'
+    '<circle cx="32" cy="22" r="4.4" fill="#FFE79A" ' + STROKE + ' stroke-width="2"/>'
+    + star5(52, 34, 4.4, "#FFDA59", 1.6) + spark(12, 40, 2.8, "#69AFE0")
+)
+I["rew-book"] = (
+    '<rect x="14" y="10" width="36" height="46" rx="4" fill="#69AFE0" ' + STROKE + '/>'
+    '<path d="M22 10 V56" fill="none" ' + STROKE + '/>'
+    '<path d="M28 20 H44 M28 28 H40" fill="none" stroke="#FFFDF8" stroke-width="3"/>'
+    '<path d="M44 10 V30 L38 24 L32 30 V10 Z" fill="#FFDA59" ' + STROKE + ' stroke-width="2.2"/>'
+    + star5(52, 46, 4.6, "#F49BB4", 1.6) + spark(12, 40, 2.8, "#F76D7C")
+)
+I["rew-play"] = (
+    '<circle cx="24" cy="26" r="14" fill="#FFF3C4" ' + STROKE + '/>'
+    '<path d="M24 12 V40 M10 26 H38" fill="none" stroke="#69AFE0" stroke-width="3"/>'
+    '<circle cx="24" cy="26" r="4.4" fill="#F76D7C" ' + STROKE + ' stroke-width="2"/>'
+    '<rect x="34" y="32" width="20" height="20" rx="4" fill="#FFDA59" ' + STROKE + '/>'
+    + heart(44, 42, 3.6, "#F49BB4", 1.8) + spark(14, 48, 3, "#72BF80")
+)
+I["rew-trip"] = (
+    '<path d="M8 38 Q8 30 18 30 H26 L32 20 H42 L47 30 H52 Q57 30 57 38 V46 H8 Z" fill="#69AFE0" ' + STROKE + '/>'
+    '<path d="M27 30 H45 L41 20 H32 Z" fill="#FFFDF8" ' + STROKE + ' stroke-width="2.2"/>'
+    '<circle cx="19" cy="50" r="6" fill="#FFFDF8" ' + STROKE + '/><circle cx="45" cy="50" r="6" fill="#FFFDF8" ' + STROKE + '/>'
+    '<circle cx="19" cy="50" r="2" fill="#303030"/><circle cx="45" cy="50" r="2" fill="#303030"/>'
+    + heart(32, 40, 3.4, "#F76D7C", 1.8) + spark(52, 16, 3, "#FFDA59")
+)
 I["share-heart"] = (
     heart(30, 34, 18, "#F76D7C", 2.8)
     + '<path d="M20 27 Q23 23 27 22" fill="none" stroke="#FFFDF8" stroke-width="2.6" stroke-linecap="round"/>'
@@ -403,6 +444,11 @@ TRIM = {
     'rew-crown': {'#72BF80': '#F49BB4'},
     'rew-medal': {'#F49BB4': '#69AFE0'},
     'rew-star': {'#F76D7C': '#F49BB4', '#72BF80': '#69AFE0'},
+    'rew-snack': {'#69AFE0': '#FFDA59'},
+    'rew-movie': {'#69AFE0': '#FFDA59'},
+    'rew-book': {'#F49BB4': '#FFDA59', '#F76D7C': '#F49BB4'},
+    'rew-play': {'#72BF80': '#69AFE0'},
+    'rew-trip': {'#FFDA59': '#F49BB4'},
     'share-bookgift': {'#72BF80': '#FFDA59'},
     'share-donate': {'#69AFE0': '#FFDA59'},
     'share-earth': {'#FFDA59': '#F76D7C', '#F49BB4': '#F76D7C'},

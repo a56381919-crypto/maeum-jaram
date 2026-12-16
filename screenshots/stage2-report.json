@@ -13,7 +13,7 @@
   {
    "name": "가족·아이 2명 생성",
    "ok": true,
-   "extra": "MJ-6HPQ-BJYL"
+   "extra": "MJ-DETU-F4NQ"
   },
   {
    "name": "빠른 등록(완주형) → 배움 프로젝트 자동 생성",
@@ -63,7 +63,7 @@
   {
    "name": "시작 단계만 활성(0%)",
    "ok": true,
-   "extra": "['pj-stop on now left', 'pj-stop  right', 'pj-stop  left', 'pj-stop  right', 'pj-stop  right']"
+   "extra": "['pj-stop on now left', 'pj-stop  right', 'pj-stop  left', 'pj-stop  right', 'pj-stop  finish right']"
   },
   {
    "name": "5단계 지점 표시 + 도착 지점 별 포인트 안내",
@@ -218,7 +218,7 @@
   {
    "name": "진한 검은 테두리 대신 부드러운 테두리(히어로·카드·버튼)",
    "ok": true,
-   "extra": "{'heroH': 65, 'heroBorder': 'rgb(159, 203, 239)', 'cardBorder': 'rgb(231, 220, 198)', 'btnBorder': 'rgb(62, 51, 41)', 'summaries': 1, 'summaryWrap': True, 'rows': 6, 'subjBgs': ['rgb(214, 236, 252)', 'rgb(255, 226, 222)', 'rgb(211, 239, 216)', 'rgb(255, 239, 166)', 'rgb(248, 216, 240)'], 'rowIllus': 50, 'amtSize': 20, 'titleSize': 14, 'heroFirst': True, 'firstRowTop': 440}"
+   "extra": "{'heroH': 65, 'heroBorder': 'rgb(234, 223, 203)', 'cardBorder': 'rgb(234, 223, 203)', 'btnBorder': 'rgb(62, 51, 41)', 'summaries': 1, 'summaryWrap': True, 'rows': 6, 'subjBgs': ['rgb(255, 226, 222)', 'rgb(214, 236, 252)', 'rgb(211, 239, 216)', 'rgb(255, 239, 166)', 'rgb(248, 216, 240)'], 'rowIllus': 50, 'amtSize': 20, 'titleSize': 14, 'heroFirst': True, 'firstRowTop': 440}"
   },
   {
    "name": "상단 인사 영역 컴팩트(90px 이하)",
@@ -233,7 +233,7 @@
   {
    "name": "과목별 카드 바탕색 구분(3가지 이상)",
    "ok": true,
-   "extra": "['rgb(214, 236, 252)', 'rgb(255, 226, 222)', 'rgb(211, 239, 216)', 'rgb(255, 239, 166)', 'rgb(248, 216, 240)']"
+   "extra": "['rgb(255, 226, 222)', 'rgb(214, 236, 252)', 'rgb(211, 239, 216)', 'rgb(255, 239, 166)', 'rgb(248, 216, 240)']"
   },
   {
    "name": "오늘 분량이 교재명보다 크게",
@@ -268,17 +268,17 @@
   {
    "name": "아이 화면 분량 강조(18px 이상, 교재명보다 큼)",
    "ok": true,
-   "extra": "(21, 14)"
+   "extra": "(22, 14)"
   },
   {
    "name": "아이 화면 과목별 바탕색 구분",
    "ok": true,
-   "extra": "['rgb(214, 236, 252)', 'rgb(255, 226, 222)', 'rgb(211, 239, 216)', 'rgb(255, 239, 166)']"
+   "extra": "['rgb(255, 226, 222)', 'rgb(214, 236, 252)', 'rgb(211, 239, 216)', 'rgb(255, 239, 166)']"
   },
   {
    "name": "아이 화면에 개발 단계 안내 없음(3단계·준비 중)",
    "ok": true,
-   "extra": "자람교실 · 12월 16일 (수)\n하민의 오늘\n보유 별 포인트\n35개\n소원함 ›\n자녀\n하민\n지우\n오늘의 학습\n+ 개인 학습\n1/5 완료\n영어\n·\n영어 단어\n1회\n5\n⋯\n국어\n·\n국어 독해 기본\n4쪽\n교재 0/20쪽\n5\n⋯\n과학\n·\n과학 실험 노트\n2쪽\n교재 0/30쪽\n5\n⋯\n수학\n·\n수학 5-1 개념\n4쪽\n교재 0/40쪽\n5\n⋯\n수학\n·\n수학 5-1 개념\n"
+   "extra": "자람교실 · 12월 16일 (수)\n하민의 오늘\n보유 별 포인트\n35개\n소원함 ›\n자녀\n하민\n지우\n오늘의 학습\n+ 개인 학습\n1/5 완료\n국어\n·\n국어 독해 기본\n1~4쪽\n교재 0/20쪽\n4쪽 분량\n·\n별 5개\n⋯\n영어\n·\n영어 단어\n1회\n별 5개\n⋯\n과학\n·\n과학 실험 노트\n1~2쪽\n교재 0/30쪽\n2쪽 분량\n·\n별 5개\n⋯\n수학\n·\n수학 5-1 개념\n1~"
   },
   {
    "name": "본문 글씨 15px·학습 카드 글씨 14px 이상",

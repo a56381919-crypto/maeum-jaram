@@ -1739,3 +1739,266 @@ button.primary{background:#3E3329;border-color:#3E3329;color:#FFFDF6}
   .wish-req{padding:9px 0}
 }
 .wish-groups{align-items:start}
+
+/* ============================================================
+   4차 — 넓은 색면 줄이기(아이보리·흰색 중심) · 실제 범위 강조 ·
+   성장 길 고도화 · 소원함 진행률/균형 · 책장 빈 화면
+   ============================================================ */
+/* ---------- 1) 넓은 영역은 아이보리·흰색, 색은 그림·카드·버튼에만 ---------- */
+.hero.compact-hero,.hero.brand-hero.compact-hero,.hero.student-hero.compact-hero{
+  background:#FFFDF8;border:1.5px solid #EADFCB;box-shadow:0 1px 3px rgba(74,58,44,.05)}
+.hero.compact-hero .tag{background:#EAF3FC;border:1px solid #D8E8F6;color:#2F5B7A}
+.hero.student-hero.compact-hero .tag{background:#EAF6EC;border:1px solid #CFE7D6;color:#2F6B4A}
+.star-band{background:#FFFDF8;border:1.5px solid #EADFCB;box-shadow:0 1px 3px rgba(74,58,44,.05);color:#3B3831}
+.star-band:hover{background:#FFFCF3;border-color:#E0D2B8}
+.star-band-go{background:#FFF1BD;border:1px solid #EBD79F;color:#6B4A05}
+.today-top,.study-card{background:#FFFDF8;border:1.5px solid #EADFCB;box-shadow:0 2px 10px rgba(74,58,44,.05)}
+.today-progress .progress,.study-card > .progress{background:#F3EEE2;border-color:#EDE5D6}
+.today-top .dash-summary > div{box-shadow:none}
+.today-top .dash-summary > div:nth-child(1){background:#FDF1F2;border-color:#F6E2E6}
+.today-top .dash-summary > div:nth-child(2){background:#F1F7FD;border-color:#DFEBF6}
+.today-top .dash-summary > div:nth-child(3){background:#F2F9F3;border-color:#DCEEDF}
+.kid-pill.on{background:#FFF1BD;border-color:#EBD79F}
+.shelf-home{background:#FFFDF8;border:1.5px solid #EADFCB}
+.shelf-home-title h2{color:#2F2C27}
+.shelf-home-title p{color:#7C7668}
+.shelf-stats .shelf-stat{background:#FFFEFB;border-color:#EDE5D6}
+.shelf-stat b{color:#2F2C27}
+.shelf-now-row{border-top:1.5px solid #F2EBDD}
+.shelf-now-body b{color:#2F2C27}
+.shelf-now-body small{color:#7C7668}
+.shelf-now-body .progress{background:#F1EADC}
+.shelf-more{border-top:1.5px solid #F2EBDD;color:#6B5A44}
+.star-wallet{background:#FFFDF8;border:1.5px solid #EADFCB}
+.star-wallet-head small{color:#7A6530}
+.journey-bar{background:#FFFDF8;border:1.5px solid #EADFCB;box-shadow:0 1px 3px rgba(74,58,44,.04)}
+.journey-tabs button{background:#FFFCF3;border-color:#EEE5D4;color:#5C574C}
+.journey-tabs button.on{background:#EAF6EC;border-color:#CFE7D6;color:#255E36;box-shadow:none}
+.pj-summary{background:#FFFDF8;border-color:#EADFCB}
+.pj-finish-box{background:#FFF9E8;border-color:#F0E2B4}
+.pj-finish-box.done{background:#EFF8F1;border-color:#CFE7D6}
+
+/* ---------- 2) 오늘 학습 카드 — 실제 범위/강의 번호를 가장 크게 ---------- */
+.study-amount,.task-amt{align-items:baseline}
+.study-amount b{font-size:24px;line-height:1.12;letter-spacing:-.045em;color:#2A2824;font-variant-numeric:tabular-nums}
+.today-row .task-amt b{font-size:22px;font-weight:800;letter-spacing:-.045em;color:#2A2824;font-variant-numeric:tabular-nums}
+.study-sub{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:1px;font-size:12px;font-weight:700;color:#7A7466}
+.study-qty{font-weight:750;color:#6E6558}
+.study-dot{color:#BDB4A3;font-weight:800}
+.task-sub{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:1px;font-size:11.5px;font-weight:700;color:#7A7466}
+.star-tag{gap:3px;padding:1px 8px 1px 5px}
+.star-tag span{font-size:11px;font-weight:800}
+.study-row.done .study-amount b{color:#6B6458}
+@media (max-width:640px){
+  .study-amount b{font-size:23px}
+  .today-row .task-amt b{font-size:21px}
+}
+@media (max-width:380px){
+  .study-amount b{font-size:22px}
+  .today-row .task-amt b{font-size:20px}
+}
+
+/* ---------- 3) 배움 여정 — 큰 단계 그림 · 도달/미도달 길 구분 · 꽃과 잎 ---------- */
+.pj-road-card{padding:16px 12px 14px;gap:11px}
+.pj-map{min-height:392px}
+.pj-map-base{stroke:#EFE8DA;stroke-width:12}
+.pj-map-fill{stroke:#5DB271;stroke-width:12;filter:drop-shadow(0 1px 2px rgba(101,178,118,.25))}
+.pj-deco{opacity:.95}
+.pj-node{width:76px;height:76px;border-width:2.5px;box-shadow:0 3px 8px rgba(74,58,44,.10)}
+.pj-node .illus{width:52px;height:52px}
+.pj-stop:not(.on) .pj-node{background:#FBFAF4;border-color:#E6DFCF;border-style:dashed}
+.pj-stop:not(.on) .pj-node .illus{opacity:.55;filter:saturate(.45)}
+.pj-stop.on .pj-node{background:#FFF6D6;border-color:#5DB271;border-style:solid}
+.pj-stop.now .pj-node{background:#FFE98F;border-color:#E39A17;box-shadow:0 0 0 5px rgba(248,203,75,.38),0 3px 8px rgba(74,58,44,.12)}
+.pj-stop.left .pj-stop-body{left:48px}
+.pj-stop.right .pj-stop-body{right:48px}
+.pj-stop-body{max-width:118px;padding:3px 7px;background:#FFFEFB;border:1px solid #F0E6D4;box-shadow:0 1px 3px rgba(74,58,44,.06)}
+.pj-stop:not(.on) .pj-stop-body{background:#FCFBF6;border-color:#F1EBDE}
+.pj-stop:not(.on) .pj-stop-body b{color:#7C7668}
+.pj-stop.finish .pj-node{width:86px;height:86px;border-color:#E9C169;background:#FFF8E4;box-shadow:0 0 0 6px rgba(248,203,75,.16),0 3px 10px rgba(74,58,44,.12)}
+.pj-stop.finish .pj-node .illus{width:60px;height:60px}
+.pj-stop.finish.on .pj-node{border-color:#5DB271;background:#FFF6D6;box-shadow:0 0 0 6px rgba(103,184,120,.18),0 3px 10px rgba(74,58,44,.12)}
+.pj-stop.finish .pj-node::after{content:'✿';position:absolute;right:-6px;top:-8px;font-size:15px;color:#F49BB4;text-shadow:0 1px 0 #fff}
+.pj-finish-box b{font-size:17.5px}
+.pj-next-line{color:#6E5A22}
+
+/* ---------- 4) 소원함 — 별 진행률 · 긍정 안내 · 두 영역 균형 ---------- */
+.wish-groups{align-items:stretch}
+.wish-group{display:flex;flex-direction:column;align-items:center;gap:5px}
+.wish-group.self{background:#FFFBF2;border-color:#EFE4CB}
+.wish-group.share{background:#F4FAF5;border-color:#DCEEDF}
+.wish-group > .wish-items,.wish-group > .wish-tiles{width:100%}
+.wish-group.share .wish-tiles{flex:1;margin-top:6px}
+.wish-group.share .wish-tile{flex:1;flex-direction:column;justify-content:center;text-align:center;gap:5px;padding:10px 8px}
+.wish-group.share .wish-tile .illus-md{width:42px;height:42px}
+.wish-note{margin-top:auto}
+.wish-items{gap:7px}
+.wish-item{gap:4px;padding:9px 8px;background:#FFFEFB;border-color:#EADFCB}
+.wish-item-art{width:44px;height:44px;border-radius:13px;background:#FFF8E4;border-color:#F0E3BB;margin-bottom:1px}
+.wish-item-art .illus-md{width:34px;height:34px}
+.wish-item-title{font-size:12.5px}
+.wish-item-cost{font-size:11.5px;gap:2px}
+.wish-item-cost b{font-size:13.5px;color:#3B2C08}
+.wish-bar{display:block;width:100%;height:6px;border-radius:99px;background:#F1E8D6;overflow:hidden;margin:1px 0 2px}
+.wish-bar i{display:block;height:100%;border-radius:99px;background:#F2C94C;transition:width .35s ease}
+.wish-ask{min-height:36px;border-radius:999px}
+.wish-goal{display:flex;align-items:center;justify-content:center;width:100%;min-height:36px;padding:5px 8px;border-radius:999px;background:#FFF6D8;border:1px solid #EDD79B;color:#6B5526;font-size:11.5px;font-weight:800;line-height:1.3;text-align:center;box-shadow:none;cursor:default}
+.wish-goal:disabled{opacity:1}
+.wish-need{display:block}
+.wish-item.locked .wish-item-art{opacity:1}
+.wish-item.locked .wish-item-title{color:#4F4A3F}
+
+/* ---------- 5) 자람책장 — 따뜻한 빈 화면 ---------- */
+.shelf-empty{display:grid;justify-items:center;gap:5px;text-align:center;padding:22px 16px 18px;background:#FFFDF8;border:1.5px solid #EADFCB}
+.shelf-empty-art{display:flex;align-items:flex-end;justify-content:center;gap:2px;margin-bottom:2px}
+.shelf-empty-art .illus-xl{width:98px;height:98px}
+.shelf-empty-art .illus-md{width:44px;height:44px;margin-bottom:10px}
+.shelf-empty h3{font-size:17px;letter-spacing:-.03em;color:#2F2C27;margin-top:4px}
+.shelf-empty-note{font-size:12.5px;line-height:1.55;color:#7C7668;max-width:24em}
+.shelf-empty .note{font-size:12px;margin-top:4px}
+.shelf-empty .pills{margin:8px 0 0}
+
+/* ---------- 4-1) 소원함 보상 카드 — 한눈에 들어오는 작은 카드로 ---------- */
+.wish-items{gap:6px}
+.wish-item{padding:8px 7px 9px;gap:2px;border-radius:16px;background:#FFFEFB}
+.wish-item-art{width:38px;height:38px;border-radius:12px;margin:0 0 1px}
+.wish-item-art .illus-md{width:30px;height:30px}
+.wish-item-title{font-size:12px;line-height:1.28}
+.wish-item-cost{font-size:10.5px;line-height:1.3}
+.wish-item-cost b{font-size:12.5px}
+.wish-bar{height:5px;margin:1px 0 0}
+.wish-ask{min-height:32px;padding:4px 8px;font-size:11.5px}
+.wish-goal{justify-content:flex-start;background:transparent;border:0;box-shadow:none;padding:2px 1px 0;min-height:0;border-radius:0;color:#8A6A1C;font-size:10.5px;line-height:1.3;text-align:left;font-weight:800}
+.wish-goal .wish-need{display:block;width:100%}
+.wish-group.share .wish-tiles{gap:6px}
+.wish-group.share .wish-tile{flex:1 1 auto;max-height:188px}
+.wish-group.share .wish-tile b{font-size:12.5px}
+.wish-group.share .wish-tile p{font-size:11px}
+.wish-garden{flex:1 1 auto;min-height:44px;width:100%;display:flex;align-items:center;justify-content:center;gap:12px;margin-top:4px;padding:6px 0 2px;opacity:.42;border-top:1.5px dashed #DDEDE1}
+.wish-garden .illus-xs{width:24px;height:24px}
+@media (max-width:640px){
+  .wish-item-art{width:34px;height:34px}
+  .wish-item-art .illus-md{width:27px;height:27px}
+  .wish-item-title{font-size:11.5px}
+  .wish-garden{gap:8px;padding:4px 0 0}
+  .wish-garden .illus-xs{width:20px;height:20px}
+}
+
+/* ---------- 4-2) 두 영역 높이 맞추기 — 이웃 카드가 남는 자리를 채우고, 정원은 세로로 ---------- */
+.wish-group.share .wish-tiles{flex:1 1 0;min-height:0}
+.wish-group.share .wish-tile{flex:1 1 0;min-height:96px;max-height:236px;justify-content:center}
+.wish-garden{flex:0 1 auto;flex-direction:column;justify-content:space-around;gap:0;min-height:58px;max-height:150px;position:relative;padding:4px 0}
+.wish-garden::before{content:'';position:absolute;left:50%;top:6px;bottom:6px;width:0;border-left:1.5px dashed #CFE6D4;transform:translateX(-50%)}
+.wish-garden .illus-xs{position:relative;background:#F4FAF5;border-radius:50%;padding:2px;width:22px;height:22px}
+
+/* ---------- 4-3) 이웃을 위한 행복 — 남는 높이는 큰 나눔 카드로 채운다 ---------- */
+.wish-group.share .wish-tiles{flex:1 1 0;margin-top:8px;gap:8px}
+.wish-group.share .wish-tile{flex:1 1 0;min-height:88px;max-height:none;justify-content:center;gap:6px;padding:12px 8px}
+.wish-group.share .wish-tile .illus-md{width:46px;height:46px}
+.wish-group.share .wish-tile b{font-size:13px}
+.wish-group.share .wish-tile p{font-size:11.5px;line-height:1.4}
+.wish-note{margin-top:6px}
+
+/* ---------- 4-4) 보상 카드는 한 줄에 한눈에 (그림 왼쪽 · 이름·별·진행률 오른쪽) ---------- */
+.wish-item{display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:7px;row-gap:1px;align-items:center;padding:7px;text-align:left}
+.wish-item-art{grid-column:1;grid-row:1;width:32px;height:32px;border-radius:10px;margin:0}
+.wish-item-art .illus-md{width:26px;height:26px}
+.wish-item-body{grid-column:2;display:grid;gap:1px;justify-items:stretch;text-align:left;min-width:0}
+.wish-item-title{font-size:11.5px;line-height:1.25;text-align:left}
+.wish-item-cost{justify-content:flex-start;font-size:10px;line-height:1.3}
+.wish-item-cost b{font-size:11.5px}
+.wish-bar{height:4px;margin:0}
+.wish-ask{min-height:32px;font-size:11px;padding:3px 8px}
+.wish-goal{font-size:10px;line-height:1.28;padding:1px 0 0;text-align:left}
+.wish-item-acts{justify-content:flex-start;gap:4px}
+.wish-item-acts .sm{min-height:32px;font-size:11px;padding:3px 8px}
+@media (max-width:640px){
+  .wish-item{padding:6px}
+  .wish-item-art{width:30px;height:30px}
+  .wish-item-art .illus-md{width:24px;height:24px}
+  .wish-item-title{font-size:11px}
+}
+
+/* ---------- 4-5) 두 영역의 구분은 은은한 바탕색과 테두리로 (넓은 진한 색면은 그대로 줄임) ---------- */
+.wish-group.self{background:#FFF8E7;border-color:#EFE2C4}
+.wish-group.share{background:#EAF6EE;border-color:#CFE7D6}
+.wish-group.self h2{color:#5A4410}
+.wish-group.share h2{color:#1F5D38}
+.wish-group.self > p{color:#7A6530}
+.wish-group.share > p{color:#2C6A42}
+
+/* ---------- 4-6) 나눔 카드는 고정 높이 · 남는 자리는 작은 정원 한 줄로 ---------- */
+.wish-group.share .wish-tiles{flex:0 0 auto;margin-top:6px;gap:7px}
+.wish-group.share .wish-tile{flex:0 0 auto;height:148px;max-height:none;justify-content:center;gap:5px;padding:10px 8px}
+.wish-garden{flex:0 1 auto;min-height:34px;max-height:76px;width:100%;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:14px;margin-top:4px;padding:4px 0 2px;opacity:.5;border-top:0;position:relative}
+.wish-garden::before{content:'';position:absolute;left:14%;right:14%;top:50%;border-top:1.5px dashed #CFE6D4}
+.wish-garden .illus-xs{position:relative;background:#EAF6EE;border-radius:50%;width:24px;height:24px;padding:2px}
+.wish-item-title{font-size:12px}
+.wish-item-cost{font-size:10.5px}
+.wish-goal{font-size:10.5px}
+@media (max-width:640px){
+  .wish-group.share .wish-tile{height:140px}
+  .wish-item-title{font-size:11.5px}
+  .wish-garden{gap:10px}
+  .wish-garden .illus-xs{width:21px;height:21px}
+}
+
+/* ---------- 4-7) 글씨를 조금 더 키우고, 남는 자리는 정원 줄이 채운다 ---------- */
+.wish-item{padding:8px 7px;grid-template-columns:34px minmax(0,1fr);column-gap:8px}
+.wish-item-art{width:34px;height:34px}
+.wish-item-art .illus-md{width:29px;height:29px}
+.wish-item-title{font-size:12px}
+.wish-item-cost{font-size:11px}
+.wish-item-cost b{font-size:13px}
+.wish-goal{font-size:11px}
+.wish-ask{font-size:12px}
+.wish-garden{flex:1 1 auto;max-height:150px;min-height:40px;align-items:center}
+.wish-group.share .wish-tile{height:auto;min-height:132px;flex:0 1 152px}
+@media (max-width:640px){
+  .wish-item{padding:7px 6px;grid-template-columns:32px minmax(0,1fr);column-gap:7px}
+  .wish-item-art{width:32px;height:32px}
+  .wish-item-art .illus-md{width:27px;height:27px}
+  .wish-item-title{font-size:11.5px}
+  .wish-item-cost{font-size:10.5px}
+  .wish-item-cost b{font-size:12.5px}
+  .wish-goal{font-size:10.5px}
+}
+
+/* ---------- 4-8) 정원 줄은 타일 바로 아래 고정, 남는 숨은 아래 여백으로 ---------- */
+.wish-garden{flex:0 0 auto;height:56px;max-height:56px;min-height:56px;margin-top:2px}
+.wish-garden::before{border-top:1.5px dashed #BEDDC6}
+.wish-note{margin-top:auto;padding-top:6px}
+
+/* ---------- 4-9) 부모 보상 카드 — 이름·별은 그림 옆에, 고치기/지우기는 아래 한 줄로 ---------- */
+.wish-item.is-parent .wish-item-body{display:contents}
+.wish-item.is-parent .wish-item-title{grid-column:2;grid-row:1;align-self:end}
+.wish-item.is-parent .wish-item-cost{grid-column:2;grid-row:1;align-self:end;justify-self:end;margin-bottom:1px}
+.wish-item.is-parent .wish-item-title{padding-right:52px}
+.wish-item.is-parent .wish-item-acts{grid-column:1 / -1;display:flex;gap:5px;flex-wrap:nowrap;justify-content:stretch;margin-top:3px}
+.wish-item.is-parent .wish-item-acts .sm{flex:1 1 0;min-height:32px;padding:3px 6px;font-size:11px}
+
+/* ---------- 4-10) 부모 카드: 이름 → 별 → 고치기/지우기 순서로 위에서 아래로 ---------- */
+.wish-item.is-parent .wish-item-title{grid-column:2;grid-row:1;align-self:start;padding-right:0}
+.wish-item.is-parent .wish-item-cost{grid-column:2;grid-row:2;justify-self:start;margin:0}
+.wish-item.is-parent .wish-item-acts{grid-column:1 / -1;grid-row:3}
+
+/* ---------- 4-11) 완주 지점 이름표가 큰 열매 그림에 붙지 않게 ---------- */
+.pj-stop.finish.right .pj-stop-body{right:56px}
+.pj-stop.finish.left .pj-stop-body{left:56px}
+.pj-stop.finish .pj-stop-body{max-width:124px}
+
+/* ---------- 4-12) AI 카드도 흰 바탕 + 파랑 포인트로 (큰 색면 줄이기) ---------- */
+.ai-card{background:#FFFDF8;border:1.5px solid #DCE8F4;box-shadow:0 2px 10px rgba(74,58,44,.05)}
+.ai-card .tag{background:#EAF3FC;border:1px solid #D8E8F6;color:#2F5B7A;padding:2px 9px;border-radius:999px}
+.ai-home .ai-tile{background:#FFFCF3}
+.ai-home .ai-foot{border-top:1.5px solid #EDE5D6}
+
+/* ---------- 4-13) 단계 이름이 중간에서 끊기지 않게 ---------- */
+.pj-stop-body b{white-space:nowrap}
+.pj-stop.finish .pj-stop-body{max-width:140px}
+
+/* ---------- 4-14) 완주 이름표는 두 줄로 접혀 카드 안에 머물게 ---------- */
+.pj-stop.finish .pj-stop-body b{white-space:normal}
+.pj-stop.finish .pj-stop-body{max-width:118px}
+.pj-stop.finish.right .pj-stop-body{right:44px}
+.pj-stop.finish.left .pj-stop-body{left:44px}

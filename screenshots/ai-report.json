@@ -113,7 +113,7 @@
   {
    "name": "점검용 가족 준비",
    "ok": true,
-   "extra": "MJ-X426-WSQY"
+   "extra": "MJ-VYUD-QXE8"
   },
   {
    "name": "점검용 교재·오늘 학습 준비",
@@ -123,7 +123,7 @@
   {
    "name": "점검용 책장 책 준비",
    "ok": true,
-   "extra": "mxq76a44xwmqkw"
+   "extra": "mxq92a4vjbql2b"
   },
   {
    "name": "점검용 채점 기록(오답 3, 7) 준비",
@@ -523,7 +523,7 @@
   {
    "name": "아이 화면에 AI 카드가 없음",
    "ok": true,
-   "extra": "자람교실 · 12월 16일 (수)\n하민의 오늘\n보유 별 포인트\n15개\n소원함 ›\n자녀\n하민\n지우\n오늘의 학습\n+ 개인 학습\n1/2 완료\n수학\n·\n초등 수학 4-1\n4쪽\n교재 0/140쪽\n5\n⋯\n수학\n·\n검정고시 수학"
+   "extra": "자람교실 · 12월 16일 (수)\n하민의 오늘\n보유 별 포인트\n15개\n소원함 ›\n자녀\n하민\n지우\n오늘의 학습\n+ 개인 학습\n1/2 완료\n수학\n·\n초등 수학 4-1\n1~4쪽\n교재 0/140쪽\n4쪽 분량\n·\n별 5개\n⋯"
   },
   {
    "name": "아이 화면에 AI 버튼 없음",
@@ -687,7 +687,7 @@
   "screenshots/ai-applied-plan-ipad.png"
  ],
  "measures": {},
- "family": "MJ-X426-WSQY",
+ "family": "MJ-VYUD-QXE8",
  "console_errors": [],
  "summary": {
   "pass": 132,

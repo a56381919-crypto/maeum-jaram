@@ -258,11 +258,11 @@ const PROJ_BANDS = [
   { pct: 100, key: 'p100', name: '꽃과 열매' }
 ];
 const DEFAULT_WISHES = [
-  ['좋아하는 간식', 10, 'rew-gift'],
-  ['가족 영화의 날', 30, 'rew-trophy'],
-  ['갖고 싶은 책', 40, 'rew-medal'],
-  ['원하는 놀이 활동', 30, 'rew-star'],
-  ['가족 나들이', 80, 'rew-crown']
+  ['좋아하는 간식', 10, 'rew-snack'],
+  ['가족 영화의 날', 30, 'rew-movie'],
+  ['갖고 싶은 책', 40, 'rew-book'],
+  ['원하는 놀이 활동', 30, 'rew-play'],
+  ['가족 나들이', 80, 'rew-trip']
 ];
 const DEFAULT_WISH_SEED = 1796000000000;
 function defaultWishes() {
@@ -561,7 +561,7 @@ function normalize(d) {
     ...w, id: String(w.id), u: Number(w.u) || Date.now(),
     title: String(w.title || '').trim().slice(0, 40) || '보상',
     cost: Math.max(1, Math.min(9999, Math.round(Number(w.cost) || 1))),
-    icon: REWARD_ICONS.some(x => x[0] === w.icon) ? w.icon : 'rew-gift'
+    icon: WISH_ART_KEYS.includes(w.icon) ? w.icon : 'rew-gift'
   }));
   if (!out.wishSeed) { out.wishes = defaultWishes(); out.wishSeed = true; }
   out.wishReqs = (Array.isArray(out.wishReqs) ? out.wishReqs : []).filter(r => r && r.id).map(r => {
@@ -570,7 +570,7 @@ function normalize(d) {
       ...r, id: String(r.id), child: r.child || '', wishId: r.wishId || '',
       title: String(r.title || '').slice(0, 40) || '소원',
       cost: Math.max(0, Math.round(Number(r.cost) || 0)),
-      icon: REWARD_ICONS.some(x => x[0] === r.icon) ? r.icon : 'rew-gift',
+      icon: WISH_ART_KEYS.includes(r.icon) ? r.icon : 'rew-gift',
       status, charged: (status === 'approved' || status === 'done') ? 1 : 0,
       memo: String(r.memo || '').slice(0, 300), childNote: String(r.childNote || '').slice(0, 300),
       requestedAt: Number(r.requestedAt) || Number(r.u) || Date.now(), decidedAt: Number(r.decidedAt) || 0,
@@ -793,6 +793,23 @@ const GROW_STAGES = [
   { pct: 100, key: 'grow-fruit', name: '꽃과 열매', note: '끝까지 걸어 열매를 맺었어요' }
 ];
 const REWARD_ICONS = [['rew-star', '별'], ['rew-trophy', '트로피'], ['rew-medal', '메달'], ['rew-crown', '왕관'], ['rew-gift', '선물'], ['rew-wishbox', '소원함']];
+/* 보상 그림 — 보상에 어울리는 구체적인 손그림. 부모가 고른 아이콘이 기본 선물일 때만 이름으로 골라 준다 */
+const WISH_ARTS = ['rew-snack', 'rew-movie', 'rew-book', 'rew-play', 'rew-trip', 'share-meal', 'share-bookgift', 'share-donate', 'share-earth'];
+const WISH_ART_KEYS = REWARD_ICONS.map(x => x[0]).concat(WISH_ARTS);
+function wishArtOf(w) {
+  const icon = (w && w.icon) || '';
+  const title = String((w && w.title) || '');
+  if (icon && icon !== 'rew-gift') return icon;
+  if (/간식|과자|아이스크림|팝콘|사탕|초콜릿|디저트/.test(title)) return 'rew-snack';
+  if (/영화|극장|애니|만화 영화/.test(title)) return 'rew-movie';
+  if (/책|도서|서점|동화|만화/.test(title)) return 'rew-book';
+  if (/놀이|게임|장난감|레고|퍼즐|보드|운동|자전거|공원/.test(title)) return 'rew-play';
+  if (/나들이|소풍|여행|테마파크|캠핑|외출|놀이공원/.test(title)) return 'rew-trip';
+  if (/맛있는|외식|식사|케이크|빵|점심|저녁/.test(title)) return 'share-meal';
+  if (/책 선물|책을 선물/.test(title)) return 'share-bookgift';
+  if (/기부|나눔|이웃|후원|도움/.test(title)) return 'share-donate';
+  return icon || 'rew-gift';
+}
 const rewardIconOf = p => {
   const ic = p && p.reward && p.reward.icon;
   return REWARD_ICONS.some(x => x[0] === ic) ? ic : 'rew-gift';
