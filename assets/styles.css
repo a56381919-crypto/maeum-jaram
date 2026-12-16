@@ -1240,3 +1240,8 @@ input:not([type=checkbox]):not([type=radio]):focus,select:focus,textarea:focus{b
 .study-row .tick.on{border-color:#5E9A6B}
 .onboard .card,.onboard .hero-on{border:1.5px solid #EDE6D8}
 #toast{border-width:0;box-shadow:0 6px 18px rgba(48,48,48,.18)}
+/* 여정의 '지금 여기' 강조도 검은 선 대신 따뜻한 강조색으로 */
+.pj-stop.now{border-color:#E7C97E;box-shadow:0 3px 10px rgba(226,169,59,.20)}
+.pj-stop.on{border-color:#F0E2B9}
+.pj-stop.on .pj-node{border-color:#E2C079}
+.reward-picks label:has(input:checked){border-color:#E2C079;box-shadow:0 2px 8px rgba(226,169,59,.16)}

@@ -1,0 +1,115 @@
+{
+ "step": [
+  {
+   "name": "배포본 app.js 가 저장소와 같음(SHA-256)",
+   "ok": true,
+   "extra": "https://maeum-jaram.vercel.app/"
+  },
+  {
+   "name": "주요 코드·일러스트 41종 모두 저장소와 같음",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "name": "직접 계산한 SHA-256 도 배포본과 일치",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본이 2단계 코드를 불러옴",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "'이 기기에만 쓰기'(로컬 전용)으로 시작 — 가족 코드 없음",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본에서 교재 등록 → 배움 프로젝트 자동 생성",
+   "ok": true,
+   "extra": "{'total': 40, 'pct': 0, 'ms': 4}"
+  },
+  {
+   "name": "배포본 프로젝트 카드 6가지 항목",
+   "ok": true,
+   "extra": "{'illus': True, 'title': '수학 5-1 개념', 'count': True, 'pct': '0%', 'eta': '예정 완료일 12월 29일 (화)', 'road': 5}"
+  },
+  {
+   "name": "배포본 성장 여정 5단계(씨앗→열매)",
+   "ok": true,
+   "extra": "['grow-seed', 'grow-sprout', 'grow-leaf', 'grow-bud', 'grow-fruit']"
+  },
+  {
+   "name": "배포본 중간 목표 자동 4개·별 포인트 안내",
+   "ok": true,
+   "extra": "4"
+  },
+  {
+   "name": "배포본 중간 목표 수정 저장",
+   "ok": true,
+   "extra": "[{'id': 'auto-25', 'at': 12, 'name': '1단원 끝내기', 'memo': '10쪽까지 오면 새싹 단계'}, {'id': 'auto-50', 'at': 20, 'name': '50% · 어린잎', 'memo': '20쪽까지 오면 어린잎 단계'}, {'id': 'auto-75', 'at': 30, 'name': '75% · 꽃봉오리', 'memo': '30쪽까지 오면 꽃봉오리 단계'}, {'id': 'auto-100', 'at': 40, 'name': '100% · 꽃과 열매', 'memo': '전체 40쪽를 끝까지'}]"
+  },
+  {
+   "name": "배포본 특별 보상 저장·표시",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 부드러운 테두리·컴팩트 인사·통합 진행률",
+   "ok": true,
+   "extra": "{'heroH': 65, 'border': 'rgb(237, 230, 216)', 'rowBorder': 'rgb(240, 233, 218)', 'rowBg': 'rgb(255, 248, 226)', 'illus': 50, 'amt': 18, 'summaries': 1, 'firstRow': 579}"
+  },
+  {
+   "name": "배포본 과목 일러스트 48px 이상·분량 18px 이상",
+   "ok": true,
+   "extra": "(50, 18)"
+  },
+  {
+   "name": "배포본 첫 화면에서 오늘 학습이 보임",
+   "ok": true,
+   "extra": "579"
+  },
+  {
+   "name": "배포본 아이 화면 큰 체크(44px+)·큰 일러스트·순서 버튼 숨김",
+   "ok": true,
+   "extra": "{'tick': 44, 'illus': 46, 'mv': True, 'text': '자람교실 · 12월 16일 (수)\\n하민의 오늘\\n+ 개인 학습\\n오늘의 학습\\n12월 16일 (수) · 하민\\n0/1 완료\\n수학\\n오늘\\n4쪽\\n교재 0/40쪽\\n수학 5-1 개념\\n수학\\n⋯\\n자람책장\\n\\n책과 함께 자라는 나의 세상\\n\\n0권\\n읽을 예정\\n0권\\n읽는 중\\n0권\\n완독\\n지금 읽고 있어요\\n\\n읽을 책을 담으면 시간표와 성장기록에 함께 이어져요.\\n\\n책장 전체 보기 ›\\n오늘의 일정\\n\\n오늘은 따로 정해진 일정이 없어요.\\n\\n하루 인사\\n등교 인사 남기기\\n하고 싶을 때만 눌러요.'}"
+  },
+  {
+   "name": "배포본 아이 화면에 개발 단계 안내 없음",
+   "ok": true,
+   "extra": "자람교실 · 12월 16일 (수)\n하민의 오늘\n+ 개인 학습\n오늘의 학습\n12월 16일 (수) · 하민\n0/1 완료\n수학\n오늘\n4쪽\n교재 0/40쪽\n수학 5-1 개념\n수학\n⋯\n자람책장\n\n책과 함께 자라는 나의 세상\n\n0권\n읽을 예정\n0권\n읽는 중\n0권\n완독\n지금 읽고 있어요\n\n읽을 책을"
+  },
+  {
+   "name": "배포본 모든 화면의 그림이 그려짐(깨진 이미지 0)",
+   "ok": true,
+   "extra": "{'parent': [], 'journey': [], 'detail': [], 'books': [], 'wish': [], 'growth': []}"
+  },
+  {
+   "name": "배포본 아이폰·아이패드 가로 넘침 0",
+   "ok": true,
+   "extra": "{'today': 0, 'projects': 0, 'detail': 0, 'ipad_today': 0, 'ipad_projects': 0, 'ipad_detail': 0}"
+  },
+  {
+   "name": "배포본 콘솔·페이지 오류 0",
+   "ok": true,
+   "extra": "([], [])"
+  }
+ ],
+ "console": [],
+ "page_errors": [],
+ "shots": [
+  "screenshots/deploy-stage2-projects-iphone.png",
+  "screenshots/deploy-stage2-journey-iphone.png",
+  "screenshots/deploy-stage2-journey-path-iphone.png",
+  "screenshots/deploy-stage2-today-parent-iphone.png",
+  "screenshots/deploy-stage2-today-kid-iphone.png",
+  "screenshots/deploy-stage2-today-parent-ipad.png",
+  "screenshots/deploy-stage2-journey-ipad.png"
+ ],
+ "summary": {
+  "pass": 19,
+  "fail": 0
+ },
+ "console_errors": []
+}
