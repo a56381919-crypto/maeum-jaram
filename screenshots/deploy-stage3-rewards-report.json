@@ -1,0 +1,314 @@
+{
+ "step": [
+  {
+   "name": "배포본 app.js 가 저장소와 같음(SHA-256)",
+   "ok": true,
+   "extra": "https://maeum-jaram.vercel.app/"
+  },
+  {
+   "name": "배포본 주요 코드·일러스트 모두 저장소와 같음",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "name": "직접 계산한 SHA-256 도 배포본과 일치",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본이 3단계 성취와 보상 코드를 불러옴",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "'이 기기에만 쓰기'(로컬 전용)으로 시작 — 가족 코드 없음",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "새로 열어도 로컬 전용 유지",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 기본값: 포인트 켜짐·지급량 5/10/20/30/50/100·기본 보상 5종",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본에서 교재 3개·학습 12개 등록",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본: 학습 1개 완료 → 별 5 + 25% 도달 별 20(합 25)",
+   "ok": true,
+   "extra": "{'e': 25, 'b': 25, 'task': 5, 'proj': 20, 'toast': '완료! 오늘도 수고했어요. 별 25개를 받았어요.'}"
+  },
+  {
+   "name": "배포본: 완료 취소 → 학습 별만 회수·25% 보상 유지(20)",
+   "ok": true,
+   "extra": "{'e': 20, 'task': 0, 'proj': 1}"
+  },
+  {
+   "name": "배포본: 재완료해도 중복 지급 없음(25·기록 2개)",
+   "ok": true,
+   "extra": "{'e': 25, 'n': 2}"
+  },
+  {
+   "name": "배포본: 오늘 모두 완료 보너스 별 10 적립(합 60)",
+   "ok": true,
+   "extra": "{'e': 60, 'today': 10, 'active': 1}"
+  },
+  {
+   "name": "배포본: 조건이 깨지면 보너스 회수(60→45, 국어 25%는 유지)",
+   "ok": true,
+   "extra": "{'e': 45, 'today': 0}"
+  },
+  {
+   "name": "배포본: 50% 달성 별 30(합 95)",
+   "ok": true,
+   "extra": "{'e': 95, 'pct': 50}"
+  },
+  {
+   "name": "배포본: 75% 달성 별 50(합 150)",
+   "ok": true,
+   "extra": "{'e': 150, 'pct': 75}"
+  },
+  {
+   "name": "배포본: 완주(100%) 별 100(합 255)",
+   "ok": true,
+   "extra": "{'e': 255, 'pct': 100}"
+  },
+  {
+   "name": "배포본: 진도가 75%로 내려가도 완주 보상 유지·재도달해도 재지급 없음",
+   "ok": true,
+   "extra": "({'e': 250, 'pct': 75, 'p100': 1}, {'e': 255, 'n100': 1})"
+  },
+  {
+   "name": "배포본 여정 상세: 네 지점 모두 받음·별 획득 4·완주 별 100개·특별 보상 열림",
+   "ok": true,
+   "extra": "['★ 20개 받음', '★ 30개 받음', '★ 50개 받음', '★ 100개 받음']"
+  },
+  {
+   "name": "배포본: 지우(35개)와 하민(255개) 포인트 독립",
+   "ok": true,
+   "extra": "{'k2': 35, 'k1': 255, 't2': 1}"
+  },
+  {
+   "name": "배포본 설정: 별 포인트 끄면 '사용 꺼짐' 표시",
+   "ok": true,
+   "extra": "설정\n✕\n\n마음자람홈스쿨\n\n학교 이름·학기\n+ 아이\n+ 휴일·방학\n가족 코드 · 기기 연결\n\n이 기기에만 저장하고 있어요. 가족 코드로 이으면 아이 기기와 함께 써요.\n\n가족 코드 만들기\n가족 코드로 연결\n아이\n하민"
+  },
+  {
+   "name": "배포본: 끄면 아이 오늘 화면의 별 UI 숨김",
+   "ok": true,
+   "extra": "False"
+  },
+  {
+   "name": "배포본: 다시 켜면 별 띠(255개) 복귀",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 설정: 별 포인트 켜짐·지급량 고치기·기본값 안내",
+   "ok": true,
+   "extra": "설정\n✕\n\n마음자람홈스쿨\n\n학교 이름·학기\n+ 아이\n+ 휴일·방학\n가족 코드 · 기기 연결\n\n이 기기에만 저장하고 있어요. 가족 코드로 이으면 아이 기기와 함께 써요.\n\n가족 코드 만들기\n가족 코드로 연결\n아이\n하민"
+  },
+  {
+   "name": "배포본 아이 소원함: 보상 5종·신청 버튼만(편집 0)·보유 별 255·2열 카드",
+   "ok": true,
+   "extra": "{'items': 5, 'ask': 5, 'edit': 0, 'bal': '255개', 'groups': 2}"
+  },
+  {
+   "name": "배포본: 소원 신청 → 승인 대기 등록·10개 홀드(잔액 255·쓸 수 있는 별 245)",
+   "ok": true,
+   "extra": "{'status': 'pending', 'cost': 10, 'charged': 0, 'bal': 255, 'avail': 245}"
+  },
+  {
+   "name": "배포본: 같은 소원 중복 신청 차단",
+   "ok": true,
+   "extra": "{'err': '같은 소원은 이미 신청해서 부모님 결정을 기다리고 있어요.', 'added': 0}"
+  },
+  {
+   "name": "배포본: 아이는 보상 편집·승인·반려·완료·포인트 설정을 할 수 없음",
+   "ok": true,
+   "extra": "{'same': True, 'status': 'pending', 'open': False}"
+  },
+  {
+   "name": "배포본 부모 소원함: 승인 대기 + 승인/반려 버튼",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본: 부모 승인 → 승인 완료·별 10개 차감(255→245)",
+   "ok": true,
+   "extra": "{'status': 'approved', 'charged': 1, 'bal': 245, 'avail': 245}"
+  },
+  {
+   "name": "배포본: 보상 완료 기록",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본: 반려(사유 메모)·홀드 해제·별 그대로(245)",
+   "ok": true,
+   "extra": "({'avail': 205, 'pend': 40, 'bal': 245}, {'status': 'rejected', 'memo': '이번 달은 다음에 사자', 'charged': 0, 'bal': 245, 'avail': 245})"
+  },
+  {
+   "name": "배포본: 적립 내역에 학습·오늘 모두·여정·소원 사용 표시",
+   "ok": true,
+   "extra": "['좋아하는 간식 소원 사용 · 12월 16일 -10', '수학 5-1 개념 학습 완료 · 12월 16일 +5', '수학 5-1 개념 · 100% 꽃과 열매 배움 여정 100% · 12월 16일 +100']"
+  },
+  {
+   "name": "배포본 아이폰 375 가로 넘침 0",
+   "ok": true,
+   "extra": "{'parent_home': 0, 'journey': 0, 'detail': 0, 'wish_parent': 0, 'kid_home': 0, 'wish_kid': 0}"
+  },
+  {
+   "name": "배포본 모든 화면에서 깨진 이미지 0",
+   "ok": true,
+   "extra": "{'parent': [], 'kid': [], 'wish_p': [], 'wish_k': [], 'detail': []}"
+  },
+  {
+   "name": "배포본 아이패드 768 가로 넘침 0",
+   "ok": true,
+   "extra": "{'parent_home': 0, 'detail': 0, 'wish_parent': 0, 'kid_home': 0, 'wish_kid': 0}"
+  },
+  {
+   "name": "배포본 점검 중 외부(서버) 요청 0 — 이 기기에만 쓰기 로컬 전용",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "name": "배포본 콘솔·페이지 오류 0",
+   "ok": true,
+   "extra": "([], [])"
+  }
+ ],
+ "console": [],
+ "page_errors": [],
+ "requests": [
+  "http://127.0.0.1:58235/",
+  "http://127.0.0.1:58235/assets/styles.css",
+  "http://127.0.0.1:58235/assets/fonts/NanumSquareRoundR.woff2",
+  "http://127.0.0.1:58235/assets/fonts/NanumSquareRoundEB.woff2",
+  "http://127.0.0.1:58235/assets/app.js",
+  "http://127.0.0.1:58235/assets/views.js",
+  "http://127.0.0.1:58235/assets/forms.js",
+  "http://127.0.0.1:58235/assets/ai.js",
+  "http://127.0.0.1:58235/assets/icon-192.png",
+  "http://127.0.0.1:58235/assets/illus/menu-today.svg",
+  "http://127.0.0.1:58235/assets/illus/menu-journey.svg",
+  "http://127.0.0.1:58235/assets/illus/menu-books.svg",
+  "http://127.0.0.1:58235/assets/illus/menu-wish.svg",
+  "http://127.0.0.1:58235/assets/hero-parent-alpha.webp",
+  "http://127.0.0.1:58235/assets/fonts/NanumSquareRoundB.woff2",
+  "http://127.0.0.1:58235/assets/illus/rew-star.svg",
+  "http://127.0.0.1:58235/assets/pose-write-jarami.webp",
+  "http://127.0.0.1:58235/assets/reading-pair.webp",
+  "http://127.0.0.1:58235/",
+  "http://127.0.0.1:58235/assets/styles.css",
+  "http://127.0.0.1:58235/assets/fonts/NanumSquareRoundR.woff2",
+  "http://127.0.0.1:58235/assets/fonts/NanumSquareRoundEB.woff2",
+  "http://127.0.0.1:58235/assets/app.js",
+  "http://127.0.0.1:58235/assets/views.js",
+  "http://127.0.0.1:58235/assets/forms.js",
+  "http://127.0.0.1:58235/assets/ai.js",
+  "http://127.0.0.1:58235/assets/icon-192.png",
+  "http://127.0.0.1:58235/assets/illus/menu-today.svg",
+  "http://127.0.0.1:58235/assets/illus/menu-journey.svg",
+  "http://127.0.0.1:58235/assets/illus/menu-books.svg",
+  "http://127.0.0.1:58235/assets/illus/menu-wish.svg",
+  "http://127.0.0.1:58235/assets/hero-parent-alpha.webp",
+  "http://127.0.0.1:58235/assets/illus/rew-star.svg",
+  "http://127.0.0.1:58235/assets/pose-write-jarami.webp",
+  "http://127.0.0.1:58235/assets/reading-pair.webp",
+  "http://127.0.0.1:58235/assets/fonts/NanumSquareRoundB.woff2",
+  "http://127.0.0.1:58235/assets/illus/sub-math.svg",
+  "http://127.0.0.1:58235/assets/illus/sub-korean.svg",
+  "http://127.0.0.1:58235/assets/illus/sub-english.svg",
+  "http://127.0.0.1:58235/assets/illus/mgr-bookshelf.svg",
+  "http://127.0.0.1:58235/assets/illus/mgr-calendar.svg",
+  "http://127.0.0.1:58235/assets/illus/grow-flower.svg",
+  "http://127.0.0.1:58235/assets/illus/grow-seed.svg",
+  "http://127.0.0.1:58235/assets/illus/grow-sprout.svg",
+  "http://127.0.0.1:58235/assets/illus/grow-leaf.svg",
+  "http://127.0.0.1:58235/assets/illus/grow-bud.svg",
+  "http://127.0.0.1:58235/assets/illus/grow-fruit.svg",
+  "http://127.0.0.1:58235/assets/illus/rew-trophy.svg",
+  "http://127.0.0.1:58235/assets/hero-student-alpha.webp",
+  "http://127.0.0.1:58235/assets/hero-student-alpha.webp",
+  "http://127.0.0.1:58235/assets/illus/rew-wishbox.svg",
+  "http://127.0.0.1:58235/assets/illus/rew-medal.svg",
+  "http://127.0.0.1:58235/assets/illus/rew-trophy.svg",
+  "http://127.0.0.1:58235/assets/illus/rew-gift.svg",
+  "http://127.0.0.1:58235/assets/illus/rew-crown.svg",
+  "http://127.0.0.1:58235/assets/illus/share-hands.svg",
+  "http://127.0.0.1:58235/assets/illus/share-donate.svg",
+  "http://127.0.0.1:58235/assets/illus/share-heart.svg",
+  "http://127.0.0.1:58235/assets/illus/grow-flower.svg",
+  "http://127.0.0.1:58235/assets/illus/grow-sprout.svg",
+  "http://127.0.0.1:58235/assets/illus/grow-seed.svg",
+  "http://127.0.0.1:58235/assets/illus/grow-leaf.svg",
+  "http://127.0.0.1:58235/assets/illus/grow-bud.svg",
+  "http://127.0.0.1:58235/assets/illus/grow-fruit.svg",
+  "http://127.0.0.1:58235/assets/hero-parent-alpha.webp",
+  "http://127.0.0.1:58235/assets/illus/sub-math.svg",
+  "http://127.0.0.1:58235/assets/illus/sub-korean.svg",
+  "http://127.0.0.1:58235/assets/illus/sub-english.svg",
+  "http://127.0.0.1:58235/assets/pose-write-jarami.webp",
+  "http://127.0.0.1:58235/assets/reading-pair.webp",
+  "http://127.0.0.1:58235/assets/illus/mgr-bookshelf.svg",
+  "http://127.0.0.1:58235/assets/illus/mgr-calendar.svg",
+  "http://127.0.0.1:58235/assets/hero-student-alpha.webp",
+  "http://127.0.0.1:58235/assets/illus/rew-wishbox.svg",
+  "http://127.0.0.1:58235/assets/illus/rew-gift.svg",
+  "http://127.0.0.1:58235/assets/illus/rew-medal.svg",
+  "http://127.0.0.1:58235/assets/illus/rew-trophy.svg",
+  "http://127.0.0.1:58235/assets/illus/rew-crown.svg",
+  "http://127.0.0.1:58235/assets/illus/share-hands.svg",
+  "http://127.0.0.1:58235/assets/illus/share-donate.svg",
+  "http://127.0.0.1:58235/assets/illus/share-heart.svg",
+  "http://127.0.0.1:58235/assets/illus/grow-flower.svg",
+  "http://127.0.0.1:58235/assets/illus/grow-sprout.svg",
+  "http://127.0.0.1:58235/assets/illus/grow-seed.svg",
+  "http://127.0.0.1:58235/assets/illus/grow-leaf.svg",
+  "http://127.0.0.1:58235/assets/illus/grow-bud.svg",
+  "http://127.0.0.1:58235/assets/illus/grow-fruit.svg",
+  "http://127.0.0.1:58235/assets/hero-parent-alpha.webp",
+  "http://127.0.0.1:58235/assets/illus/sub-english.svg",
+  "http://127.0.0.1:58235/assets/pose-write-jarami.webp",
+  "http://127.0.0.1:58235/assets/illus/mgr-bookshelf.svg",
+  "http://127.0.0.1:58235/assets/illus/mgr-calendar.svg",
+  "http://127.0.0.1:58235/assets/hero-student-alpha.webp",
+  "http://127.0.0.1:58235/assets/illus/sub-math.svg",
+  "http://127.0.0.1:58235/assets/illus/sub-korean.svg",
+  "http://127.0.0.1:58235/assets/reading-pair.webp"
+ ],
+ "shots": [
+  "screenshots/deploy-stage3-reward-journey-iphone.png",
+  "screenshots/deploy-stage3-reward-today-kid-iphone.png",
+  "screenshots/deploy-stage3-reward-wish-kid-iphone.png",
+  "screenshots/deploy-stage3-reward-wish-parent-iphone.png",
+  "screenshots/deploy-stage3-reward-today-parent-iphone.png",
+  "screenshots/deploy-stage3-reward-today-parent-ipad.png",
+  "screenshots/deploy-stage3-reward-journey-ipad.png",
+  "screenshots/deploy-stage3-reward-wish-parent-ipad.png",
+  "screenshots/deploy-stage3-reward-today-kid-ipad.png",
+  "screenshots/deploy-stage3-reward-wish-kid-ipad.png"
+ ],
+ "sha256": {
+  "assets/app.js": "40e8ea6c8d9815f338e1be74ddf7b7c0d22e26a973e7fed30c068b0372e2fda7",
+  "assets/views.js": "8102d7c37eced492fdfcfbb853c233278597641bdabd66c9b77a3781125934fa",
+  "assets/forms.js": "8a533dd6822b876d969ba9ad802c972f458326a45d7249cb1798a9dfd10a0a15",
+  "assets/styles.css": "6ebf7cd66579e956ac0d7e3f0875d870f87c83ad90077bab6ce719f4c23fbef1",
+  "index.html": "7442a4ab5b0d0a15adf267dcbee33272a610ca357025a669048c2f9b82e27c99"
+ },
+ "console_errors": [],
+ "summary": {
+  "pass": 37,
+  "fail": 0,
+  "page_errors": []
+ }
+}
