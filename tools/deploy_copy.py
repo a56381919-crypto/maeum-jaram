@@ -8,7 +8,7 @@
 사용: python3 tools/deploy_copy.py
 결과: .tmp/deploy/ 아래 파일들, .tmp/deploy/manifest-copy.json
 """
-import hashlib, json, os, subprocess, sys
+import glob, hashlib, json, os, subprocess, sys
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = "https://maeum-jaram.vercel.app/"
@@ -21,7 +21,12 @@ FILES = [
     "assets/pose-rest.webp", "assets/pose-write-jarami.webp",
     "assets/fonts/NanumSquareRoundR.woff2", "assets/fonts/NanumSquareRoundB.woff2",
     "assets/fonts/NanumSquareRoundEB.woff2",
+    "assets/char-maeumi.webp", "assets/char-jarami.webp", "assets/pose-hi.webp", "assets/pose-read.webp",
+    "assets/pose-write.webp", "assets/pose-hi-jarami.webp", "assets/pose-read-jarami.webp",
+    "assets/pose-write-jarami.webp", "assets/pose-rest-jarami.webp",
 ]
+LOCAL_ILLUS = sorted(os.path.basename(p) for p in glob.glob(os.path.join(HERE, "assets", "illus", "*.svg")))
+FILES += ["assets/illus/" + n for n in LOCAL_ILLUS]
 
 
 def fetch(path):
@@ -40,9 +45,18 @@ def main():
         sums[f] = fetch(f)
     local = hashlib.sha256(open(os.path.join(HERE, "assets", "app.js"), "rb").read()).hexdigest()
     same = local == sums["assets/app.js"]
-    json.dump({"base": BASE, "sha256": sums, "local_app_matches_deploy": same},
+    # 주요 코드·일러스트 파일이 저장소와 같은지 함께 확인한다
+    mismatched = []
+    for rel in ["assets/app.js", "assets/views.js", "assets/forms.js", "assets/ai.js", "assets/styles.css", "index.html", "manifest.json"] + ["assets/illus/" + n for n in LOCAL_ILLUS]:
+        loc = hashlib.sha256(open(os.path.join(HERE, rel), "rb").read()).hexdigest()
+        if loc != sums.get(rel):
+            mismatched.append(rel)
+    json.dump({"base": BASE, "sha256": sums, "local_app_matches_deploy": same, "mismatched": mismatched},
               open(os.path.join(OUT, "manifest-copy.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("app.js 배포본 = 저장소 파일:", same)
+    print("저장소와 다른 배포 파일:", mismatched or "없음")
+    if mismatched:
+        return 1
     if not same:
         print("!! 배포본이 아직 이 커밋이 아니거나 파일이 다릅니다", file=sys.stderr)
     return 0 if same else 1

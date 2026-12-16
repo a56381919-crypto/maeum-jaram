@@ -38,6 +38,65 @@ const assignLabel = p => (ASSIGNS.find(a => a[0] === assignOf(p)) || ASSIGNS[0])
 const PORTFOLIOS = ['독서', '체험학습', '프로젝트', '시험·자격증', '관찰·피드백', '기타'];
 const unitOf = p => UNITS[TYPES.indexOf(p?.type)] || '회';
 
+/* ---------- 마음자람 전용 손그림 일러스트 (assets/illus, 외부 링크 없음) ---------- */
+const ILLUS_SUBJECTS = ['국어', '영어', '수학', '한국사', '과학', '사회', '독서', '성경', '음악', '미술', '체육', '기타'];
+const ILLUS_SUBJECT_KEY = {
+  '국어': 'sub-korean', '영어': 'sub-english', '수학': 'sub-math', '한국사': 'sub-history', '과학': 'sub-science',
+  '사회': 'sub-social', '독서': 'sub-reading', '성경': 'sub-bible', '음악': 'sub-music', '미술': 'sub-art',
+  '체육': 'sub-pe', '기타': 'sub-etc'
+};
+const ILLUS_GROWTH = [['grow-seed', '씨앗'], ['grow-sprout', '새싹'], ['grow-leaf', '어린잎'], ['grow-bud', '꽃봉오리'], ['grow-flower', '꽃'], ['grow-fruit', '열매']];
+const ILLUS_SET = {
+  subjects: Object.values(ILLUS_SUBJECT_KEY),
+  growth: ILLUS_GROWTH.map(g => g[0]),
+  manage: ['mgr-calendar', 'mgr-checklist', 'mgr-pencil', 'mgr-clock', 'mgr-backpack', 'mgr-bookshelf'],
+  reward: ['rew-star', 'rew-trophy', 'rew-medal', 'rew-crown', 'rew-gift', 'rew-wishbox'],
+  share: ['share-heart', 'share-donate', 'share-meal', 'share-bookgift', 'share-earth', 'share-hands'],
+  menu: ['menu-today', 'menu-journey', 'menu-books', 'menu-wish']
+};
+/* 그림이 없거나 못 불러오면 기본 그림(default.svg)으로 바꿔 보여 준다 */
+const ILLUS_FALLBACK = "this.onerror=null;this.src='assets/illus/default.svg'";
+const illusSrc = key => `assets/illus/${String(key || 'default').replace(/[^a-z0-9-]/gi, '') || 'default'}.svg`;
+const illusImg = (key, cls = '', alt = '') => `<img class="illus ${cls}" src="${illusSrc(key)}" alt="${E(alt)}" data-illus="${E(key)}" onerror="${ILLUS_FALLBACK}" draggable="false">`;
+function subjectIllusKey(subject, title = '') {
+  const s = String(subject || '').trim();
+  if (ILLUS_SUBJECT_KEY[s]) return ILLUS_SUBJECT_KEY[s];
+  const t = s + ' ' + String(title || '');
+  if (/한국사|역사/.test(t)) return 'sub-history';
+  if (/한자|정보|코딩|컴퓨터|기술|제2외국어/.test(t)) return 'sub-etc';
+  if (/어휘|문해|논술|말하기|토론/.test(t)) return 'sub-korean';
+  if (/단어|파닉스|리스닝/.test(t)) return 'sub-english';
+  if (/연산|사고력/.test(t)) return 'sub-math';
+  if (/실험|탐구|생물|화학|물리/.test(t)) return 'sub-science';
+  return 'sub-etc';
+}
+const SUBJECTS = ILLUS_SUBJECTS;
+const subjOf = (p) => (p && p.subject) ? p.subject : '기타';
+function taskSubject(t) {
+  if (!t) return '';
+  if (t.personal) return t.subject || (t.reviewOf ? '복습' : '기타');
+  const p = courseOf(t.course);
+  return (p && p.subject) || t.subject || '';
+}
+function taskIllusKey(t) {
+  if (t && t.personal && t.reviewOf) return 'mgr-checklist';
+  const p = t ? courseOf(t.course) : null;
+  return subjectIllusKey(taskSubject(t), taskTitle(t));
+}
+/* 학습 카드에 강조해 보여 줄 오늘의 분량 (개인 학습은 단위를 함께 저장) */
+function taskUnit(t) {
+  if (t && t.personal) return t.unit || '회';
+  return typeUnit(courseOf(t && t.course));
+}
+/* 아이 스스로 학습계획을 등록·수정할 수 있는지 — 부모가 설정에서 허용했을 때만 */
+function canEditPlans() {
+  return isParent() || (UI.role === 'student' && !!(S && S.perms && S.perms.kidPlan));
+}
+function kidPlanGuard() {
+  if (canEditPlans()) return true;
+  throw new Error('학습계획 등록·수정은 부모님(자람교무실)이 허용한 경우에만 할 수 있어요.');
+}
+
 /* ---------- 교육 목표 — 연간·학기·검정고시·한능검·영어 시험·프로젝트 ---------- */
 const GOAL_KINDS = ['연간 목표', '학기 목표', '검정고시', '한능검', '영어 시험', '프로젝트', '기타'];
 /* 시험일이 정해지는 목표 — 날짜 옆에 '시험일'이라고 적어 준다 */
@@ -188,18 +247,19 @@ function blankState() {
   return {
     v: 3, school: '마음자람홈스쿨', term: '', days: [1, 2, 3, 4, 5],
     kids: [], courses: [], goals: [], exams: [], tasks: [], events: [], notes: [], requests: [], breaks: [], books: [], aiDocs: [],
+    favs: [], perms: { kidPlan: false },
     pin: { on: false, hash: '' },
     tombstones: {}, stamp: Date.now()
   };
 }
-const COLLECTIONS = ['kids', 'courses', 'goals', 'exams', 'tasks', 'events', 'notes', 'requests', 'breaks', 'books', 'aiDocs'];
+const COLLECTIONS = ['kids', 'courses', 'goals', 'exams', 'tasks', 'events', 'notes', 'requests', 'breaks', 'books', 'aiDocs', 'favs'];
 
 let S = null;
 let UI = {
   code: '', rev: 0, role: 'parent', studentId: '', localOnly: false, device: '',
   tab: 0, page: '', day: TODAY(), view: 'week', layout: 'calendar',
   filter: '', subject: '', place: '', phase: '진행 중', week: weekStart(TODAY()), goalView: 'course',
-  bkChild: '', bkStatus: '전체', bkQuery: '', courseQuery: '', growQuery: '',
+  bkChild: '', bkStatus: '전체', bkQuery: '', courseQuery: '', growQuery: '', homeChild: '', celebrate: '',
   sync: 'off', at: 0, busy: false
 };
 const isParent = () => UI.role === 'parent';
@@ -300,6 +360,16 @@ function normalize(d) {
     period: (d.period && typeof d.period === 'object') ? d.period : null,
     author: d.author || 'parent', u: Number(d.u) || Date.now()
   }));
+  // 1단계 리뉴얼 — 자주 쓰는 학습 빠른 등록과 아이 계획 권한. 없던 예전 데이터는 빈 값으로 이어진다
+  out.favs = (Array.isArray(out.favs) ? out.favs : []).filter(f => f && f.id).map(f => ({
+    ...f, subject: String(f.subject || '기타'), title: String(f.title || '').trim().slice(0, 100),
+    method: ['once', 'repeat', 'finish'].includes(f.method) ? f.method : 'once',
+    unit: String(f.unit || '쪽'), qty: Math.max(0, Number(f.qty) || 0), total: Math.max(0, Number(f.total) || 0),
+    daily: Math.max(0, Number(f.daily) || 0), basis: f.basis === 'goal' ? 'goal' : 'daily', end: f.end || '',
+    days: Array.isArray(f.days) ? f.days.map(Number) : [], minutes: Math.max(0, Number(f.minutes) || 0),
+    time: f.time || '', endTime: f.endTime || '', u: Number(f.u) || Date.now()
+  }));
+  out.perms = { kidPlan: !!(out.perms && out.perms.kidPlan) };
   return out;
 }
 function saveLocalOnly() {
@@ -963,7 +1033,13 @@ async function prefetchPhotos() {
     (rows || []).forEach(r => PHOTO_MEM.set(r.id, r.data));
   } catch (e) { }
 }
-function afterRender() { loadPhotos(); }
+function afterRender() {
+  loadPhotos();
+  if (UI.celebrate) {
+    clearTimeout(afterRender.tm);
+    afterRender.tm = setTimeout(() => { UI.celebrate = ''; }, 900);
+  }
+}
 
 /* ---------- 아이콘 ---------- */
 const ICON = {
@@ -1001,7 +1077,7 @@ function header() {
   const k = selectedKid();
   const roleLabel = isParent() ? '자람교무실' : (k ? `${k.name} · 자람교실` : '자람교실');
   $('#head').innerHTML = `<div class="bar">
-    <div class="brand"><img src="assets/icon-192.png" alt="마음자람홈스쿨"><span class="wordmark"><b>마음자람홈스쿨</b><small>배움이 자라고, 마음이 자라는 우리 집 학교</small></span></div>
+    <div class="brand"><img src="assets/icon-192.png" alt="마음자람홈스쿨"><span class="wordmark"><b>마음자람홈스쿨</b><small>배움으로 자라고, 나눔으로 마음을 키워요</small></span></div>
     <div class="tools">
       ${S && S.kids.length ? `<button type="button" class="role-chip" data-a="switch">${E(roleLabel)}<span id="syncDot" class="sync-dot ${({ ok: 'ok', busy: 'busy', err: 'err' }[UI.sync] || '')}" aria-hidden="true"></span></button>` : ''}
       <button type="button" class="icon-btn" data-a="settings" aria-label="설정">${ICON.gear}</button>
@@ -1009,9 +1085,21 @@ function header() {
   </div>`;
 }
 function navBar() {
-  const labels = isParent() ? ['홈', '교육과정', '시간표', '성장기록'] : ['오늘', '나의 공부', '시간표', '나의 성장'];
-  const icons = [ICON.home, ICON.book, ICON.cal, ICON.grow];
-  $('#nav').innerHTML = labels.map((s, i) => `<button type="button" data-a="goto" data-id="${i}" class="${i === UI.tab ? 'on' : ''}" ${i === UI.tab ? 'aria-current="page"' : ''}>${icons[i]}<span>${s}</span></button>`).join('');
+  /* 하단 메뉴 4개 — 1. 오늘 / 2. 배움 여정 / 3. 자람책장 / 4. 소원함
+     (배움 여정 안에서 교재·목표(교육과정) · 시간표 · 성장기록을 오가요) */
+  const cur = UI.page === 'books' ? 2 : UI.page === 'wish' ? 3 : (UI.tab === 0 ? 0 : 1);
+  const items = [[0, '오늘', 'menu-today'], [1, '배움 여정', 'menu-journey'], [2, '자람책장', 'menu-books'], [3, '소원함', 'menu-wish']];
+  $('#nav').innerHTML = items.map(([i, label, icon]) =>
+    `<button type="button" data-a="nav" data-id="${i}" class="${i === cur ? 'on' : ''}" ${i === cur ? 'aria-current="page"' : ''} aria-label="${label}">${illusImg(icon, 'nav-illus', '')}<span>${label}</span></button>`).join('');
+}
+function journeyTabs() {
+  const cur = UI.tab;
+  const tabs = [[1, '교재·목표', 'mgr-bookshelf'], [2, '시간표', 'mgr-calendar'], [3, '성장기록', 'grow-flower']];
+  return `<section class="journey-bar" aria-label="배움 여정 안 메뉴">
+    <div class="journey-title"><div class="tag">배움 여정</div><p>배움으로 자라고, 나눔으로 마음을 키워요</p></div>
+    <div class="journey-tabs" role="tablist">${tabs.map(([n, label, ic]) =>
+      `<button type="button" role="tab" aria-selected="${cur === n}" data-a="goto" data-id="${n}" class="${cur === n ? 'on' : ''}" ${cur === n ? 'aria-current="page"' : ''}>${illusImg(ic, 'illus-xs', '')}<span>${label}</span></button>`).join('')}</div>
+  </section>`;
 }
 function render(opts = {}) {
   if (!S) return;
@@ -1019,11 +1107,15 @@ function render(opts = {}) {
   document.body.classList.toggle('student', !isParent());
   header(); navBar();
   const navEl = $('#nav'); if (navEl) navEl.style.display = '';
-  const v = UI.page === 'books' ? booksView : ([homeView, coursesView, scheduleView, growthView][UI.tab] || homeView);
-  $('#main').innerHTML = v();
+  let body;
+  if (UI.page === 'books') body = booksView();
+  else if (UI.page === 'wish') body = (typeof wishView === 'function' ? wishView() : '');
+  else if (UI.tab === 0) body = homeView();
+  else body = journeyTabs() + ([coursesView, scheduleView, growthView][UI.tab - 1] || coursesView)();
+  $('#main').innerHTML = body;
   const foot = $('#foot');
   if (foot) foot.innerHTML = isParent()
-    ? `${UI.code ? '가족 코드 ' + E(UI.code) + ' · ' : '이 기기에만 저장 중 · '}${E(S.school)}`
+    ? `${UI.code ? '가족 코드 ' + E(UI.code) + ' · ' : '이 기기에만 저장 중 · '}${E(S.school)} · 배움으로 자라고, 나눔으로 마음을 키워요`
     : `자람교실 · ${E(S.school)} · 마음이와 자람이가 응원해요`;
   if (opts.keepScroll === false) window.scrollTo(0, 0); else window.scrollTo(0, y);
   paintSync();

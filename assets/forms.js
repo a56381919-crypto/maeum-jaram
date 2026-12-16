@@ -500,14 +500,14 @@ function courseForm(id, copy = false, preset = {}) {
   const old = id ? courseOf(id) : null;
   const editing = !!old && !copy;
   const p = old || {
-    child: preset.child !== undefined ? preset.child : (UI.filter || S.kids[0]?.id || ''), type: TYPES[0], subject: '', title: '', status: '진행 중',
+    child: !isParent() ? (UI.studentId || S.kids[0]?.id || '') : (preset.child !== undefined ? preset.child : (UI.filter || S.kids[0]?.id || '')), type: TYPES[0], subject: '', title: '', status: '진행 중',
     assign: 'goal', finite: true, start: TODAY(), end: addD(TODAY(), 27), initial: 0, total: 30, daily: 1, weekly: 5,
     days: S.days, link: '', cover: '', time: '', endTime: '', order: 0, places: ['가정'], minutes: 0, memo: '',
     goalId: preset.goalId || '', ...preset
   };
   const assign = assignOf(p);
   const unit = unitOf({ type: p.type });
-  const fields = selF('아이', 'child', people(), p.child) +
+  const fields = selF('아이', 'child', isParent() ? people(true) : [[UI.studentId, kidName(UI.studentId)]], p.child) +
     `<div class="cols">${fld('과목', 'subject', p.subject, 'text', 'maxlength="40" required placeholder="예: 국어, 수학"')}${selF('학습 유형', 'type', TYPES, p.type)}</div>` +
     fld('교재명 또는 활동 이름', 'title', p.title, 'text', 'maxlength="100" required') +
     selF('교육 목표 (선택)', 'goalId', goalSelectOptions(p.child, p.goalId), p.goalId || '') +
@@ -859,6 +859,422 @@ FORMS.replan = f => runForm(f, async (fd) => {
   if (p.finite) p.end = pick.goal; else p.generated = pick.goal;
   p.u = Date.now();
   toast('완료한 기록은 남기고 남은 분량을 다시 나눴어요.');
+  save();
+});
+
+/* ---------- 1단계 리뉴얼: 학습계획 빠른 등록 (오늘만·요일별 반복·완주형) ---------- */
+const QUICK_METHODS = [['once', '오늘만 학습'], ['repeat', '요일별 반복 학습'], ['finish', '교재 및 강의 완주형 학습']];
+const QUICK_UNITS = ['쪽', '강', '단원', '분', '회', '단계'];
+const QUICK_UNIT_TYPE = { '쪽': '페이지형', '강': '강의형', '단원': '단원형', '분': '시간형', '회': '횟수형', '단계': '프로젝트형' };
+function countStudyDays(child, start, end, days) {
+  if (!start || !end || end < start) return 0;
+  const want = (Array.isArray(days) ? days : []).map(Number);
+  let n = 0;
+  for (let d = start; d <= end && n < 1100; d = addD(d, 1)) {
+    if (!want.includes(wdOf(d)) || pausedOn(d) || awayOn(child, d)) continue;
+    n++;
+  }
+  return n;
+}
+function quickPlanCalc(o) {
+  const unit = o.unit || '쪽';
+  const days = Array.isArray(o.days) ? o.days : [];
+  if (o.method === 'once') return `${fmtShort(o.start)} 하루만 · ${o.qty}${unit}${o.qty ? '' : ' (분량 없이)'}`;
+  if (o.method === 'repeat') {
+    if (!days.length) return '학습 요일을 하나 이상 골라 주세요.';
+    const wd = days.slice().sort((a, b) => wdOrder(a) - wdOrder(b)).map(x => WD[x]).join('·');
+    return `${wd} 반복 · 하루 ${o.qty}${unit} · ${fmtMD(o.start)}부터 약 8주치 일정을 만들어 두고 이어서 늘려요`;
+  }
+  if (!days.length) return '학습 요일을 하나 이상 골라 주세요.';
+  if (!(o.total > 0)) return '전체 분량을 적어 주시면 일정을 계산해 드려요.';
+  if (o.basis === 'goal') {
+    if (!o.end || o.end < o.start) return '목표 완료일은 시작일과 같거나 뒤로 골라 주세요.';
+    const n = countStudyDays(o.child, o.start, o.end, days);
+    if (!n) return '기간 안에 학습할 수 있는 날이 없어요. 요일이나 목표일을 넓혀 주세요.';
+    return `목표일 ${fmtShort(o.end)}까지 학습일 ${n}일 · 하루 약 ${Math.ceil(o.total / n)}${unit}(자동 계산)`;
+  }
+  if (!(o.daily > 0)) return '하루 학습량을 적어 주시면 일정을 계산해 드려요.';
+  let left = o.total, n = 0, last = o.start;
+  for (let d = o.start; left > 0 && n < 1100; d = addD(d, 1)) {
+    if (!days.includes(wdOf(d)) || pausedOn(d) || awayOn(o.child, d)) continue;
+    left -= Math.min(left, o.daily); last = d; n++;
+  }
+  if (left > 0) return '하루 학습량으로는 3년 안에 끝나지 않아요. 하루 학습량을 늘려 주세요.';
+  return `총 ${o.total}${unit} · 하루 ${o.daily}${unit} → ${n}일 · 마지막 ${fmtShort(last)}`;
+}
+function quickCourseRecord(o) {
+  const rec = {
+    id: UID(), u: Date.now(), child: o.child || '', type: o.type || '페이지형', subject: o.subject,
+    title: o.title, status: '진행 중', assign: o.assign, start: o.start, end: o.end || '',
+    initial: 0, total: Math.max(0, Number(o.total) || 0), daily: Math.max(1, Number(o.daily) || 1),
+    weekly: Math.max(1, Number(o.weekly) || 1), minutes: Math.max(0, Number(o.minutes) || 0),
+    memo: '', days: Array.isArray(o.days) ? o.days.map(Number) : [], link: '', goalId: '',
+    places: ['가정'], time: o.time || '', endTime: o.endTime || '', order: 0, generated: '', cover: ''
+  };
+  rec.finite = ['goal', 'weekly', 'unit'].includes(rec.assign) || (rec.assign === 'daily' && rec.total > 0);
+  if (!rec.finite) { rec.total = 0; rec.end = ''; }
+  return rec;
+}
+function registerQuickCourse(rec) {
+  const through = rec.finite ? planThrough(rec, rec.start) : addD(rec.start, 55);
+  const list = planTasks(rec, rec.start, through);
+  if (rec.finite && rec.total > 0 && !list.length) throw new Error('이 기간에는 배정할 수 있는 학습일이 없어요. 요일이나 기간을 넓혀 주세요.');
+  S.courses.push(rec); pushTasks(rec, list);
+  if (rec.finite && list.length && assignOf(rec) !== 'goal') rec.end = list[list.length - 1].date;
+  if (!rec.finite) rec.generated = addD(rec.start, 55);
+  rec.u = Date.now();
+  return { course: rec, list };
+}
+function registerQuickOnce(o) {
+  const t = {
+    id: UID(), u: Date.now(), course: '', child: o.child || '', date: o.date || TODAY(),
+    qty: Math.max(0, Number(o.qty) || 0), actual: 0, status: 'todo', time: o.time || '', endTime: o.endTime || '',
+    order: 0, seq: null, minutes: Math.max(0, Number(o.minutes) || 0), personal: 1,
+    label: o.title, title: o.title, subject: o.subject, unit: o.unit || '회',
+    photo: '', started: 0, finished: ''
+  };
+  S.tasks.push(t);
+  return t;
+}
+function saveQuickFav(o) {
+  const same = S.favs.find(f => f.subject === o.subject && f.title === o.title && f.method === o.method);
+  const rec = { id: same ? same.id : UID(), u: Date.now(), subject: o.subject, title: o.title, method: o.method, unit: o.unit,
+    qty: o.qty, total: o.total, daily: o.daily, basis: o.basis, end: o.end, days: o.days || [], minutes: o.minutes || 0, time: o.time || '', endTime: o.endTime || '' };
+  if (same) Object.assign(same, rec); else S.favs.push(rec);
+  return rec;
+}
+function quickDaysF(days) {
+  const order = [[1, '월'], [2, '화'], [3, '수'], [4, '목'], [5, '금'], [6, '토'], [0, '일']];
+  const on = Array.isArray(days) ? days.map(Number) : [];
+  return `<fieldset id="qDaysWrap"><legend>학습 요일</legend><div class="checks">${order.map(([v, t]) => `<label><input type="checkbox" name="days" value="${v}" ${on.includes(v) ? 'checked' : ''}>${t}</label>`).join('')}</div></fieldset>`;
+}
+function quickPlanSheet(preset = {}, opts = {}) {
+  if (!canEditPlans()) throw new Error('학습계획 등록·수정은 부모님(자람교무실)이 허용한 경우에만 할 수 있어요.');
+  const selfId = !isParent() ? (UI.studentId || (S.kids[0] || {}).id || '') : '';
+  const subj = SUBJECTS.includes(preset.subject) ? preset.subject : '국어';
+  const d0 = {
+    child: isParent() ? (preset.child !== undefined ? preset.child : (UI.homeChild || (S.kids[0] || {}).id || '')) : selfId,
+    subject: subj, title: preset.title || '', unit: QUICK_UNITS.includes(preset.unit) ? preset.unit : '쪽',
+    method: ['once', 'repeat', 'finish'].includes(preset.method) ? preset.method : 'once',
+    start: preset.start || TODAY(),
+    qty: preset.qty != null && preset.qty !== '' ? Math.max(0, Number(preset.qty) || 0) : 1,
+    total: preset.total != null && preset.total !== '' ? Math.max(0, Number(preset.total) || 0) : 30,
+    daily: preset.daily != null && preset.daily !== '' ? Math.max(0, Number(preset.daily) || 0) : 4,
+    basis: preset.basis === 'goal' ? 'goal' : 'daily',
+    end: preset.end || addD(TODAY(), 13),
+    days: Array.isArray(preset.days) && preset.days.length ? preset.days.map(Number) : S.days.slice(),
+    minutes: preset.minutes || '', time: preset.time || '', endTime: preset.endTime || ''
+  };
+  if (d0.method === 'finish' && d0.qty < 1) d0.qty = 1;
+  const kidOpts = isParent() ? [['', '가족 공통']].concat(S.kids.map(k => [k.id, k.name])) : [[selfId, kidName(selfId)]];
+  const favs = (S.favs || []).slice(0, 8);
+  const favHtml = favs.length
+    ? `<div class="fav-pick"><span class="muted">자주 쓰는 학습</span><div class="pills">${favs.map(f => `<button type="button" class="fav-quick" data-a="quickFav" data-id="${E(f.id)}">${illusImg(subjectIllusKey(f.subject, f.title), 'illus-xs')}<span>${E(f.title || f.subject)}</span></button>`).join('')}</div></div>`
+    : `<p class="note">아래 <b>자주 쓰는 학습으로 저장</b>을 체크하면 다음부터 한 번에 불러올 수 있어요.</p>`;
+  const copyNote = opts.copyFrom ? `<div class="note copy-note">「${E(opts.copyTitle || '')}」 계획을 바탕으로 새 계획을 만들어요. 원래 계획과 기록은 그대로 남아요. <button type="button" class="mini-link" data-a="copyCourseFull" data-id="${E(opts.copyFrom)}">상세 양식으로 복사</button></div>` : '';
+  const html = `${copyNote}${favHtml}
+  <form data-form="quickPlan" novalidate>
+    <div class="cols">${selF('자녀 (대상)', 'child', kidOpts, d0.child)}${selF('과목', 'subject', SUBJECTS, d0.subject)}</div>
+    ${fld('학습 이름 (교재·강의·활동)', 'title', d0.title, 'text', 'maxlength="100" placeholder="예: 수학 5-1 개념, 매직트리 하우스 1권" required')}
+    <fieldset id="qMethodWrap"><legend>학습 방식</legend><div class="checks method-checks">
+      ${QUICK_METHODS.map(([v, t]) => `<label class="method-opt"><input type="radio" name="method" value="${v}" ${d0.method === v ? 'checked' : ''}> ${E(t)}</label>`).join('')}
+    </div></fieldset>
+    <div class="cols"><label id="qStartWrap"><span id="qStartLabel">시작일</span><input type="date" name="start" value="${E(d0.start)}" required></label>${selF('분량 단위', 'unit', QUICK_UNITS, d0.unit)}</div>
+    <label id="qQtyWrap"><span id="qQtyLabel">오늘 분량</span><input type="number" name="qty" value="${E(d0.qty)}" min="0" max="10000" step="1"></label>
+    ${quickDaysF(d0.days)}
+    <label id="qTotalWrap">전체 분량 (교재·강의 전체)<input type="number" name="total" value="${E(d0.total)}" min="0" max="10000" step="1"></label>
+    <fieldset id="qBasisWrap"><legend>일정 만들기</legend><div class="checks method-checks">
+      <label class="method-opt"><input type="radio" name="basis" value="daily" ${d0.basis === 'daily' ? 'checked' : ''}> 하루 학습량으로 자동 일정</label>
+      <label class="method-opt"><input type="radio" name="basis" value="goal" ${d0.basis === 'goal' ? 'checked' : ''}> 목표 완료일로 하루량 자동 계산</label>
+    </div></fieldset>
+    <div class="cols"><label id="qDailyWrap">하루 학습량<input type="number" name="daily" value="${E(d0.daily)}" min="1" max="10000" step="1"></label><label id="qEndWrap">목표 완료일<input type="date" name="end" value="${E(d0.end)}"></label></div>
+    <div class="note" id="quickCalc" aria-live="polite"></div>
+    <details class="adv" id="quickAdv"><summary>시간 지정 · 예상 학습 시간 (선택)</summary><div class="adv-body">
+      <div class="cols">${fld('시작 시각 (선택)', 'time', d0.time, 'time')}${fld('종료 시각 (선택)', 'endTime', d0.endTime, 'time')}</div>
+      ${fld('예상 학습 시간 (분, 선택)', 'minutes', d0.minutes, 'number', 'min="0" max="600" step="5" placeholder="예: 25"')}
+      <small class="muted">비워 두면 시간을 정하지 않은 학습으로 등록돼요.</small>
+    </div></details>
+    <label class="check-line"><input type="checkbox" name="favSave" value="1"> 자주 쓰는 학습으로 저장</label>
+    <p class="form-err" role="alert"></p>
+    <div class="dialog-foot"><button type="button" data-a="close">취소</button><button type="submit" class="primary">계획 등록</button></div>
+  </form>`;
+  openSheet(opts.copyFrom ? '기존 학습계획 복사·수정' : '학습계획 빠른 등록', html, { onMount: d => wireQuickPlan(d) });
+}
+function wireQuickPlan(d) {
+  const f = d.querySelector('form[data-form="quickPlan"]'); if (!f) return;
+  const q = n => f.elements[n];
+  const showWrap = (id, on) => { const el = d.querySelector('#' + id); if (el) el.style.display = on ? '' : 'none'; };
+  const upd = () => {
+    const method = (f.querySelector('input[name="method"]:checked') || {}).value || 'once';
+    const basis = (f.querySelector('input[name="basis"]:checked') || {}).value || 'daily';
+    const unit = q('unit') ? q('unit').value : '쪽';
+    showWrap('qQtyWrap', method === 'once' || method === 'repeat');
+    showWrap('qDaysWrap', method === 'repeat' || method === 'finish');
+    showWrap('qTotalWrap', method === 'finish');
+    showWrap('qBasisWrap', method === 'finish');
+    showWrap('qDailyWrap', method === 'finish' && basis === 'daily');
+    showWrap('qEndWrap', method === 'finish' && basis === 'goal');
+    const sl = d.querySelector('#qStartLabel'); if (sl) sl.textContent = method === 'once' ? '오늘 날짜' : '시작일';
+    const ql = d.querySelector('#qQtyLabel'); if (ql) ql.textContent = method === 'once' ? `오늘 분량 (${unit})` : `하루 분량 (${unit})`;
+    const calc = d.querySelector('#quickCalc');
+    if (!calc) return;
+    try {
+      calc.textContent = quickPlanCalc({
+        method, start: (q('start') && q('start').value) || TODAY(), child: q('child').value,
+        days: Array.from(f.querySelectorAll('input[name="days"]:checked')).map(x => Number(x.value)),
+        unit, qty: Math.max(0, Number(q('qty') && q('qty').value) || 0),
+        total: Math.max(0, Number(q('total') && q('total').value) || 0),
+        daily: Math.max(0, Number(q('daily') && q('daily').value) || 0),
+        basis, end: q('end') ? q('end').value : ''
+      });
+    } catch (e) { calc.textContent = e.message || ''; }
+  };
+  f.addEventListener('input', upd); f.addEventListener('change', upd); upd();
+}
+FORMS.quickPlan = f => runForm(f, async (fd) => {
+  if (!canEditPlans()) throw new Error('학습계획 등록·수정은 부모님(자람교무실)이 허용한 경우에만 할 수 있어요.');
+  const method = val(fd, 'method') || 'once';
+  const child = isParent() ? val(fd, 'child') : (UI.studentId || '');
+  const subject = need(SUBJECTS.includes(val(fd, 'subject')) ? val(fd, 'subject') : '', '과목을 골라 주세요.');
+  const title = need(val(fd, 'title'), '학습 이름을 적어 주세요.');
+  const unit = QUICK_UNITS.includes(val(fd, 'unit')) ? val(fd, 'unit') : '쪽';
+  const type = QUICK_UNIT_TYPE[unit] || '페이지형';
+  const start = val(fd, 'start') || TODAY();
+  const time = val(fd, 'time'), endTime = val(fd, 'endTime');
+  if (time && endTime) need(endTime > time, '종료 시각은 시작 시각보다 뒤로 정해 주세요.');
+  const minutes = Math.max(0, num(fd, 'minutes'));
+  const days = fd.getAll('days').map(Number);
+  const o = { subject, title, method, unit, qty: Math.max(0, num(fd, 'qty')), total: Math.max(0, num(fd, 'total')),
+    daily: Math.max(0, num(fd, 'daily')), basis: val(fd, 'basis') === 'goal' ? 'goal' : 'daily', end: val(fd, 'end'), days, minutes, time, endTime };
+  let msg = '';
+  if (method === 'once') {
+    registerQuickOnce({ child, subject, title, date: start, qty: o.qty, unit, time, endTime, minutes });
+    msg = `${fmtShort(start)} 오늘 할 '${title}'을 더했어요.`;
+  } else if (method === 'repeat') {
+    need(days.length, '학습 요일을 하나 이상 골라 주세요.');
+    need(o.qty >= 1, '하루 분량을 1 이상으로 적어 주세요.');
+    registerQuickCourse(quickCourseRecord({ child, subject, title, type, assign: 'repeat', start, daily: o.qty, weekly: 1, minutes, days, time, endTime }));
+    msg = `'${title}' 요일별 반복 학습을 등록했어요.`;
+  } else {
+    need(days.length, '학습 요일을 하나 이상 골라 주세요.');
+    need(o.total >= 1, '전체 분량을 1 이상으로 적어 주세요.');
+    if (o.basis === 'goal') {
+      need(o.end, '목표 완료일을 골라 주세요.');
+      need(o.end >= start && o.end <= addD(start, 1100), '목표 완료일은 시작일 이후 3년 안으로 골라 주세요.');
+      const n = countStudyDays(child, start, o.end, days);
+      need(n > 0, '기간 안에 학습할 수 있는 날이 없어요. 요일이나 목표일을 넓혀 주세요.');
+      registerQuickCourse(quickCourseRecord({ child, subject, title, type, assign: 'goal', start, end: o.end, total: o.total, daily: Math.ceil(o.total / n), weekly: 1, minutes, days, time, endTime }));
+      msg = `목표일까지 하루 약 ${Math.ceil(o.total / n)}${unit}씩 '${title}' 계획을 만들었어요.`;
+    } else {
+      need(o.daily >= 1, '하루 학습량을 1 이상으로 적어 주세요.');
+      const res = registerQuickCourse(quickCourseRecord({ child, subject, title, type, assign: 'daily', start, total: o.total, daily: o.daily, weekly: 1, minutes, days, time, endTime }));
+      msg = `하루 ${o.daily}${unit}씩 ${res.list.length}일 '${title}' 계획을 만들었어요.`;
+    }
+  }
+  if (val(fd, 'favSave') === '1') { saveQuickFav(o); msg += ' 자주 쓰는 학습에도 저장했어요.'; }
+  toast(msg);
+  save();
+});
+
+/* ---------- 여러 과목 일괄 등록 ---------- */
+function bulkRowHtml(d = {}) {
+  const subj = d.subject || '국어';
+  return `<div class="bulk-row">
+    <div class="bulk-row-head"><b>과목 ${illusImg(subjectIllusKey(subj), 'illus-xs')}</b><button type="button" class="sm ghost b-del" data-a="bulkDel" aria-label="이 줄 빼기">줄 빼기 ✕</button></div>
+    <div class="cols">
+      <label>과목<select class="b-subject">${SUBJECTS.map(x => `<option${x === subj ? ' selected' : ''}>${x}</option>`).join('')}</select></label>
+      <label>학습 방식<select class="b-method">${QUICK_METHODS.map(([v, t]) => `<option value="${v}"${v === (d.method || 'finish') ? ' selected' : ''}>${E(t)}</option>`).join('')}</select></label>
+    </div>
+    <label>학습 이름<input class="b-title" type="text" maxlength="80" value="${E(d.title || '')}" placeholder="예: 수학 5-1 개념"></label>
+    <div class="cols">
+      <label>하루(오늘) 분량<input class="b-qty" type="number" min="0" max="1000" value="${d.qty != null ? d.qty : 4}"></label>
+      <label>전체 분량 (완주형)<input class="b-total" type="number" min="0" max="10000" value="${d.total != null ? d.total : 40}"></label>
+      <label>단위<select class="b-unit">${QUICK_UNITS.map(u => `<option${u === (d.unit || '쪽') ? ' selected' : ''}>${u}</option>`).join('')}</select></label>
+    </div>
+  </div>`;
+}
+function quickBulkSheet() {
+  if (!canEditPlans()) throw new Error('학습계획 등록·수정은 부모님(자람교무실)이 허용한 경우에만 할 수 있어요.');
+  const selfId = !isParent() ? (UI.studentId || (S.kids[0] || {}).id || '') : '';
+  const defChild = isParent() ? (UI.homeChild || (S.kids[0] || {}).id || '') : selfId;
+  const kidOpts = isParent() ? [['', '가족 공통']].concat(S.kids.map(k => [k.id, k.name])) : [[selfId, kidName(selfId)]];
+  const rows = [{ subject: '국어', method: 'finish', qty: 4, total: 40 }, { subject: '수학', method: 'finish', qty: 4, total: 40 }, { subject: '영어', method: 'repeat', qty: 1, total: 0 }];
+  openSheet('여러 과목 한 번에 등록 (일괄 등록)', `<p class="muted" style="font-size:13px">한 화면에서 여러 과목의 학습계획을 함께 등록해요. 학습 이름만 바꿔 넣으면 바로 시작할 수 있어요.</p>
+    <form data-form="quickBulk" novalidate>
+      <div class="cols">${selF('자녀 (대상)', 'child', kidOpts, defChild)}${fld('시작일', 'start', TODAY(), 'date', 'required')}</div>
+      ${weekdaysF(S.days, '학습 요일 (모든 과목 공통)')}
+      <div id="bulkRows">${rows.map(bulkRowHtml).join('')}</div>
+      <div class="pills"><button type="button" class="sm soft" data-a="bulkAdd">+ 과목 줄 하나 더</button></div>
+      <p class="note">완주형은 <b>전체 분량 ÷ 하루 분량</b>으로 일정이 자동 생성돼요. 오늘만은 시작일 하루, 요일별 반복은 기간 없이 이어져요.</p>
+      <p class="form-err" role="alert"></p>
+      <div class="dialog-foot"><button type="button" data-a="close">취소</button><button type="submit" class="primary">한 번에 등록</button></div>
+    </form>`, { wide: true, onMount: d => {
+      const wrap = d.querySelector('#bulkRows');
+      wrap.addEventListener('change', e => {
+        const row = e.target.closest('.bulk-row'); if (!row) return;
+        if (e.target.classList.contains('b-subject')) {
+          const ic = row.querySelector('.bulk-row-head img');
+          if (ic) ic.src = illusSrc(subjectIllusKey(e.target.value));
+        }
+      });
+    } });
+}
+FORMS.quickBulk = f => runForm(f, async (fd) => {
+  if (!canEditPlans()) throw new Error('학습계획 등록·수정은 부모님(자람교무실)이 허용한 경우에만 할 수 있어요.');
+  const child = isParent() ? val(fd, 'child') : (UI.studentId || '');
+  const start = val(fd, 'start') || TODAY();
+  const days = fd.getAll('days').map(Number);
+  const rows = Array.from(f.querySelectorAll('.bulk-row'));
+  need(rows.length, '등록할 과목 줄을 하나 이상 두세요.');
+  need(days.length, '학습 요일을 하나 이상 골라 주세요.');
+  const items = rows.map((row, i) => ({
+    subject: row.querySelector('.b-subject').value, method: row.querySelector('.b-method').value,
+    title: String(row.querySelector('.b-title').value || '').trim(),
+    qty: Math.max(0, Number(row.querySelector('.b-qty').value) || 0),
+    total: Math.max(0, Number(row.querySelector('.b-total').value) || 0),
+    unit: row.querySelector('.b-unit').value
+  }));
+  items.forEach((it, i) => need(it.title, `${i + 1}번째 과목 줄의 학습 이름을 적어 주세요.`));
+  let n = 0;
+  items.forEach(it => {
+    const type = QUICK_UNIT_TYPE[it.unit] || '페이지형';
+    if (it.method === 'once') { registerQuickOnce({ child, subject: it.subject, title: it.title, date: start, qty: it.qty, unit: it.unit }); n++; }
+    else if (it.method === 'repeat') {
+      need(it.qty >= 1, `'${it.title}'의 하루 분량을 1 이상으로 적어 주세요.`);
+      registerQuickCourse(quickCourseRecord({ child, subject: it.subject, title: it.title, type, assign: 'repeat', start, daily: it.qty, weekly: 1, days }));
+      n++;
+    } else {
+      need(it.total >= 1, `'${it.title}'의 전체 분량을 1 이상으로 적어 주세요.`);
+      need(it.qty >= 1, `'${it.title}'의 하루 분량을 1 이상으로 적어 주세요.`);
+      registerQuickCourse(quickCourseRecord({ child, subject: it.subject, title: it.title, type, assign: 'daily', start, total: it.total, daily: it.qty, weekly: 1, days }));
+      n++;
+    }
+  });
+  toast(`${n}개 학습계획을 한 번에 등록했어요.`);
+  save();
+});
+
+/* ---------- 지난주 학습계획 복사 ---------- */
+function lastWeekRange() { const from = addD(weekStart(TODAY()), -7); return { from, to: addD(from, 6) }; }
+function lastWeekCandidates(child) {
+  const { from, to } = lastWeekRange();
+  const have = new Set();
+  S.tasks.forEach(t => {
+    if (t.course) have.add(t.course + '|' + t.date);
+    else if (t.personal) have.add('p|' + (t.child || '') + '|' + taskTitle(t) + '|' + t.date);
+  });
+  const out = [];
+  S.tasks.filter(t => t.date >= from && t.date <= to && live(t) && t.child === child && !t.reviewOf)
+    .forEach(t => {
+      const target = addD(t.date, 7);
+      if (pausedOn(target) || awayOn(t.child, target)) return;
+      const key = t.course ? (t.course + '|' + target) : ('p|' + (t.child || '') + '|' + taskTitle(t) + '|' + target);
+      if (have.has(key)) return;
+      have.add(key);
+      out.push({ src: t, target, title: taskTitle(t), subject: taskSubject(t), qty: t.qty });
+    });
+  return out.sort((a, b) => String(a.target).localeCompare(String(b.target)) || String(a.title).localeCompare(String(b.title)));
+}
+function copyLastWeekSheet() {
+  if (!canEditPlans()) throw new Error('학습계획 등록·수정은 부모님(자람교무실)이 허용한 경우에만 할 수 있어요.');
+  const selfId = !isParent() ? (UI.studentId || (S.kids[0] || {}).id || '') : '';
+  const defChild = isParent() ? (UI.homeChild || (S.kids[0] || {}).id || '') : selfId;
+  const kidOpts = isParent() ? [['', '가족 공통']].concat(S.kids.map(k => [k.id, k.name])) : [[selfId, kidName(selfId)]];
+  const { from, to } = lastWeekRange();
+  const paint = d => {
+    const f = d.querySelector('form'); if (!f) return;
+    const child = f.elements.child.value;
+    const list = lastWeekCandidates(child);
+    d.querySelector('#clwList').innerHTML = list.length
+      ? `<div class="clw-list">${list.slice(0, 24).map(c => `<div class="clw-item">${illusImg(subjectIllusKey(c.subject, c.title), 'illus-xs')}<span><b>${E(c.title)}</b><small>${E(fmtMD(c.src.date))} → ${E(fmtMD(c.target))}${Number(c.qty) ? ` · ${c.qty}${taskUnit(c.src)}` : ''}</small></span></div>`).join('')}${list.length > 24 ? `<small class="muted">외 ${list.length - 24}개</small>` : ''}</div>`
+      : `<p class="empty">${E(fmtMD(from))}~${E(fmtMD(to))}에 복사할 학습계획이 없어요. (이미 이번 주에 있거나 휴일·여행 날은 빠져요)</p>`;
+    const cnt = d.querySelector('#clwCount'); if (cnt) cnt.textContent = list.length ? `${list.length}개 학습을 이번 주 같은 요일로 복사해요.` : '';
+    const sub = f.querySelector('[type=submit]'); if (sub) sub.disabled = !list.length;
+  };
+  openSheet('지난주 학습계획 복사', `<p class="muted" style="font-size:13px">${E(fmtMD(from))} ~ ${E(fmtMD(to))} 지난주의 학습계획을 이번 주 같은 요일로 옮겨 담아요. 이미 있는 학습과 휴일·여행 날은 건너뛰어요.</p>
+    <form data-form="copyLastWeek" novalidate class="section">
+      ${selF('복사할 아이', 'child', kidOpts, defChild)}
+      <div class="note" id="clwCount"></div>
+      <div id="clwList"></div>
+      <p class="form-err" role="alert"></p>
+      <div class="dialog-foot"><button type="button" data-a="close">취소</button><button type="submit" class="primary">지난주 계획 복사</button></div>
+    </form>`, { onMount: d => { const f = d.querySelector('form'); f.elements.child.addEventListener('change', () => paint(d)); paint(d); } });
+}
+FORMS.copyLastWeek = f => runForm(f, async (fd) => {
+  const child = isParent() ? val(fd, 'child') : (UI.studentId || '');
+  const list = lastWeekCandidates(child);
+  need(list.length, '복사할 지난주 학습계획이 없어요.');
+  list.forEach(c => {
+    const src = c.src;
+    S.tasks.push({
+      id: UID(), u: Date.now(), course: src.course || '', child: src.child || '', date: c.target,
+      qty: src.qty, actual: 0, status: 'todo', time: src.time || '', endTime: src.endTime || '',
+      order: src.order || 0, seq: null, label: src.label || '', minutes: src.minutes || 0,
+      personal: src.personal ? 1 : 0, subject: src.subject || '', unit: src.unit || '',
+      photo: '', started: 0, finished: ''
+    });
+  });
+  toast(`지난주 계획 ${list.length}개를 이번 주에 복사했어요.`);
+  save();
+});
+
+/* ---------- 기존 계획 복사·수정 / 다른 자녀에게 복사 ---------- */
+function copyPlanSheet(id) {
+  if (!canEditPlans()) throw new Error('학습계획 등록·수정은 부모님(자람교무실)이 허용한 경우에만 할 수 있어요.');
+  const p = courseOf(id); if (!p) return;
+  if (!isParent() && p.child && p.child !== UI.studentId) throw new Error('다른 아이의 계획은 부모님만 복사·수정할 수 있어요.');
+  const am = assignOf(p);
+  if (['weekly', 'unit', 'free'].includes(am)) { courseForm(id, true); return; }
+  const unit = typeUnit(p);
+  const dur = (p.start && p.end) ? Math.max(0, Math.round((parseD(p.end) - parseD(p.start)) / 86400000)) : 27;
+  const preset = {
+    child: isParent() ? p.child : UI.studentId,
+    subject: SUBJECTS.includes(p.subject) ? p.subject : '기타',
+    title: p.title, unit: QUICK_UNITS.includes(unit) ? unit : '쪽', start: TODAY(),
+    method: am === 'repeat' ? 'repeat' : 'finish',
+    qty: Math.max(1, Number(p.daily) || 1),
+    total: p.finite ? Math.max(1, (Number(p.total) || 1) - (Number(p.initial) || 0)) : 30,
+    daily: Math.max(1, Number(p.daily) || 1), basis: am === 'goal' ? 'goal' : 'daily',
+    end: am === 'goal' ? addD(TODAY(), dur) : addD(TODAY(), 13),
+    days: Array.isArray(p.days) && p.days.length ? p.days.slice() : S.days,
+    minutes: p.minutes || '', time: p.time || '', endTime: p.endTime || ''
+  };
+  quickPlanSheet(preset, { copyFrom: p.id, copyTitle: p.title });
+}
+function copyCourseToChild(p, child, start) {
+  const dur = (p.start && p.end) ? Math.max(0, Math.round((parseD(p.end) - parseD(p.start)) / 86400000)) : 0;
+  const rec = {
+    ...p, id: UID(), u: Date.now(), child: child || '', start, initial: 0, status: '진행 중',
+    goalId: '', bookId: '', generated: '', cover: p.cover || '',
+    days: Array.isArray(p.days) ? p.days.slice() : [], places: placesOf(p).slice(),
+    assign: assignOf(p), end: p.finite && p.end ? addD(start, dur) : '',
+    weekly: Math.max(1, Number(p.weekly) || 1), daily: Math.max(1, Number(p.daily) || 1), minutes: Number(p.minutes) || 0
+  };
+  if (assignOf(p) === 'daily' && !(rec.total > 0)) rec.total = Math.max(1, Number(p.total) || 1);
+  return registerQuickCourse(rec);
+}
+function copyToKidsSheet(id) {
+  if (!canEditPlans()) throw new Error('학습계획 등록·수정은 부모님(자람교무실)이 허용한 경우에만 할 수 있어요.');
+  const p = courseOf(id); if (!p) return;
+  const others = S.kids.filter(k => k.id !== p.child);
+  if (!others.length) { toast(p.child ? '복사할 다른 자녀가 없어요.' : '자녀를 먼저 등록해 주세요.'); return; }
+  openSheet('다른 자녀에게 같은 계획 복사', `<p class="muted" style="font-size:13px">「${E(p.title)}」 계획을 아래 고른 자녀에게도 똑같이 만들어요. 원래 계획과 기록은 그대로 남아요.</p>
+    <form data-form="copyToKids" novalidate>
+      <fieldset><legend>복사받을 자녀 (여러 명 고를 수 있어요)</legend><div class="checks">${others.map(k => `<label><input type="checkbox" name="to" value="${E(k.id)}"> ${E(k.name)}</label>`).join('')}${p.child ? `<label><input type="checkbox" name="to" value=""> 가족 공통</label>` : ''}</div></fieldset>
+      ${fld('새 시작일', 'start', TODAY(), 'date', 'required')}
+      <p class="note">${p.finite ? `기간은 원래 계획과 같은 길이(${p.start ? fmtMD(p.start) : ''}~${p.end ? fmtMD(p.end) : ''})로 새 시작일부터 다시 잡아요.` : '같은 요일·같은 하루 분량으로 다시 시작해요.'}</p>
+      <p class="form-err" role="alert"></p>
+      <div class="dialog-foot"><button type="button" data-a="close">취소</button><button type="submit" class="primary">복사하기</button></div>
+    </form>`);
+  const f = $('#modal form'); if (f) f.dataset.id = p.id;
+}
+FORMS.copyToKids = f => runForm(f, async (fd) => {
+  const p = courseOf(f.dataset.id); need(p, '교재를 찾지 못했어요.');
+  const targets = fd.getAll('to');
+  need(targets.length, '복사받을 자녀를 하나 이상 골라 주세요.');
+  const start = val(fd, 'start') || TODAY();
+  targets.forEach(child => copyCourseToChild(p, child, start));
+  toast(`${targets.length}곳에 같은 계획을 복사했어요.`);
   save();
 });
 
@@ -1836,15 +2252,17 @@ function examDetailSheet(e) {
 function courseMenuSheet(p) {
   const pending = tasksOf(p).filter(t => t.status !== 'done').length;
   const g = p.goalId ? goalOf(p.goalId) : null;
-  openSheet(p.title, `<p class="muted" style="font-size:13px">${E(kidName(p.child))} · ${E(p.subject)} · ${E(assignLabel(p))} · ${p.finite ? `남은 ${remainQty(p)}${typeUnit(p)}` : (assignOf(p) === 'free' ? '자유 학습' : '반복 학습')} · 예정 ${pending}건${p.minutes ? ` · 약 ${p.minutes}분` : ''}</p>
+  const parent = isParent();
+  openSheet(p.title, `<div class="sheet-title-row">${illusImg(subjectIllusKey(p.subject, p.title), 'illus-md', p.subject)}<p class="muted" style="font-size:13px">${E(kidName(p.child))} · ${E(p.subject)} · ${E(assignLabel(p))} · ${p.finite ? `남은 ${remainQty(p)}${typeUnit(p)}` : (assignOf(p) === 'free' ? '자유 학습' : '반복 학습')} · 예정 ${pending}건${p.minutes ? ` · 약 ${p.minutes}분` : ''}</p></div>
     ${g ? `<p class="muted" style="font-size:13px">🎯 목표 「${E(g.title)}」에 연결돼 있어요 · <b>${goalStats(g).pct}%</b></p>` : ''}
     <div class="pills" style="margin-top:14px">
-      ${btn('고치기', 'courseForm', p.id, 'soft')}${btn('계획 복제', 'copyCourse', p.id)}
-      ${btn('남은 진도 재배정', 'replan', p.id)}${btn(p.status === '일시중단' ? '다시 진행' : '일시중단', 'pause', p.id)}
-      ${btn(p.status === '완료' ? '진행 중으로' : '완료로 보관', 'archive', p.id)}
+      ${btn('고치기', 'courseForm', p.id, 'soft')}${btn('복사·수정', 'copyCourse', p.id)}
+      ${parent ? btn('다른 자녀에게 복사', 'copyToKids', p.id) : ''}
+      ${parent ? btn('남은 진도 재배정', 'replan', p.id) : ''}${parent ? btn(p.status === '일시중단' ? '다시 진행' : '일시중단', 'pause', p.id) : ''}
+      ${parent ? btn(p.status === '완료' ? '진행 중으로' : '완료로 보관', 'archive', p.id) : ''}
     </div>
-    <div class="pills" style="margin-top:16px">${g ? btn('목표 상세', 'goalDetail', g.id, 'sm soft') : ''}${g ? btn('목표 연결 해제', 'goalUnlink', p.id + '|' + g.id, 'sm ghost') : ''}${btn('이 교재 삭제', 'removeCourse', p.id, 'danger sm')}</div>
-    <p class="note" style="margin-top:12px">삭제하면 이 교재의 일정과 학습 기록도 함께 지워져요.${g ? ' 목표는 그대로 남고 연결만 풀려요.' : ''}</p>`);
+    <div class="pills" style="margin-top:16px">${g ? btn('목표 상세', 'goalDetail', g.id, 'sm soft') : ''}${parent && g ? btn('목표 연결 해제', 'goalUnlink', p.id + '|' + g.id, 'sm ghost') : ''}${parent ? btn('이 교재 삭제', 'removeCourse', p.id, 'danger sm') : ''}</div>
+    <p class="note" style="margin-top:12px">${parent ? `삭제하면 이 교재의 일정과 학습 기록도 함께 지워져요.${g ? ' 목표는 그대로 남고 연결만 풀려요.' : ''}` : '내 학습계획을 고치거나 같은 계획을 새로 복사할 수 있어요.'}</p>`);
 }
 
 function settingsSheet() {
@@ -1868,6 +2286,12 @@ function settingsSheet() {
     ${parent ? `<section class="section">${sectionHead('아이')}
       <div class="card" style="box-shadow:none">${S.kids.map(k => `<div class="row"><div><b>${E(k.name)}</b>${k.grade ? `<span class="muted"> · ${E(k.grade)}</span>` : ''}</div>
         <div class="actions">${btn('고치기', 'kidForm', k.id, 'sm')}</div></div>`).join('') || emptyBox('아직 아이가 없어요.')}</div></section>
+    <section class="section">${sectionHead('아이 학습계획 권한')}
+      <div class="card" style="box-shadow:none">
+        <div class="row"><div><b>아이가 스스로 학습계획 등록·수정</b>
+          <p class="muted" style="font-size:12.5px">켜면 자람교실에서도 간편 등록·일괄 등록·계획 복사와 수정을 쓸 수 있어요. 다른 아이의 계획·채점·설정은 그대로 부모님만 바꿀 수 있어요.</p></div>
+        <div class="actions"><button type="button" data-a="kidPlanToggle" aria-pressed="${S.perms.kidPlan ? 'true' : 'false'}" class="${S.perms.kidPlan ? 'butter sm' : 'sm'}">${S.perms.kidPlan ? '허용 켜짐' : '허용 꺼짐'}</button></div></div>
+      </div></section>
     <section class="section">${sectionHead('PIN 잠금')}
       <div class="card" style="box-shadow:none"><p class="muted" style="font-size:13px">${S.pin.on ? '자람교실에서 자람교무실로 넘어갈 때 PIN 네 자리를 물어요. 아이가 PIN을 모르면 교무실에 들어올 수 없어요.' : '아직 PIN이 없어요. 부모님 PIN을 정하면 아이 기기에서는 PIN을 알아야 자람교무실에 들어올 수 있어요.'}</p>
         <div class="pills">${S.pin.on ? btn('PIN 바꾸기', 'pinSet', 'change', 'sm soft') : btn('부모님 PIN 정하기', 'pinSet', 'setup', 'sm primary')}</div></div></section>
@@ -1920,6 +2344,48 @@ function validBackup(o) {
 const ACTIONS = {
   close: () => closeSheet(),
   goto: id => goTab(id),
+  nav: id => {
+    const n = Number(id);
+    if (n === 0) { UI.page = ''; UI.tab = 0; }
+    else if (n === 1) { UI.page = ''; if (UI.tab === 0) UI.tab = 1; }
+    else if (n === 2) { UI.page = 'books'; UI.bkQuery = ''; }
+    else if (n === 3) { UI.page = 'wish'; }
+    closeSheet();
+    saveLocalOnly(); render({ keepScroll: false });
+  },
+  quickPlan: () => { quickPlanSheet(); },
+  quickBulk: () => { quickBulkSheet(); },
+  copyLastWeek: () => { copyLastWeekSheet(); },
+  quickFavs: () => { quickPlanSheet(); },
+  quickFav: id => {
+    const f = (S.favs || []).find(x => x.id === id); if (!f) return;
+    const preset = { ...f, start: TODAY() };
+    if (preset.end && preset.end < TODAY()) preset.end = addD(TODAY(), 13);
+    quickPlanSheet(preset, { favId: f.id });
+  },
+  bulkAdd: () => {
+    const wrap = $('#bulkRows'); if (!wrap) return;
+    const n = wrap.querySelectorAll('.bulk-row').length;
+    const defs = [{ subject: '수학', method: 'finish', qty: 4, total: 40 }, { subject: '과학', method: 'finish', qty: 4, total: 40 }, { subject: '사회', method: 'finish', qty: 4, total: 40 }, { subject: '한국사', method: 'finish', qty: 4, total: 40 }, { subject: '독서', method: 'repeat', qty: 1, total: 0 }];
+    wrap.insertAdjacentHTML('beforeend', bulkRowHtml(defs[n % defs.length]));
+    const rows = wrap.querySelectorAll('.bulk-row'); const last = rows[rows.length - 1];
+    if (last) { const inp = last.querySelector('.b-title'); if (inp) inp.focus({ preventScroll: true }); }
+  },
+  bulkDel: (id, btn) => {
+    const row = btn && btn.closest ? btn.closest('.bulk-row') : null; if (!row) return;
+    const wrap = row.parentElement;
+    if (wrap && wrap.querySelectorAll('.bulk-row').length <= 1) { toast('과목 줄은 하나 이상 있어야 해요.'); return; }
+    row.remove();
+  },
+  kidPlanToggle: () => {
+    if (!isParent()) throw new Error('이 설정은 부모님(자람교무실)만 바꿀 수 있어요.');
+    S.perms = { kidPlan: !(S.perms && S.perms.kidPlan) };
+    S.stamp = Date.now();
+    saveLocalOnly();
+    toast(S.perms.kidPlan ? '아이가 스스로 학습계획을 등록·수정할 수 있게 열었어요.' : '아이 학습계획 권한을 닫았어요.');
+    save();
+    settingsSheet();
+  },
   switch: () => roleSwitchSheet(),
   settings: () => settingsSheet(),
   syncInfo: () => syncInfoSheet(),
@@ -1956,7 +2422,9 @@ const ACTIONS = {
   print: () => doPrint(),
   courseForm: id => courseForm(id),
   courseMenu: id => courseMenuSheet(courseOf(id)),
-  copyCourse: id => courseForm(id, true),
+  copyCourse: id => copyPlanSheet(id),
+  copyCourseFull: id => courseForm(id, true),
+  copyToKids: id => copyToKidsSheet(id),
   replan: id => replanSheet(courseOf(id)),
   /* ---- 교육 목표 ---- */
   goalView: id => { UI.goalView = id === 'goal' ? 'goal' : 'course'; saveLocalOnly(); render({ keepScroll: true }); },
@@ -2025,13 +2493,16 @@ const ACTIONS = {
   toggleDone: id => {
     const t = S.tasks.find(x => x.id === id); if (!t) return;
     const wasDone = t.status === 'done';
+    UI.celebrate = '';
     if (wasDone) { undotask(t); toast(t.reviewOf ? '복습 완료를 취소했어요.' : '완료를 취소했어요.'); }
     else if (t.reviewOf) {
       completeReview(t);
+      UI.celebrate = t.id;
       toast('복습 완료로 기록했어요. 수고했어요!');
     }
     else {
       completeTask(t);
+      UI.celebrate = t.id;
       const bk = t.course ? bookOf(courseOf(t.course)?.bookId) : null;
       toast(bk && bk.status === '완독' ? `『${bk.title}』 완독! 성장기록에 남겼어요.` : '완료! 오늘도 수고했어요.');
     }
@@ -2133,12 +2604,19 @@ const ACTIONS = {
 };
 
 /* ---------- 이벤트 연결 ---------- */
+/* 아이 화면에서 부모가 허용하지 않은 학습계획 등록·수정 버튼은 눌러도 열리지 않는다 */
+const PLAN_GUARD = new Set(['courseForm', 'courseMenu', 'copyCourse', 'copyCourseFull', 'copyToKids', 'replan', 'quickPlan', 'quickBulk', 'copyLastWeek', 'quickFavs', 'quickFav', 'pause', 'archive', 'removeCourse']);
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]');
   if (!b) return;
   const a = b.dataset.a;
   if (!ACTIONS[a]) return;
   e.preventDefault();
+  if (PLAN_GUARD.has(a) && !canEditPlans()) { toast('학습계획 등록·수정은 부모님(자람교무실)이 허용한 경우에만 할 수 있어요.'); return; }
+  if (PLAN_GUARD.has(a) && !isParent()) {
+    const cid = (a === 'courseMenu' || a === 'copyCourse') ? b.dataset.id : '';
+    if (cid) { const p = courseOf(cid); if (p && p.child && p.child !== UI.studentId) { toast('다른 아이의 계획은 부모님만 고칠 수 있어요.'); return; } }
+  }
   try { ACTIONS[a](b.dataset.id || '', b, e); }
   catch (err) { toast(err.message || '처리하지 못했어요.'); }
 });
