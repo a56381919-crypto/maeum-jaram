@@ -1197,7 +1197,7 @@ function paintSync() {
 }
 function header() {
   const k = selectedKid();
-  const roleLabel = isParent() ? '자람교무실' : (k ? `${k.name} · 자람교실` : '자람교실');
+  const roleLabel = isParent() ? '자람교무실' : '자람교실';
   $('#head').innerHTML = `<div class="bar">
     <div class="brand"><img src="assets/icon-192.png" alt="마음자람홈스쿨"><span class="wordmark"><b>마음자람홈스쿨</b><small>배움으로 자라고, 나눔으로 마음을 키워요</small></span></div>
     <div class="tools">
@@ -1218,7 +1218,6 @@ function journeyTabs() {
   const cur = UI.tab;
   const tabs = [[1, '교재·목표', 'mgr-bookshelf'], [2, '시간표', 'mgr-calendar'], [3, '성장기록', 'grow-flower']];
   return `<section class="journey-bar" aria-label="배움 여정 안 메뉴">
-    <div class="journey-title"><div class="tag">배움 여정</div><p>배움으로 자라고, 나눔으로 마음을 키워요</p></div>
     <div class="journey-tabs" role="tablist">${tabs.map(([n, label, ic]) =>
       `<button type="button" role="tab" aria-selected="${cur === n}" data-a="goto" data-id="${n}" class="${cur === n ? 'on' : ''}" ${cur === n ? 'aria-current="page"' : ''}>${illusImg(ic, 'illus-xs', '')}<span>${label}</span></button>`).join('')}</div>
   </section>`;

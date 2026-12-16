@@ -235,7 +235,7 @@ with sync_playwright() as p:
     page.click('#nav button:nth-child(4)')
     page.wait_for_timeout(400)
     wt = txt(page)
-    ok("소원함 준비 화면(빈 화면 아님)", "소원함" in wt and "곧 열려요" in wt and "별 포인트" in wt and "3~4단계" in wt and "아직 실제로 쌓이지 않아요" in wt, wt[:160])
+    ok("소원함 화면(빈 화면 아님)", "소원함" in wt and "나를 위한 행복" in wt and "이웃을 위한 행복" in wt and "별 포인트" in wt and "3단계" in wt, wt[:160])
     ok("소원함 성장 단계 미리보기 일러스트", js(page, "!!document.querySelector('.wish-growth img[data-illus]') && document.querySelectorAll('.growth-road span').length === 6"))
     ws = js(page, "({ill: [...document.querySelectorAll('.wish-tiles img')].map(i => i.getAttribute('data-illus')), tiles: document.querySelectorAll('.wish-tile').length})")
     ok("소원함 준비 타일 4종(별·소원함·정원·나눔)", ws["tiles"] == 4 and "rew-star" in ws["ill"] and "share-heart" in ws["ill"], ws)
@@ -641,9 +641,10 @@ with sync_playwright() as p:
     # 자녀 선택
     page.select_option('select[data-u=homeChild]', jiu)
     page.wait_for_timeout(400)
-    sel = page.evaluate("""() => ({ hk: UI.homeChild, texts: [...document.querySelectorAll('.today-row')].map(r => r.innerText).join(' '), sub: document.querySelector('.today-head p').innerText })""")
-    only_jiu = page.evaluate("""() => [...document.querySelectorAll('.today-row .row-illus')].every(() => true) && S.tasks.filter(t => t.date === TODAY() && t.status !== 'done' && live(t) && t.child === '%s').every(t => document.querySelector('.today-list').innerText.includes(taskTitle(t))) && [...document.querySelectorAll('.today-row')].every(r => r.innerText.includes('지우') || r.innerText.includes('가족 공통'))""")
-    ok("자녀 선택 시 그 아이의 오늘 학습만 표시", sel["hk"] == jiu and "지우의 오늘 학습" in sel["sub"] and "과학 완주" in sel["texts"] and "수학 5-1 개념 (복사·수정)" in sel["texts"] and only_jiu, (sel["sub"], sel["texts"][:120], only_jiu))
+    sel = page.evaluate("""() => ({ hk: UI.homeChild, texts: [...document.querySelectorAll('.today-row')].map(r => r.innerText).join(' '), sub: (document.querySelector('select[data-u=homeChild]').selectedOptions[0] || {}).innerText || '', head: (document.querySelector('.today-head') || {}).innerText || '' })""")
+    only_jiu_info = page.evaluate("""() => { const want = S.tasks.filter(t => t.date === TODAY() && live(t) && t.child === '%s'); const rows = [...document.querySelectorAll('.today-row')]; return { n: rows.length, wn: want.length, titles: want.map(t => taskTitle(t)), rowTitles: rows.map(r => (r.querySelector('.today-kicker h3') || {}).innerText || ''), hasHamin: rows.some(r => r.innerText.includes('하민')), listOk: want.every(t => document.querySelector('.today-list').innerText.includes(taskTitle(t))) }; }""" % jiu)
+    only_jiu = only_jiu_info["n"] == only_jiu_info["wn"] and only_jiu_info["listOk"] and not only_jiu_info["hasHamin"]
+    ok("자녀 선택 시 그 아이의 오늘 학습만 표시", sel["hk"] == jiu and sel["sub"].strip() == "지우" and "과학 완주" in sel["texts"] and "수학 5-1 개념 (복사·수정)" in sel["texts"] and only_jiu, (sel["sub"], sel["texts"][:120], only_jiu_info))
     page.select_option('select[data-u=homeChild]', "")
     page.wait_for_timeout(350)
     snap(page, "stage1-today-parent-iphone")

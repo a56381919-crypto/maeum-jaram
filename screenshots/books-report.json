@@ -3,7 +3,7 @@
   {
    "name": "가족 코드 발급(회귀)",
    "ok": true,
-   "extra": "MJ-DPQ7-UMRA"
+   "extra": "MJ-TCSN-684L"
   },
   {
    "name": "부모 홈에 자람책장 바로가기",
@@ -53,12 +53,12 @@
   {
    "name": "책이 저장됨(읽는 중·계획 포함)",
    "ok": true,
-   "extra": "{'id': 'mxpyg2nfkufffx', 'title': '몽실 언니', 'child': 'mxpyfywcbk3rgn', 'status': '읽는 중', 'pages': 300, 'courseId': 'mxpyg2nf3b2ny4', 'plan': {'mode': 'goal', 'start': '2026-12-16', 'goal': '2027-01-05', 'perDay': 5, 'days': [1, 2, 3, 4, 5]}}"
+   "extra": "{'id': 'mxq5w6a2p46cmq', 'title': '몽실 언니', 'child': 'mxq5w2karaqirh', 'status': '읽는 중', 'pages': 300, 'courseId': 'mxq5w6a2zw3ziu', 'plan': {'mode': 'goal', 'start': '2026-12-16', 'goal': '2027-01-05', 'perDay': 5, 'days': [1, 2, 3, 4, 5]}}"
   },
   {
    "name": "교육과정(책 읽기)이 단일 연결로 생김",
    "ok": true,
-   "extra": "{'id': 'mxpyg2nf3b2ny4', 'title': '몽실 언니 읽기', 'subject': '독서', 'bookId': 'mxpyg2nfkufffx', 'finite': True, 'total': 300, 'initial': 0, 'tasks': 15, 'first': '2026-12-16'}"
+   "extra": "{'id': 'mxq5w6a2zw3ziu', 'title': '몽실 언니 읽기', 'subject': '독서', 'bookId': 'mxq5w6a2p46cmq', 'finite': True, 'total': 300, 'initial': 0, 'tasks': 15, 'first': '2026-12-16'}"
   },
   {
    "name": "책장 카드가 읽는 중에 보임",
@@ -118,7 +118,7 @@
   {
    "name": "완독 처리(진도 100%)",
    "ok": true,
-   "extra": "{'status': '완독', 'lastPage': 300, 'finished': True, 'courseStatus': '완료', 'notes': ['『몽실 언니』 완독'], 'ids': ['mxpyg6s0rojmue']}"
+   "extra": "{'status': '완독', 'lastPage': 300, 'finished': True, 'courseStatus': '완료', 'notes': ['『몽실 언니』 완독'], 'ids': ['mxq5waec2cxdy6']}"
   },
   {
    "name": "연결된 계획도 완료",
@@ -148,7 +148,7 @@
   {
    "name": "성장기록 화면에 완독·독후활동",
    "ok": true,
-   "extra": "배움 여정\n\n배움으로 자라고, 나눔으로 마음을 키워요\n\n교재·목표\n시간표\n성장기록\nGROWTH JOURNAL\n성장기록\n인쇄 · PDF\n+ 기록\n주간 배움 리포트\n‹ 지난주\n다음주 ›\n12월 14일 ~ 12월 20일\n하민\n1 / 1 완료\n지우\n0 / 0 완료\n배움 이야기\n+ 기록\n하민독서"
+   "extra": "교재·목표\n시간표\n성장기록\n성장기록\n인쇄 · PDF\n+ 기록\n주간 배움 리포트\n‹ 지난주\n다음주 ›\n12월 14일 ~ 12월 20일\n하민\n1 / 1 완료\n지우\n0 / 0 완료\n배움 이야기\n+ 기록\n하민독서\n『몽실 언니』 완독\n\n몽실이가 자라는 동안 마음이 많이 자랐어요.\n\n2026-12"
   },
   {
    "name": "가족 공용 책 등록",
@@ -183,7 +183,7 @@
   {
    "name": "표지 사진이 mj_photos 참조로 저장됨",
    "ok": true,
-   "extra": "p:mxpygb3ich"
+   "extra": "p:mxq5wepo8w"
   },
   {
    "name": "책장에 올린 표지가 보임",
@@ -253,7 +253,7 @@
   {
    "name": "아이 홈에 책 읽기 학습",
    "ok": true,
-   "extra": "자람교실 · 12월 16일 (수)\n하민의 오늘\n+ 개인 학습\n자녀\n하민\n지우\n오늘의 학습\n12월 16일 (수) · 하민\n1/3 완료\n독서\n오늘\n10쪽\n정글북 읽기\n독서\n⋯\n수학\n오늘\n4쪽\n교재 0/60쪽\n초등 수학 4-2\n수학\n⋯\n독서\n오늘\n20쪽\n교재 40/300쪽\n몽실 언니 읽기\n독서 · 25분\n채점 요청하기\n✓\n완료\n⋯\n자람책장\n\n책과 함께 자라는 나"
+   "extra": "자람교실 · 12월 16일 (수)\n하민의 오늘\n자녀\n하민\n지우\n오늘의 학습\n+ 개인 학습\n1/3 완료\n독서\n·\n정글북 읽기\n10쪽\n⋯\n수학\n·\n초등 수학 4-2\n4쪽\n교재 0/60쪽\n⋯\n독서\n·\n몽실 언니 읽기\n20쪽\n교재 40/300쪽\n25분\n채점 요청하기\n✓\n완료\n⋯\n자람책장\n\n책과 함께 자라는 나의 세상\n\n0권\n읽을 예정\n1권\n읽는 중\n1권\n완독\n지금"
   },
   {
    "name": "아이 책장에 자기 책 + 가족 공용",
@@ -288,7 +288,7 @@
   {
    "name": "아이패드 책장 가로 넘침 0",
    "ok": true,
-   "extra": "{'overflow': 0, 'cards': 2, 'rows': 5}"
+   "extra": "{'overflow': 0, 'cards': 2, 'rows': 4}"
   },
   {
    "name": "아이폰 가로 넘침 0",
@@ -326,10 +326,10 @@
   "ipad_shelf": {
    "overflow": 0,
    "cards": 2,
-   "rows": 5
+   "rows": 4
   }
  },
- "family": "MJ-DPQ7-UMRA",
+ "family": "MJ-TCSN-684L",
  "searches": [
   "몽실언니",
   "9788936401092",

@@ -116,7 +116,7 @@ with sync_playwright() as p:
     page.click('#nav button:nth-child(4)')
     page.wait_for_timeout(350)
     wt = page.inner_text("#main")
-    ok("배포본 소원함 준비 화면", "소원함" in wt and "곧 열려요" in wt and "3단계" in wt, wt[:120])
+    ok("배포본 소원함 화면", "소원함" in wt and "나를 위한 행복" in wt and "이웃을 위한 행복" in wt and "3단계" in wt, wt[:120])
     snap(page, "deploy-stage1-wish-iphone")
     page.click('#nav button:nth-child(1)')
     page.wait_for_timeout(350)
@@ -169,8 +169,8 @@ with sync_playwright() as p:
     kd = page.evaluate("""() => { const rows = [...document.querySelectorAll('.study-row')];
         return { n: rows.length, illus: rows.every(r => r.querySelector('.study-illus img')), amt: !!document.querySelector('.study-amount b'),
                  tick: rows[0] ? Math.round(rows[0].querySelector('.tick').getBoundingClientRect().width) : 0,
-                 point: (document.querySelector('.badge-soon') || {}).innerText || '', count: (document.querySelector('.study-count') || {}).innerText || '' }; }""")
-    ok("배포본 아이 오늘의 배움 카드(과목 일러스트·분량 강조)", kd["n"] > 0 and kd["illus"] and kd["amt"] and kd["tick"] >= 34 and "별 포인트" in kd["point"], kd)
+                 personal: !!document.querySelector('.study-top [data-a=personalForm]'), count: (document.querySelector('.study-count') || {}).innerText || '' }; }""")
+    ok("배포본 아이 오늘의 학습 카드(과목 일러스트·분량 강조·제목 옆 개인 학습)", kd["n"] > 0 and kd["illus"] and kd["amt"] and kd["tick"] >= 34 and kd["personal"], kd)
     snap(page, "deploy-stage1-today-kid-iphone")
     page.evaluate("document.querySelector('.study-row .tick').scrollIntoView({block:'center'})")
     page.wait_for_timeout(150)
