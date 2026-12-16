@@ -112,7 +112,7 @@ with sync_playwright() as p:
     d = page.evaluate("""() => ({ h1: (document.querySelector('#main h1') || {}).innerText, icons: [...document.querySelectorAll('.pj-stop img')].map(i => i.getAttribute('data-illus')),
         ms: document.querySelectorAll('.pj-ms').length, text: document.getElementById('main').innerText })""")
     ok("배포본 성장 여정 5단계(씨앗→열매)", d["icons"] == ["grow-seed", "grow-sprout", "grow-leaf", "grow-bud", "grow-fruit"], d["icons"])
-    ok("배포본 중간 목표 자동 4개·별 포인트 안내", d["ms"] == 4 and "3단계에서 별 포인트" in d["text"], d["ms"])
+    ok("배포본 중간 목표 자동 4개·별 포인트 안내", d["ms"] == 4 and "별 포인트" in d["text"], d["ms"])
     snap(page, "deploy-stage2-journey-iphone")
     page.evaluate("window.scrollTo(0, 760)"); page.wait_for_timeout(250)
     snap(page, "deploy-stage2-journey-path-iphone")
@@ -155,7 +155,7 @@ with sync_playwright() as p:
             mv: !document.querySelector('.study-row .mv') || document.querySelector('.study-row .mv').offsetParent === null,
             text: document.getElementById('main').innerText }; }""")
     ok("배포본 아이 화면 큰 체크(44px+)·큰 일러스트·순서 버튼 숨김", kid["tick"] >= 44 and kid["illus"] >= 46 and kid["mv"], kid)
-    ok("배포본 아이 화면에 개발 단계 안내 없음", all(x not in kid["text"] for x in ["3단계", "준비 중", "별 포인트"]), kid["text"][:160])
+    ok("배포본 아이 화면에 개발 단계 안내 없음", all(x not in kid["text"] for x in ["3단계", "준비 중"]), kid["text"][:160])
     snap(page, "deploy-stage2-today-kid-iphone")
     page.evaluate("UI.role='parent'; UI.device='parent'; UI.tab=1; render({keepScroll:false})")
     page.wait_for_timeout(400)

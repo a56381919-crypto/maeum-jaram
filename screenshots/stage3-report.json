@@ -1,0 +1,449 @@
+{
+ "step": [
+  {
+   "name": "3단계 별 포인트·소원함 코드 반영",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "기본 보상 예시 5종 코드",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "가족·아이 2명 생성",
+   "ok": true,
+   "extra": "['mxq7c7f25arhmh', 'mxq7c7f2bz5bks']"
+  },
+  {
+   "name": "포인트 기본 설정: 켜짐 + 지급량 5/10/20/30/50/100 + 기본 보상 5종",
+   "ok": true,
+   "extra": "['좋아하는 간식', '가족 영화의 날', '갖고 싶은 책', '원하는 놀이 활동', '가족 나들이']"
+  },
+  {
+   "name": "교재 3개 등록(하민 2·지우 1)",
+   "ok": true,
+   "extra": "{'수학 5-1 개념': 'mxq7c8r55uggex', '국어 독해 기본': 'mxq7c9nfb3nopq', '영어 단어': 'mxq7cajp0j4kak'}"
+  },
+  {
+   "name": "특별 보상 저장",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "교재마다 오늘 포함 4일 학습 생성",
+   "ok": true,
+   "extra": "(4, 4, 4)"
+  },
+  {
+   "name": "학습 1개 완료 → 별 5개 + 25% 도달 → 별 20개 적립(합 25)",
+   "ok": true,
+   "extra": "{'earned': 25, 'bal': 25, 'awards': [{'key': 'task:mxq7c8r5zirt5i', 'kind': 'task', 'amount': 5, 'active': 1}, {'key': 'proj:mxq7c8r55uggex:25:mxq7c7f25arhmh', 'kind': 'proj', 'amount': 20, 'active': 1}], 'toast': '완료! 오늘도 수고했어요. 별 25개를 받았어요.'}"
+  },
+  {
+   "name": "완료 알림에 받은 별 안내",
+   "ok": true,
+   "extra": "완료! 오늘도 수고했어요. 별 25개를 받았어요."
+  },
+  {
+   "name": "여정 상세: 도착 지점 별 4곳 + 25% 한 곳 '20개 받음' + 별 획득 표시",
+   "ok": true,
+   "extra": "['★ 20개 받음', '★ 30개', '★ 50개', '★ 100개']"
+  },
+  {
+   "name": "여정 상세에 별 포인트 안내(3단계 문구 없음)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "완료 취소: 학습 별만 회수(25→20), 프로젝트 25% 보상은 유지·음수 없음",
+   "ok": true,
+   "extra": "{'earned': 20, 'bal': 20, 'task': 0, 'proj': 1, 'negative': False}"
+  },
+  {
+   "name": "재완료해도 중복 지급 없음(같은 학습·25% 기록 각 1개, 합 25)",
+   "ok": true,
+   "extra": "{'earned': 25, 'taskRecs': 1, 'proj25Recs': 1}"
+  },
+  {
+   "name": "이미 완료한 학습을 다시 완료 처리해도 중복 지급 없음",
+   "ok": true,
+   "extra": "25"
+  },
+  {
+   "name": "오늘의 학습 모두 완료 → 보너스 별 10개 + 국어 25% 20개(합 60)",
+   "ok": true,
+   "extra": "{'earned': 60, 'today': {'id': 'mxq7cddpbamaox', 'key': 'today:mxq7c7f25arhmh:2026-12-16', 'child': 'mxq7c7f25arhmh', 'kind': 'today', 'band': 0, 'amount': 10, 'title': '오늘의 학습 모두 완료', 'date': '2026-12-16', 'refId': '', 'active': 1, 'u': 1797429882301}, 'task2': {'id': 'mxq7cddpvwar5u', 'key': 'task:mxq7c9nf02pk98', 'child': 'mxq7c7f25arhmh', 'kind': 'task', 'band': 0, 'amount': 5, 'title': '국어 독해"
+  },
+  {
+   "name": "오늘 모두 완료 조건이 깨지면 학습 별 + 보너스만 회수(60→45, 프로젝트 25% 유지)",
+   "ok": true,
+   "extra": "{'earned': 45, 'todayActive': 0, 'korTask': 0}"
+  },
+  {
+   "name": "다시 모두 완료해도 같은 날짜 보너스·학습 기록 재사용(중복 없음, 60)",
+   "ok": true,
+   "extra": "{'earned': 60, 'todayRecs': 1, 'taskRecs': 1}"
+  },
+  {
+   "name": "프로젝트 50% 달성 → 별 30개 적립",
+   "ok": true,
+   "extra": "{'earned': 95, 'rec': 1, 'amt': 30}"
+  },
+  {
+   "name": "프로젝트 75% 달성 → 별 50개 적립",
+   "ok": true,
+   "extra": "{'earned': 150, 'rec': 1, 'amt': 50}"
+  },
+  {
+   "name": "프로젝트 완주(100%) → 별 100개 적립·교재 완료",
+   "ok": true,
+   "extra": "{'earned': 255, 'rec': 1, 'amt': 100, 'status': '완료', 'pct': 100}"
+  },
+  {
+   "name": "진도가 75%로 내려가도 완주 보상은 유지(학습 별만 회수)",
+   "ok": true,
+   "extra": "{'earned': 250, 'pct': 75, 'p100': 1, 'task4': 0}"
+  },
+  {
+   "name": "다시 100%로 올라와도 받은 구간 재지급 없음(255 유지·기록 각 1개)",
+   "ok": true,
+   "extra": "{'earned': 255, 'rec100': 1, 'rec25': 1}"
+  },
+  {
+   "name": "여정 상세: 네 지점 모두 '받음' 표시·별 획득 표시 4개",
+   "ok": true,
+   "extra": "['★ 20개 받음', '★ 30개 받음', '★ 50개 받음', '★ 100개 받음']"
+  },
+  {
+   "name": "완주 상자: 완주했어요 + 완주 별 100개 받았어요 + 특별 보상 열림",
+   "ok": true,
+   "extra": "완주했어요!\n완주 보상 · 가족 영화관 나들이 · 열렸어요\n★ 완주 별 100개 · 받았어요"
+  },
+  {
+   "name": "배움 여정 목록 카드에 모은 별 표시(프로젝트에서 받은 200개)",
+   "ok": true,
+   "extra": "하민수학가정완료\n수학 5-1 개념\n8\n/ 8쪽\n100%\n꽃과 열매\n\n끝까지 걸었어요\n\n특별 보상 · 가족 영화관 나들이\n\n모은 별 200개\n\n페이지형 · 하루 분량 기준\n\n성장 여정\n관리"
+  },
+  {
+   "name": "지우는 아직 0개(하민과 독립)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "지우 학습 완료 → 지우는 자기 몫(5+25% 20+오늘 모두 10=35)만, 하민 255 그대로(자녀별 독립)",
+   "ok": true,
+   "extra": "{'jiu': 35, 'hamin': 255, 'jToday': True, 'hToday': True}"
+  },
+  {
+   "name": "부모 오늘 화면: 아이별 보유 별 포인트 각각 표시·순위 문구 없음",
+   "ok": true,
+   "extra": "(['하민 255', '지우 35'], [['하민', 255], ['지우', 35]])"
+  },
+  {
+   "name": "아이 오늘 화면: 보유 별 포인트 띠 + 학습 카드 별 표시(3단계 안내 없음)",
+   "ok": true,
+   "extra": "보유 별 포인트\n255개\n소원함 ›"
+  },
+  {
+   "name": "오늘 학습 모두 마침 안내 표시",
+   "ok": true,
+   "extra": "오늘 학습을 모두 마쳤어요! 보너스 별 10개를 받았어요."
+  },
+  {
+   "name": "설정에 별 포인트 영역(사용 토글·지급량 고치기·기본값 안내)",
+   "ok": true,
+   "extra": "설정\n✕\n\n마음자람홈스쿨\n\n학교 이름·학기\n+ 아이\n+ 휴일·방학\n가족 코드 · 기기 연결\nMJ-BQKP-YP5E\n\n동기화됨 · 오후 11:04\n\n공유\n지금 동기화\n아이\n하민\n고치기\n지우\n고치기\n아이 학습계획 권한\n"
+  },
+  {
+   "name": "별 포인트 끄기 → pointsEnabled=false, 잔액 기록은 유지",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "꺼진 부모 오늘 화면: 별 포인트 UI 숨김",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "꺼진 소원함(부모): 별 지갑·보상 카드·신청 관리 숨김, 2열 카드 틀 유지",
+   "ok": true,
+   "extra": "{'wallet': False, 'items': 0, 'reqs': False, 'groups': 2, 'tiles': 4, 'text': '소원함\\n나를 위한 행복\\n\\n모은 별로 소원을 이루어요.\\n\\n별 포인트\\n\\n학습을 마치면 차곡차곡\\n\\n소원함\\n\\n이루고 싶은 소원을 담아요\\n\\n별 포인트를 켜면 소원을 신청할 수 있어요. 설정 → 별 포인트에서 켤 수 있어요.\\n\\n이웃을 위한 행복\\n\\n나의 별로 사랑을 나눠요.\\n\\n나눔의 정원\\n\\n마음을 꽃과 열매로 피워요\\n\\n따뜻한 나눔\\n\\n기부 · 따뜻한 식사 · 책 선물\\n\\n이웃을 위한 나눔은 다음 단계에서 열려요.\\n\\n나의 배움 열매\\n새싹\\n새싹\\n\\n아이들의 완료한 학습 6개 · 어린잎까지 14개 남았어요\\n\\n씨앗\\n새싹\\n어린잎\\"
+  },
+  {
+   "name": "꺼진 아이 오늘 화면: 별 띠·별 표시 숨김(문구 없음)",
+   "ok": true,
+   "extra": "False"
+  },
+  {
+   "name": "꺼져 있는 동안 완료한 학습에는 별을 주지 않음",
+   "ok": true,
+   "extra": "{'earned': 35, 'rec': 0}"
+  },
+  {
+   "name": "다시 켜면 오늘 완료한 학습의 별도 함께 챙김(+5)",
+   "ok": true,
+   "extra": "{'on': True, 'earned': 40, 'rec': 1, 'bal': 40}"
+  },
+  {
+   "name": "다시 켜면 아이 오늘 화면에 별 띠가 돌아옴",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "지급량 양식: 기본값 6칸 표시",
+   "ok": true,
+   "extra": "{'v': {'task': '5', 'allToday': '10', 'p25': '20', 'p50': '30', 'p75': '50', 'p100': '100'}}"
+  },
+  {
+   "name": "지급량에 음수는 거절",
+   "ok": true,
+   "extra": "지급량은 0~9999 사이 숫자로 적어 주세요."
+  },
+  {
+   "name": "지급량 수정 저장(7/12/22/32/52/102)",
+   "ok": true,
+   "extra": "{'task': 7, 'allToday': 12, 'p25': 22, 'p50': 32, 'p75': 52, 'p100': 102}"
+  },
+  {
+   "name": "이미 받은 별은 지급량을 바꿔도 그대로(255)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "새 지급량 적용: 새로 완료한 학습은 별 7개",
+   "ok": true,
+   "extra": "{'amt': 7, 'earned': 47}"
+  },
+  {
+   "name": "부모 소원함: 기본 보상 5장 + 고치기/지우기/보상 추가 버튼, 신청 버튼은 없음",
+   "ok": true,
+   "extra": "{'items': 5, 'titles': ['좋아하는 간식', '가족 영화의 날', '원하는 놀이 활동', '갖고 싶은 책', '가족 나들이'], 'costs': ['10 개', '30 개', '30 개', '40 개', '80 개'], 'wallet': '아이들의 보유 별 포인트\\n\\n학습과 배움 여정으로 모은 별이에요. 아이마다 따로 쌓여요.\\n\\n하민\\n255개\\n지우\\n47개\\n적립 내역 16건', 'editBtns': 5, 'delBtns': 5, 'addBtn': True, 'askBtns': 0, 'groups': 2}"
+  },
+  {
+   "name": "부모 소원함: 아이별 보유 별 포인트 카드 표시(하민 255, 지우)",
+   "ok": true,
+   "extra": "아이들의 보유 별 포인트\n\n학습과 배움 여정으로 모은 별이에요. 아이마다 따로 쌓여요.\n\n하민\n255개\n지우\n47개\n적립 내역 16건"
+  },
+  {
+   "name": "부모 보상 양식: 아이콘 6종 + 이름·별 포인트",
+   "ok": true,
+   "extra": "{'icons': 6, 'title': True}"
+  },
+  {
+   "name": "부모 보상 추가",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "부모 보상 수정(이름·별 포인트·아이콘)",
+   "ok": true,
+   "extra": "{'t': '테마파크 나들이', 'c': 35, 'i': 'rew-crown'}"
+  },
+  {
+   "name": "부모 보상 삭제(지운 보상은 목록에서 빠지고 나머지 유지)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "아이 소원함: 보유 별·보상 카드·신청 버튼만 있고 편집 버튼은 없음",
+   "ok": true,
+   "extra": "{'wallet': '하민의 보유 별 포인트\\n255개\\n\\n학습과 배움 여정으로 모은 별이에요.\\n\\n적립 내역 11건', 'items': 6, 'edit': 0, 'ask': 6, 'disabled': 0, 'mine': True, 'balance': '255개'}"
+  },
+  {
+   "name": "아이 소원함: 지금 잔액으로 모두 신청 가능(비활성 없음)",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "아이 화면에 개발 단계 안내 없음(소원함)",
+   "ok": true,
+   "extra": "소원함\n하민의 보유 별 포인트\n255개\n\n학습과 배움 여정으로 모은 별이에요.\n\n적립 내역 11건\n내 소원 신청\n\n아직 신청한 소원이 없어요. 모은 별로 원하는 소원을 신청해 보세요.\n\n나를 위한 행복\n\n모은 별로 "
+  },
+  {
+   "name": "소원 신청 양식: 필요한 별·쓸 수 있는 별 안내 + 메모",
+   "ok": true,
+   "extra": "소원 신청\n✕\n\n하민 · 좋아하는 간식\n\n좋아하는 간식\n\n필요한 별 10개 · 지금 쓸 수 있는 별 255개\n\n부모님께 남길 말 (선택)\n\n신청하면 부모님 승인을 기다려요. 승인되면 별 10개가 차감되고, 반려하거나"
+  },
+  {
+   "name": "소원 신청 → 승인 대기 등록(신청 시 차감 없음, 10개 홀드)",
+   "ok": true,
+   "extra": "{'status': 'pending', 'charged': 0, 'cost': 10, 'child': 'mxq7c7f25arhmh', 'note': '가족이랑 같이 먹고 싶어요', 'bal': 255, 'avail': 245, 'pend': 10, 'earned': 255}"
+  },
+  {
+   "name": "아이 소원함에 내 신청(승인 대기·신청 취소) 표시",
+   "ok": true,
+   "extra": "승인 대기"
+  },
+  {
+   "name": "같은 소원 중복 신청 차단",
+   "ok": true,
+   "extra": "같은 소원은 이미 신청해서 부모님 결정을 기다리고 있어요."
+  },
+  {
+   "name": "잔액보다 큰 보상은 신청 버튼 비활성 + 부족한 별 안내",
+   "ok": true,
+   "extra": "{'disabled': True, 'need': '자전거\\n9000\\n개\\n소원 신청\\n별 8953개 더 모으면 돼요', 'note': '별 8953개 더 모으면 돼요'}"
+  },
+  {
+   "name": "잔액 초과 소원은 로직에서도 거절(신청 기록 없음)",
+   "ok": true,
+   "extra": "{'err': '쓸 수 있는 별이 8953개 부족해요.', 'added': 0}"
+  },
+  {
+   "name": "아이 신청 취소 → 대기 해제·별 그대로(홀드 없음)",
+   "ok": true,
+   "extra": "{'status': 'canceled', 'charged': 0, 'bal': 255, 'avail': 255, 'pend': 0}"
+  },
+  {
+   "name": "취소 뒤 같은 소원 다시 신청 가능(대기 1건)",
+   "ok": true,
+   "extra": "mxq7cvbjopi8ui"
+  },
+  {
+   "name": "아이 권한 차단: 보상 편집·승인·반려·완료·포인트 설정·토글 모두 막힘(상태 불변)",
+   "ok": true,
+   "extra": "{'same': True, 'reqStatus': 'pending', 'reqCharged': 0, 'toast': '별 포인트 지급량은 부모님(자람교무실)만 바꿀 수 있어요.', 'sheetOpen': False}"
+  },
+  {
+   "name": "부모 오늘 화면: 승인 기다리는 소원 카드 + 승인·반려 버튼",
+   "ok": true,
+   "extra": "자람교무실 · 12월 16일 (수)\n오늘도 자라는 아이들\n오늘의 학습\n자녀 선택\n전체 아이\n하민\n지우\n하민\n255\n지우\n47\n5/5\n완료\n채점 대기\n0\n확인 요청\n0\n남은 학습\n0\n🌱\n하민\n2/2\n🌱\n지우\n3/3\n소"
+  },
+  {
+   "name": "부모 소원함: 소원 신청 관리에 승인 대기 표시",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "부모 승인 → 승인 완료·확정 차감(255→245)·대기 해제",
+   "ok": true,
+   "extra": "{'status': 'approved', 'charged': 1, 'bal': 245, 'avail': 245, 'pend': 0, 'earned': 255, 'spent': 10, 'decided': True, 'toast': '소원을 승인했어요. 별 10개를 썼어요.'}"
+  },
+  {
+   "name": "승인한 소원에 '보상 완료' 버튼 표시",
+   "ok": true,
+   "extra": "[{'t': '', 'done': True}, {'t': '', 'done': False}]"
+  },
+  {
+   "name": "보상 완료 기록 → status done·완료 시각·잔액 유지",
+   "ok": true,
+   "extra": "{'status': 'done', 'doneAt': True, 'charged': 1, 'bal': 245}"
+  },
+  {
+   "name": "두 번째 소원 신청 → 40개 홀드(잔액 245·쓸 수 있는 별 205)",
+   "ok": true,
+   "extra": "{'avail': 205, 'pend': 40, 'bal': 245}"
+  },
+  {
+   "name": "반려 양식: 사유 메모 + 별 반환 안내",
+   "ok": true,
+   "extra": "소원 반려하기\n✕\n\n하민 · 갖고 싶은 책 · 별 40개\n\n사유 메모 (선택)\n\n반려하면 신청에 묶여 있던 별은 그대로 아이가 쓸 수 있어요.\n\n취소\n반려하기"
+  },
+  {
+   "name": "반려 처리 + 사유 메모 저장 + 홀드 해제(별 그대로 245·쓸 수 있는 별 245)",
+   "ok": true,
+   "extra": "{'status': 'rejected', 'memo': '이번 달은 다음에 사자', 'charged': 0, 'bal': 245, 'avail': 245, 'pend': 0, 'text': '소원함\\n아이들의 보유 별 포인트\\n\\n학습과 배움 여정으로 모은 별이에요. 아이마다 따로 쌓여요.\\n\\n하민\\n245개\\n지우\\n47개\\n적립 내역 17건\\n소원 신청 관리\\n\\n승인을 기다리는 소원 신청이 없어요.\\n\\n지난 소원 신청 3건\\n나를 위한 행복\\n\\n모은 별로 소원을 이루어요.\\n\\n좋아하는 간식\\n10\\n개\\n고치기\\n지우기\\n가족 영화의 날\\n30\\n개\\n고치기\\n지우기\\n원하는 놀이 활동\\n30\\n개\\n고치기\\n지우기\\n테마파크 나들이\\n35\\n개\\n고치기\\n지우기\\n갖고 싶은 책\\n40\\n개\\n"
+  },
+  {
+   "name": "부모 소원함 지난 신청 로그에 반려·사유 표시",
+   "ok": true,
+   "extra": "소원함\n아이들의 보유 별 포인트\n\n학습과 배움 여정으로 모은 별이에요. 아이마다 따로 쌓여요.\n\n하민\n245개\n지우\n47개\n적립 내역 17건\n소원 신청 관리\n\n승인을 기다리는 소원 신청이 없어요.\n\n지난 소원 신청 "
+  },
+  {
+   "name": "이미 처리한 소원은 다시 승인·반려되지 않음",
+   "ok": true,
+   "extra": "{'status': 'done', 'same': True}"
+  },
+  {
+   "name": "아이 소원함 적립 내역: 학습 완료·오늘 모두 완료·배움 여정·소원 사용 표시",
+   "ok": true,
+   "extra": "['좋아하는 간식 소원 사용 · 12월 16일 -10', '수학 5-1 개념 학습 완료 · 12월 16일 +5', '수학 5-1 개념 · 100% 꽃과 열매 배움 여정 100% · 12월 16일 +100', '수학 5-1 개념 학습 완료 · 12월 16일 +5']"
+  },
+  {
+   "name": "잔액 전부 사용 승인 → 잔액 0",
+   "ok": true,
+   "extra": "{'bal': 0, 'spent': 255, 'earned': 255}"
+  },
+  {
+   "name": "쓴 별보다 받은 별이 적어져도 잔액은 0 아래로 내려가지 않음(음수 방어)",
+   "ok": true,
+   "extra": "{'bal': 0, 'raw': -5, 'earned': 250, 'spent': 255, 'anyNeg': False}"
+  },
+  {
+   "name": "기기 병합에도 별 포인트 지급 기록·보상·설정 유지",
+   "ok": true,
+   "extra": "{'awards': True, 'wishes': True, 'cfg': {'task': 7, 'allToday': 12, 'p25': 22, 'p50': 32, 'p75': 52, 'p100': 102}, 'on': True, 'reqs': 4}"
+  },
+  {
+   "name": "아이폰 375 가로 넘침 0(부모·여정·상세·소원함·아이·폼)",
+   "ok": true,
+   "extra": "{'parent_home': 0, 'journey': 0, 'detail': 0, 'detail2': 0, 'wish_parent': 0, 'wish_form_sheet': 0, 'wish_edit_sheet': 0, 'settings_sheet': 0, 'cfg_sheet': 0, 'kid_home': 0, 'wish_kid': 0, 'wish_ask_sheet': 0}"
+  },
+  {
+   "name": "모든 화면에서 깨진 이미지 0",
+   "ok": true,
+   "extra": "{'parent_home': [], 'kid_home': [], 'wish_parent': [], 'wish_kid': [], 'journey_detail': [], 'journey_list': []}"
+  },
+  {
+   "name": "아이패드 768 가로 넘침 0(부모·여정 상세·소원함·아이)",
+   "ok": true,
+   "extra": "{'parent_home': 0, 'detail': 0, 'wish_parent': 0, 'wish_kid': 0, 'kid_home': 0}"
+  },
+  {
+   "name": "예전 데이터: 별 포인트 기본 켜짐·기본 보상 5종·내역 비어 있음·기존 학습 유지",
+   "ok": true,
+   "extra": "{'on': True, 'cfg': {'task': 5, 'allToday': 10, 'p25': 20, 'p50': 30, 'p75': 50, 'p100': 100}, 'awards': 0, 'reqs': 0, 'wishes': 5, 'bal': 0, 'tasks': 1, 'courses': 1, 'seed': True}"
+  },
+  {
+   "name": "예전 데이터 부모 오늘 화면에 아이 별 포인트 표시",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "예전 데이터 아이 오늘 화면에 별 포인트 띠 표시",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "예전 데이터 소원함에 기본 보상 5종 표시",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "예전 데이터 화면 오류 없음",
+   "ok": true,
+   "extra": "[]"
+  }
+ ],
+ "console": [],
+ "page_errors": [],
+ "shots": [
+  "screenshots/stage3qa-journey-points-iphone.png",
+  "screenshots/stage3qa-journey-complete-iphone.png",
+  "screenshots/stage3qa-journey-list-iphone.png",
+  "screenshots/stage3qa-today-parent-iphone.png",
+  "screenshots/stage3qa-today-kid-iphone.png",
+  "screenshots/stage3qa-settings-points-iphone.png",
+  "screenshots/stage3qa-wish-parent-iphone.png",
+  "screenshots/stage3qa-wish-form-iphone.png",
+  "screenshots/stage3qa-wish-kid-iphone.png",
+  "screenshots/stage3qa-wish-ask-sheet-iphone.png",
+  "screenshots/stage3qa-today-parent-wish-iphone.png",
+  "screenshots/stage3qa-wish-parent-pending-iphone.png",
+  "screenshots/stage3qa-wish-reject-sheet-iphone.png",
+  "screenshots/stage3qa-wish-kid-log-iphone.png",
+  "screenshots/stage3qa-today-parent-ipad.png",
+  "screenshots/stage3qa-journey-ipad.png",
+  "screenshots/stage3qa-wish-parent-ipad.png",
+  "screenshots/stage3qa-wish-kid-ipad.png",
+  "screenshots/stage3qa-today-kid-ipad.png"
+ ],
+ "measures": {},
+ "console_errors": [],
+ "summary": {
+  "pass": 83,
+  "fail": 0,
+  "page_errors": []
+ }
+}

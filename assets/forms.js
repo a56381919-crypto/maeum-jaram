@@ -261,6 +261,7 @@ FORMS.task = f => runForm(f, async (fd) => {
 
 FORMS.record = f => runForm(f, async (fd) => {
   const t = S.tasks.find(x => x.id === f.dataset.id); need(t, '학습을 찾지 못했어요.');
+  const wasDone = t.status === 'done';
   const p = courseOf(t.course), unit = typeUnit(p);
   const planned = Number(t.qty) || 0;
   const max = (p && p.finite) ? Math.min(10000, (Number(p.total) || 0) - doneQty(p) + (Number(t.actual) || 0)) : 10000;
@@ -282,6 +283,7 @@ FORMS.record = f => runForm(f, async (fd) => {
     if (p.finite) p.status = doneQty(p) >= p.total ? '완료' : (p.status === '완료' ? '진행 중' : p.status);
   }
   const bk = syncBookFromCourse(p);
+  syncPointsForTask(t, wasDone);
   toast(bk && bk.status === '완독' ? `『${bk.title}』 완독! 성장기록에 남겼어요.` : n || status === 'done' ? '오늘의 배움을 기록했어요. 수고했어요!' : '미완료로 되돌렸어요.');
   save();
 });
@@ -1699,9 +1701,118 @@ function rewardFormSheet(id) {
     `<p class="muted" style="font-size:13px">${E(p.title)} · ${E(kidName(p.child))}</p>` +
     `<fieldset><legend>보상 아이콘</legend><div class="reward-picks">${REWARD_ICONS.map(([k, n]) => `<label><input type="radio" name="icon" value="${E(k)}"${(rw ? rw.icon : 'rew-gift') === k ? ' checked' : ''}><span>${illusImg(k, 'illus-sm', n)}<small>${E(n)}</small></span></label>`).join('')}</div></fieldset>` +
     fld('보상 내용', 'text', rw ? rw.text : '', 'text', 'maxlength="80" placeholder="예: 가족 영화관 나들이, 원하는 책 한 권"') +
-    `<p class="note">보상 문구는 이 배움 여정과 아이 화면에 보여요. 별 포인트 적립·소원함 교환은 3단계에서 이어져요. 내용을 비우고 저장하면 보상을 지워요.</p>`,
+    `<p class="note">보상 문구는 이 배움 여정과 아이 화면에 보여요. 완주(100%)하면 특별 보상이 열려요. 내용을 비우고 저장하면 보상을 지워요.</p>`,
     '저장', 'reward', { onMount: d => { d.querySelector('form').dataset.id = id; } });
 }
+
+/* ---------- 3단계: 별 포인트 설정 · 소원함 보상 · 소원 신청 ---------- */
+function pointCfgSheet() {
+  if (!isParent()) throw new Error('별 포인트 지급량은 부모님(자람교무실)만 바꿀 수 있어요.');
+  const c = pointCfg();
+  formSheet('별 포인트 지급량',
+    `<p class="muted" style="font-size:13px">학습과 배움 여정을 마쳤을 때 주는 별의 양이에요. 0을 넣으면 그 항목은 주지 않아요. 이미 받은 별은 그대로 남고, 바꾼 지급량은 다음에 받는 별부터 적용돼요.</p>` +
+    `<div class="cols">${fld('학습 1개 완료', 'task', c.task, 'number', 'min="0" max="9999" step="1" required')}${fld('오늘 모두 완료 보너스', 'allToday', c.allToday, 'number', 'min="0" max="9999" step="1" required')}</div>` +
+    `<div class="cols">${fld('프로젝트 25% 달성', 'p25', c.p25, 'number', 'min="0" max="9999" step="1" required')}${fld('프로젝트 50% 달성', 'p50', c.p50, 'number', 'min="0" max="9999" step="1" required')}</div>` +
+    `<div class="cols">${fld('프로젝트 75% 달성', 'p75', c.p75, 'number', 'min="0" max="9999" step="1" required')}${fld('프로젝트 완주(100%)', 'p100', c.p100, 'number', 'min="0" max="9999" step="1" required')}</div>` +
+    `<p class="note">기본값: 학습 5 · 모두 완료 10 · 25% 20 · 50% 30 · 75% 50 · 완주 100</p>`,
+    '저장', 'pointCfg');
+}
+FORMS.pointCfg = f => runForm(f, async (fd) => {
+  if (!isParent()) throw new Error('별 포인트 지급량은 부모님(자람교무실)만 바꿀 수 있어요.');
+  const cfg = {};
+  POINT_KEYS.forEach(k => {
+    const raw = val(fd, k);
+    const n = Math.round(Number(raw));
+    need(raw !== '' && Number.isFinite(n) && n >= 0 && n <= 9999, '지급량은 0~9999 사이 숫자로 적어 주세요.');
+    cfg[k] = n;
+  });
+  S.pointCfg = cfg;
+  S.stamp = Date.now();
+  toast('별 포인트 지급량을 저장했어요.');
+  save();
+});
+function wishFormSheet(id) {
+  if (!isParent()) throw new Error('보상 항목은 부모님(자람교무실)만 정할 수 있어요.');
+  const old = id ? (S.wishes || []).find(w => w.id === id) : null;
+  const w = old || { title: '', cost: 20, icon: 'rew-gift' };
+  formSheet(old ? '보상 고치기' : '보상 더하기',
+    `<fieldset><legend>보상 아이콘</legend><div class="reward-picks">${REWARD_ICONS.map(([k, n]) => `<label><input type="radio" name="icon" value="${E(k)}"${w.icon === k ? ' checked' : ''}><span>${illusImg(k, 'illus-sm', n)}<small>${E(n)}</small></span></label>`).join('')}</div></fieldset>` +
+    fld('보상 이름', 'title', w.title, 'text', 'maxlength="40" required placeholder="예: 가족 영화의 날"') +
+    fld('필요한 별 포인트', 'cost', w.cost, 'number', 'min="1" max="9999" step="1" required') +
+    `<p class="note">아이 화면 소원함에 이 보상이 보여요. 아이가 신청하면 부모님(자람교무실)이 승인한 뒤 별 포인트가 차감돼요.</p>` +
+    (old ? `<div class="dialog-foot" style="justify-content:flex-start"><button type="button" class="danger sm" data-a="wishDelete" data-id="${E(old.id)}">이 보상 지우기</button></div>` : ''),
+    old ? '저장' : '보상 추가', 'wish', { onMount: d => { if (old) d.querySelector('form').dataset.id = old.id; } });
+}
+FORMS.wish = f => runForm(f, async (fd) => {
+  if (!isParent()) throw new Error('보상 항목은 부모님(자람교무실)만 정할 수 있어요.');
+  const title = need(val(fd, 'title'), '보상 이름을 적어 주세요.').slice(0, 40);
+  const cost = Math.round(Number(val(fd, 'cost')));
+  need(Number.isFinite(cost) && cost >= 1 && cost <= 9999, '필요한 별 포인트를 1~9999 사이로 적어 주세요.');
+  const icon = REWARD_ICONS.some(x => x[0] === val(fd, 'icon')) ? val(fd, 'icon') : 'rew-gift';
+  const old = f.dataset.id ? (S.wishes || []).find(w => w.id === f.dataset.id) : null;
+  if (old) { Object.assign(old, { title, cost, icon, u: Date.now() }); toast('보상 항목을 고쳤어요.'); }
+  else { S.wishes.push({ id: UID(), u: Date.now(), title, cost, icon }); toast('보상 항목을 더했어요.'); }
+  save();
+});
+function wishAskSheet(id) {
+  const w = (S.wishes || []).find(x => x.id === id);
+  if (!w) return;
+  if (!pointsOn()) { toast('지금은 별 포인트를 쓰지 않아요.'); return; }
+  const child = isParent() ? (UI.homeChild || (S.kids[0] || {}).id || '') : UI.studentId;
+  const k = kidOf(child);
+  if (!k) { toast('아이를 먼저 골라 주세요.'); return; }
+  const avail = pointAvailable(child);
+  const ok = avail >= Number(w.cost);
+  formSheet('소원 신청',
+    `<p class="muted" style="font-size:13px">${E(k.name)} · ${E(w.title)}</p>` +
+    `<div class="wish-ask-box">${illusImg(w.icon, 'illus-lg', w.title)}<div><b>${E(w.title)}</b><p class="muted">필요한 별 ${Number(w.cost) || 0}개 · 지금 쓸 수 있는 별 ${avail}개</p></div></div>` +
+    (ok ? '' : `<p class="note">별이 ${Number(w.cost) - avail}개 더 모이면 신청할 수 있어요.</p>`) +
+    areaF('부모님께 남길 말 (선택)', 'note', '') +
+    `<p class="note">신청하면 부모님 승인을 기다려요. 승인되면 별 ${Number(w.cost) || 0}개가 차감되고, 반려하거나 신청을 취소하면 별은 그대로 남아요.</p>`,
+    ok ? '소원 신청하기' : '별이 부족해요', 'wishAsk', {
+      onMount: d => {
+        const f = d.querySelector('form'); f.dataset.id = w.id; f.dataset.child = child;
+        if (!ok) { const s = f.querySelector('[type=submit]'); if (s) s.disabled = true; }
+      }
+    });
+}
+FORMS.wishAsk = f => runForm(f, async (fd) => {
+  if (!pointsOn()) throw new Error('지금은 별 포인트를 쓰지 않아요.');
+  const w = (S.wishes || []).find(x => x.id === f.dataset.id);
+  need(w, '보상 항목을 찾지 못했어요.');
+  const child = f.dataset.child || (isParent() ? (UI.homeChild || (S.kids[0] || {}).id) : UI.studentId);
+  need(kidOf(child), '아이를 먼저 골라 주세요.');
+  const avail = pointAvailable(child);
+  need(avail >= Number(w.cost), `쓸 수 있는 별이 ${Number(w.cost) - avail}개 부족해요.`);
+  const dup = wishReqList().some(r => r.child === child && r.wishId === w.id && r.status === 'pending');
+  need(!dup, '같은 소원은 이미 신청해서 부모님 결정을 기다리고 있어요.');
+  S.wishReqs.push({
+    id: UID(), u: Date.now(), child, wishId: w.id, title: w.title, cost: Number(w.cost) || 0, icon: w.icon || 'rew-gift',
+    status: 'pending', charged: 0, memo: '', childNote: val(fd, 'note').slice(0, 300),
+    requestedAt: Date.now(), decidedAt: 0, doneAt: 0
+  });
+  toast('소원을 신청했어요. 부모님 승인을 기다려요.');
+  save();
+});
+function wishRejectSheet(id) {
+  const r = wishReqList().find(x => x.id === id);
+  if (!r) return;
+  if (!isParent()) throw new Error('소원 승인·반려는 부모님(자람교무실)만 할 수 있어요.');
+  formSheet('소원 반려하기',
+    `<p class="muted" style="font-size:13px">${E(kidName(r.child))} · ${E(r.title)} · 별 ${Number(r.cost) || 0}개</p>` +
+    areaF('사유 메모 (선택)', 'memo', r.memo || '') +
+    `<p class="note">반려하면 신청에 묶여 있던 별은 그대로 아이가 쓸 수 있어요.</p>`,
+    '반려하기', 'wishReject', { onMount: d => { d.querySelector('form').dataset.id = r.id; } });
+}
+FORMS.wishReject = f => runForm(f, async (fd) => {
+  if (!isParent()) throw new Error('소원 승인·반려는 부모님(자람교무실)만 할 수 있어요.');
+  const r = wishReqList().find(x => x.id === f.dataset.id);
+  need(r, '소원 신청을 찾지 못했어요.');
+  need(r.status === 'pending', '이미 처리한 소원 신청이에요.');
+  Object.assign(r, { status: 'rejected', charged: 0, memo: val(fd, 'memo').slice(0, 300), decidedAt: Date.now(), u: Date.now() });
+  toast('소원 신청을 반려했어요. 별 포인트는 그대로 남아 있어요.');
+  save();
+});
 
 /* ---------- 교육 목표 ---------- */
 function parentOnly(fn, msg) {
@@ -2361,6 +2472,15 @@ function settingsSheet() {
           <p class="muted" style="font-size:12.5px">켜면 자람교실에서도 간편 등록·일괄 등록·계획 복사와 수정을 쓸 수 있어요. 다른 아이의 계획·채점·설정은 그대로 부모님만 바꿀 수 있어요.</p></div>
         <div class="actions"><button type="button" data-a="kidPlanToggle" aria-pressed="${S.perms.kidPlan ? 'true' : 'false'}" class="${S.perms.kidPlan ? 'butter sm' : 'sm'}">${S.perms.kidPlan ? '허용 켜짐' : '허용 꺼짐'}</button></div></div>
       </div></section>
+    <section class="section">${sectionHead('별 포인트')}
+      <div class="card" style="box-shadow:none">
+        <div class="row"><div><b>별 포인트 사용</b>
+          <p class="muted" style="font-size:12.5px">${pointsOn() ? `학습 1개 ${pointCfg().task} · 오늘 모두 완료 ${pointCfg().allToday} · 25% ${pointCfg().p25} / 50% ${pointCfg().p50} / 75% ${pointCfg().p75} / 완주 ${pointCfg().p100}` : '꺼 두면 오늘 화면과 소원함의 별 포인트가 숨겨져요. 기록은 그대로 남아요.'}</p></div>
+        <div class="actions"><button type="button" data-a="pointToggle" aria-pressed="${pointsOn() ? 'true' : 'false'}" class="${pointsOn() ? 'butter sm' : 'sm'}">${pointsOn() ? '사용 켜짐' : '사용 꺼짐'}</button></div></div>
+        ${pointsOn() ? `<div class="row"><div><b>지급량 고치기</b>
+          <p class="muted" style="font-size:12.5px">기본값은 학습 5 · 모두 완료 10 · 25% 20 · 50% 30 · 75% 50 · 완주 100이에요. 아이와 함께 정해 보세요.</p></div>
+        <div class="actions">${btn('지급량 고치기', 'pointCfgForm', '', 'sm soft')}</div></div>` : ''}
+      </div></section>
     <section class="section">${sectionHead('PIN 잠금')}
       <div class="card" style="box-shadow:none"><p class="muted" style="font-size:13px">${S.pin.on ? '자람교실에서 자람교무실로 넘어갈 때 PIN 네 자리를 물어요. 아이가 PIN을 모르면 교무실에 들어올 수 없어요.' : '아직 PIN이 없어요. 부모님 PIN을 정하면 아이 기기에서는 PIN을 알아야 자람교무실에 들어올 수 있어요.'}</p>
         <div class="pills">${S.pin.on ? btn('PIN 바꾸기', 'pinSet', 'change', 'sm soft') : btn('부모님 PIN 정하기', 'pinSet', 'setup', 'sm primary')}</div></div></section>
@@ -2532,6 +2652,56 @@ const ACTIONS = {
     }, true);
   }, '중간 목표는 부모님(자람교무실)만 바꿀 수 있어요.'),
   rewardForm: id => parentOnly(() => rewardFormSheet(id), '특별 보상은 부모님(자람교무실)만 정할 수 있어요.'),
+  /* ---- 3단계: 별 포인트 · 소원함 ---- */
+  openWish: () => { closeSheet(); UI.page = 'wish'; saveLocalOnly(); render({ keepScroll: false }); },
+  pointToggle: () => parentOnly(() => {
+    S.pointsEnabled = !(S.pointsEnabled !== false);
+    if (S.pointsEnabled) syncAllPoints();
+    S.stamp = Date.now();
+    toast(S.pointsEnabled ? '별 포인트를 켰어요. 오늘 완료한 학습의 별도 함께 챙겨요.' : '별 포인트를 껐어요. 기록은 그대로 남고 화면에서만 숨겨져요.');
+    save();
+    settingsSheet();
+  }, '별 포인트 설정은 부모님(자람교무실)만 바꿀 수 있어요.'),
+  pointCfgForm: () => parentOnly(() => pointCfgSheet(), '별 포인트 지급량은 부모님(자람교무실)만 바꿀 수 있어요.'),
+  wishForm: id => parentOnly(() => wishFormSheet(id), '보상 항목은 부모님(자람교무실)만 정할 수 있어요.'),
+  wishDelete: id => parentOnly(() => {
+    const w = (S.wishes || []).find(x => x.id === id);
+    if (!w) return;
+    confirmDialog('보상을 지울까요?', `「${w.title}」 보상을 소원함에서 지워요. 이미 신청한 소원 기록은 그대로 남아요.`, '지우기', () => {
+      removeRec('wishes', id);
+      toast('보상을 지웠어요.');
+      save();
+    }, true);
+  }, '보상 항목은 부모님(자람교무실)만 지울 수 있어요.'),
+  wishAsk: id => wishAskSheet(id),
+  wishApprove: id => parentOnly(() => {
+    const r = wishReqList().find(x => x.id === id);
+    if (!r) return;
+    if (r.status !== 'pending') { toast('이미 처리한 소원 신청이에요.'); return; }
+    const bal = pointBalance(r.child);
+    if (bal < Number(r.cost)) { toast(`남은 별이 ${Number(r.cost) - bal}개 부족해 승인할 수 없어요. 반려하거나 별이 모일 때까지 기다려 주세요.`); return; }
+    Object.assign(r, { status: 'approved', charged: 1, decidedAt: Date.now(), u: Date.now() });
+    toast(`소원을 승인했어요. 별 ${Number(r.cost) || 0}개를 썼어요.`);
+    save();
+  }, '소원 승인은 부모님(자람교무실)만 할 수 있어요.'),
+  wishReject: id => parentOnly(() => wishRejectSheet(id), '소원 승인·반려는 부모님(자람교무실)만 할 수 있어요.'),
+  wishDone: id => parentOnly(() => {
+    const r = wishReqList().find(x => x.id === id);
+    if (!r) return;
+    if (r.status !== 'approved') { toast('승인한 소원만 보상 완료로 기록할 수 있어요.'); return; }
+    Object.assign(r, { status: 'done', doneAt: Date.now(), u: Date.now() });
+    toast('보상 완료로 기록했어요.');
+    save();
+  }, '보상 완료 기록은 부모님(자람교무실)만 할 수 있어요.'),
+  wishCancel: id => {
+    const r = wishReqList().find(x => x.id === id);
+    if (!r) return;
+    if (!isParent() && r.child !== UI.studentId) { toast('내 소원 신청만 취소할 수 있어요.'); return; }
+    if (r.status !== 'pending') { toast('승인을 기다리는 신청만 취소할 수 있어요.'); return; }
+    Object.assign(r, { status: 'canceled', decidedAt: Date.now(), u: Date.now() });
+    toast('소원 신청을 취소했어요. 별은 그대로 남아 있어요.');
+    save();
+  },
   copyCourseFull: id => courseForm(id, true),
   copyToKids: id => copyToKidsSheet(id),
   replan: id => replanSheet(courseOf(id)),
@@ -2602,19 +2772,28 @@ const ACTIONS = {
   toggleDone: id => {
     const t = S.tasks.find(x => x.id === id); if (!t) return;
     const wasDone = t.status === 'done';
+    const pc = pointChildForTask(t);
+    const beforeEarn = (pointsOn() && pc) ? pointEarned(pc) : 0;
     UI.celebrate = '';
-    if (wasDone) { undotask(t); toast(t.reviewOf ? '복습 완료를 취소했어요.' : '완료를 취소했어요.'); }
+    let msg;
+    if (wasDone) { undotask(t); msg = t.reviewOf ? '복습 완료를 취소했어요.' : '완료를 취소했어요.'; }
     else if (t.reviewOf) {
       completeReview(t);
       UI.celebrate = t.id;
-      toast('복습 완료로 기록했어요. 수고했어요!');
+      msg = '복습 완료로 기록했어요. 수고했어요!';
     }
     else {
       completeTask(t);
       UI.celebrate = t.id;
       const bk = t.course ? bookOf(courseOf(t.course)?.bookId) : null;
-      toast(bk && bk.status === '완독' ? `『${bk.title}』 완독! 성장기록에 남겼어요.` : '완료! 오늘도 수고했어요.');
+      msg = bk && bk.status === '완독' ? `『${bk.title}』 완독! 성장기록에 남겼어요.` : '완료! 오늘도 수고했어요.';
     }
+    if (pointsOn() && pc) {
+      const delta = pointEarned(pc) - beforeEarn;
+      if (delta > 0) msg += ` 별 ${delta}개를 받았어요.`;
+      else if (delta < 0) msg += ` 별 ${-delta}개도 함께 되돌렸어요.`;
+    }
+    toast(msg);
     save({ keepScroll: true });
   },
   /* 오늘의 학습 순서 바꾸기 — 아이가 누르는 위/아래 */

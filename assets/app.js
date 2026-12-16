@@ -243,6 +243,166 @@ function timeRange(x, tight = false) {
   return b && b > a ? `${a}${tight ? '~' : ' ~ '}${b}` : a;
 }
 
+/* ---------- 3단계: 성취와 보상 — 별 포인트 · 소원함 ----------
+   - 별 포인트는 자녀마다 따로 쌓여요(순위·경쟁 없음, 벌점 없음).
+   - 적립 내역은 pointAwards(지급 기록)에 남고, 같은 key 는 다시 지급하지 않아요.
+   - 학습 완료를 취소하면 그 학습 포인트와 오늘 모두 완료 보너스만 되돌리고,
+     프로젝트 중간 보상은 한 번 받으면 진도가 내려가도 그대로 남아요.
+   - 잔액 = (살아 있는 지급 별 합) - (승인·완료한 소원에 쓴 별). 0 아래로는 내려가지 않아요. */
+const POINT_DEFAULT = { task: 5, allToday: 10, p25: 20, p50: 30, p75: 50, p100: 100 };
+const POINT_KEYS = ['task', 'allToday', 'p25', 'p50', 'p75', 'p100'];
+const PROJ_BANDS = [
+  { pct: 25, key: 'p25', name: '새싹' },
+  { pct: 50, key: 'p50', name: '어린잎' },
+  { pct: 75, key: 'p75', name: '꽃봉오리' },
+  { pct: 100, key: 'p100', name: '꽃과 열매' }
+];
+const DEFAULT_WISHES = [
+  ['좋아하는 간식', 10, 'rew-gift'],
+  ['가족 영화의 날', 30, 'rew-trophy'],
+  ['갖고 싶은 책', 40, 'rew-medal'],
+  ['원하는 놀이 활동', 30, 'rew-star'],
+  ['가족 나들이', 80, 'rew-crown']
+];
+const DEFAULT_WISH_SEED = 1796000000000;
+function defaultWishes() {
+  return DEFAULT_WISHES.map(([title, cost, icon], i) => ({
+    id: 'wish-default-' + (i + 1), u: DEFAULT_WISH_SEED + i, title, cost, icon
+  }));
+}
+function cleanPointCfg(c) {
+  const src = c && typeof c === 'object' ? c : {};
+  const out = {};
+  POINT_KEYS.forEach(k => {
+    const n = Number(src[k]);
+    out[k] = (src[k] !== undefined && src[k] !== null && src[k] !== '' && Number.isFinite(n) && n >= 0)
+      ? Math.min(9999, Math.round(n)) : POINT_DEFAULT[k];
+  });
+  return out;
+}
+const pointCfg = () => cleanPointCfg(S && S.pointCfg);
+const pointsOn = () => !!S && S.pointsEnabled !== false;
+const pointAwardList = () => (S && Array.isArray(S.pointAwards) ? S.pointAwards : []);
+const pointAwardByKey = key => pointAwardList().find(a => a.key === key) || null;
+const wishReqList = () => (S && Array.isArray(S.wishReqs) ? S.wishReqs : []);
+/* 그 아이가 지금까지 받은 별(살아 있는 지급 기록의 합) */
+function pointEarned(child) {
+  return sum(pointAwardList().filter(a => a.active && (!child || a.child === child)), a => Number(a.amount) || 0);
+}
+/* 승인·완료한 소원에 쓴 별 */
+function pointSpent(child) {
+  return sum(wishReqList().filter(r => r.charged && (!child || r.child === child)), r => Number(r.cost) || 0);
+}
+/* 부모님 결정을 기다리는 소원에 묶여 있는 별 */
+function pointPending(child) {
+  return sum(wishReqList().filter(r => r.status === 'pending' && (!child || r.child === child)), r => Number(r.cost) || 0);
+}
+/* 보유 별 포인트 — 0 아래로는 내려가지 않아요 */
+function pointBalance(child) {
+  return Math.max(0, pointEarned(child) - pointSpent(child));
+}
+/* 지금 새 소원에 쓸 수 있는 별 = 보유 별 - 승인 대기 중인 별 */
+function pointAvailable(child) {
+  return Math.max(0, pointBalance(child) - pointPending(child));
+}
+function pointChildForTask(t) {
+  if (!t) return '';
+  if (t.child) return t.child;
+  if (UI.role === 'student' && UI.studentId) return UI.studentId;
+  if (S && S.kids && S.kids.length === 1) return S.kids[0].id;
+  return '';
+}
+function pointTodayTasks(child) {
+  return S.tasks.filter(t => t.date === TODAY() && live(t) && (t.child === child || !t.child));
+}
+const pointTodayKey = child => `today:${child}:${TODAY()}`;
+/* 같은 key 의 지급 기록이 있으면 다시 만들지 않고, 취소했던 기록만 되살려요 */
+function grantPoint(key, o) {
+  if (!pointsOn()) return null;
+  if (!Array.isArray(S.pointAwards)) S.pointAwards = [];
+  const cur = S.pointAwards.find(a => a.key === key);
+  if (cur) {
+    if (!cur.active) { cur.active = 1; cur.u = Date.now(); }
+    return cur;
+  }
+  const amount = Math.max(0, Number(o.amount) || 0);
+  if (amount <= 0) return null;
+  const rec = {
+    id: UID(), key, child: o.child || '', kind: o.kind || 'task', band: Math.max(0, Number(o.band) || 0),
+    amount, title: String(o.title || '').slice(0, 120), date: o.date || TODAY(), refId: o.refId || '',
+    active: 1, u: Date.now()
+  };
+  S.pointAwards.push(rec);
+  return rec;
+}
+function revokePoint(key) {
+  const cur = pointAwardList().find(a => a.key === key);
+  if (cur && cur.active) { cur.active = 0; cur.u = Date.now(); return true; }
+  return false;
+}
+/* 오늘의 학습 모두 완료 보너스 — 조건이 깨지면 회수, 다시 채우면 같은 기록을 되살려요 */
+function syncTodayBonus(child) {
+  if (!pointsOn() || !child) return;
+  const ts = pointTodayTasks(child);
+  const all = ts.length > 0 && ts.every(t => t.status === 'done');
+  if (all) {
+    grantPoint(pointTodayKey(child), {
+      child, kind: 'today', amount: pointCfg().allToday, title: '오늘의 학습 모두 완료', date: TODAY()
+    });
+  } else revokePoint(pointTodayKey(child));
+}
+/* 프로젝트 25/50/75/100% 보상 — 한 번 받은 구간은 진도가 내려가도 그대로 남고 다시 지급하지 않아요 */
+function syncProjectBands(p, child) {
+  if (!pointsOn() || !p || !child) return;
+  const st = projectStats(p), cfg = pointCfg();
+  PROJ_BANDS.forEach(b => {
+    if (st.pct < b.pct) return;
+    const rate = cfg[b.key];
+    if (!(rate > 0)) return;
+    const key = `proj:${p.id}:${b.pct}:${child}`;
+    if (pointAwardByKey(key)) return;
+    grantPoint(key, {
+      child, kind: 'proj', band: b.pct, amount: rate,
+      title: `${p.title} · ${b.pct}% ${b.name}`, refId: p.id, date: TODAY()
+    });
+  });
+}
+function syncPointsForTask(t, wasDone) {
+  if (!t) return;
+  const child = pointChildForTask(t);
+  if (pointsOn()) {
+    if (t.status === 'done') {
+      const cfg = pointCfg();
+      if (child && cfg.task > 0) grantPoint('task:' + t.id, {
+        child, kind: 'task', amount: cfg.task, title: taskTitle(t), refId: t.id, date: TODAY()
+      });
+    } else if (wasDone) {
+      revokePoint('task:' + t.id);
+    }
+  }
+  if (!pointsOn()) return;
+  const kidList = child ? [child] : S.kids.map(k => k.id);
+  kidList.forEach(c => syncTodayBonus(c));
+  const p = courseOf(t.course);
+  if (p && (p.child || child)) syncProjectBands(p, p.child || child);
+}
+/* 별 포인트를 다시 켤 때 오늘 완료한 학습과 지금까지 도달한 프로젝트 구간을 맞춰 줘요 */
+function syncAllPoints() {
+  if (!pointsOn()) return;
+  const cfg = pointCfg();
+  S.kids.forEach(k => {
+    pointTodayTasks(k.id).forEach(t => {
+      const c = pointChildForTask(t);
+      const key = 'task:' + t.id;
+      if (t.status === 'done' && c === k.id) {
+        if (cfg.task > 0) grantPoint(key, { child: k.id, kind: 'task', amount: cfg.task, title: taskTitle(t), refId: t.id, date: TODAY() });
+      } else if (t.status !== 'done' && c === k.id) revokePoint(key);
+    });
+    syncTodayBonus(k.id);
+  });
+  S.courses.forEach(p => { if (p.child) syncProjectBands(p, p.child); });
+}
+
 /* ---------- 저장 키 · 서버 ---------- */
 const LKEY = 'mj-v3-data';
 const LUI = 'mj-v3-local';
@@ -255,11 +415,13 @@ function blankState() {
     v: 3, school: '마음자람홈스쿨', term: '', days: [1, 2, 3, 4, 5],
     kids: [], courses: [], goals: [], exams: [], tasks: [], events: [], notes: [], requests: [], breaks: [], books: [], aiDocs: [],
     favs: [], perms: { kidPlan: false },
+    pointsEnabled: true, pointCfg: { ...POINT_DEFAULT },
+    pointAwards: [], wishes: [], wishReqs: [], wishSeed: false,
     pin: { on: false, hash: '' },
     tombstones: {}, stamp: Date.now()
   };
 }
-const COLLECTIONS = ['kids', 'courses', 'goals', 'exams', 'tasks', 'events', 'notes', 'requests', 'breaks', 'books', 'aiDocs', 'favs'];
+const COLLECTIONS = ['kids', 'courses', 'goals', 'exams', 'tasks', 'events', 'notes', 'requests', 'breaks', 'books', 'aiDocs', 'favs', 'pointAwards', 'wishes', 'wishReqs'];
 
 let S = null;
 let UI = {
@@ -385,6 +547,36 @@ function normalize(d) {
     time: f.time || '', endTime: f.endTime || '', u: Number(f.u) || Date.now()
   }));
   out.perms = { kidPlan: !!(out.perms && out.perms.kidPlan) };
+  // 3단계 — 별 포인트 · 소원함. 없던 예전 데이터도 빈 내역과 기본 보상으로 그대로 이어진다
+  out.pointsEnabled = out.pointsEnabled !== false;
+  out.pointCfg = cleanPointCfg(out.pointCfg);
+  out.pointAwards = (Array.isArray(out.pointAwards) ? out.pointAwards : []).filter(a => a && a.id && a.key).map(a => ({
+    ...a, id: String(a.id), key: String(a.key), child: a.child || '',
+    kind: ['task', 'today', 'proj'].includes(a.kind) ? a.kind : 'task',
+    band: Math.max(0, Number(a.band) || 0), amount: Math.max(0, Number(a.amount) || 0),
+    title: String(a.title || '').slice(0, 120), date: a.date || TODAY(), refId: a.refId || '',
+    active: (a.active === 0 || a.active === false) ? 0 : 1, u: Number(a.u) || Date.now()
+  }));
+  out.wishes = (Array.isArray(out.wishes) ? out.wishes : []).filter(w => w && w.id).map(w => ({
+    ...w, id: String(w.id), u: Number(w.u) || Date.now(),
+    title: String(w.title || '').trim().slice(0, 40) || '보상',
+    cost: Math.max(1, Math.min(9999, Math.round(Number(w.cost) || 1))),
+    icon: REWARD_ICONS.some(x => x[0] === w.icon) ? w.icon : 'rew-gift'
+  }));
+  if (!out.wishSeed) { out.wishes = defaultWishes(); out.wishSeed = true; }
+  out.wishReqs = (Array.isArray(out.wishReqs) ? out.wishReqs : []).filter(r => r && r.id).map(r => {
+    const status = ['pending', 'approved', 'done', 'rejected', 'canceled'].includes(r.status) ? r.status : 'pending';
+    return {
+      ...r, id: String(r.id), child: r.child || '', wishId: r.wishId || '',
+      title: String(r.title || '').slice(0, 40) || '소원',
+      cost: Math.max(0, Math.round(Number(r.cost) || 0)),
+      icon: REWARD_ICONS.some(x => x[0] === r.icon) ? r.icon : 'rew-gift',
+      status, charged: (status === 'approved' || status === 'done') ? 1 : 0,
+      memo: String(r.memo || '').slice(0, 300), childNote: String(r.childNote || '').slice(0, 300),
+      requestedAt: Number(r.requestedAt) || Number(r.u) || Date.now(), decidedAt: Number(r.decidedAt) || 0,
+      doneAt: Number(r.doneAt) || 0, u: Number(r.u) || Date.now()
+    };
+  });
   return out;
 }
 function saveLocalOnly() {
@@ -1087,6 +1279,7 @@ function completeTask(t) {
     p.u = Date.now();
     syncBookFromCourse(p);
   }
+  syncPointsForTask(t, false);
   return t;
 }
 function undotask(t) {
@@ -1102,6 +1295,7 @@ function undotask(t) {
     p.u = Date.now();
     syncBookFromCourse(p);
   }
+  syncPointsForTask(t, true);
   return t;
 }
 

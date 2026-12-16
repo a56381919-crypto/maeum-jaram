@@ -235,10 +235,10 @@ with sync_playwright() as p:
     page.click('#nav button:nth-child(4)')
     page.wait_for_timeout(400)
     wt = txt(page)
-    ok("소원함 화면(빈 화면 아님)", "소원함" in wt and "나를 위한 행복" in wt and "이웃을 위한 행복" in wt and "별 포인트" in wt and "3단계" in wt, wt[:160])
+    ok("소원함 화면(빈 화면 아님)", "소원함" in wt and "나를 위한 행복" in wt and "이웃을 위한 행복" in wt and "별 포인트" in wt and "3단계" not in wt, wt[:160])
     ok("소원함 성장 단계 미리보기 일러스트", js(page, "!!document.querySelector('.wish-growth img[data-illus]') && document.querySelectorAll('.growth-road span').length === 6"))
-    ws = js(page, "({ill: [...document.querySelectorAll('.wish-tiles img')].map(i => i.getAttribute('data-illus')), tiles: document.querySelectorAll('.wish-tile').length})")
-    ok("소원함 준비 타일 4종(별·소원함·정원·나눔)", ws["tiles"] == 4 and "rew-star" in ws["ill"] and "share-heart" in ws["ill"], ws)
+    ws = js(page, "({ill: [...document.querySelectorAll('.wish-items img, .wish-tiles img')].map(i => i.getAttribute('data-illus')), tiles: document.querySelectorAll('.wish-tile').length, rewards: document.querySelectorAll('.wish-item').length})")
+    ok("소원함 기본 보상 5종 + 나눔 타일 2종", ws["tiles"] == 2 and ws["rewards"] == 5 and "rew-star" in ws["ill"] and "share-heart" in ws["ill"], ws)
     page.evaluate("document.querySelector('[data-a=\"goto\"][data-id=\"0\"]').click()")
     page.wait_for_timeout(350)
     ok("소원함 → '오늘의 배움 보기'로 돌아옴", js(page, "UI.tab === 0 && UI.page === ''"))
@@ -627,14 +627,14 @@ with sync_playwright() as p:
     page.wait_for_timeout(450)
     par = page.evaluate("""() => ({ hero: document.querySelector('.hero h1').innerText, top: !!document.querySelector('.today-top'),
         kidSel: !!document.querySelector('select[data-u=homeChild]'), opts: [...document.querySelectorAll('select[data-u=homeChild] option')].map(o => o.innerText),
-        badge: (document.querySelector('.today-top .badge-soon') || {}).innerText || '',
+        badge: [...document.querySelectorAll('.today-top .point-chip')].map(e => e.innerText.replace(/\s+/g, ' ').trim()).join(' '),
         prog: (document.querySelector('.today-progress') || {}).innerText || '',
         quick: !!document.querySelector('[data-a=quickPlan]') && !!document.querySelector('[data-a=quickBulk]') && !!document.querySelector('[data-a=copyLastWeek]'),
         rows: [...document.querySelectorAll('.today-row')].length, illus: document.querySelectorAll('.today-row .row-illus img, .today-row .row-illus .course-cover').length,
         amt: !!document.querySelector('.today-row .task-amt'),
         wait: document.querySelector('#main').innerText.includes('채점 대기'), ai: !!document.querySelector('.ai-card'),
         shelf: !!document.querySelector('.shelf-home') })""")
-    ok("부모 오늘: 날짜·자녀 선택·오늘의 배움·진행률·포인트 안내", par["hero"] == "오늘도 자라는 아이들" and par["top"] and par["kidSel"] and par["opts"] == ["전체 아이", "하민", "지우"] and "별 포인트" in par["badge"] and "/" in par["prog"], par)
+    ok("부모 오늘: 날짜·자녀 선택·오늘의 배움·진행률·아이별 별 포인트", par["hero"] == "오늘도 자라는 아이들" and par["top"] and par["kidSel"] and par["opts"] == ["전체 아이", "하민", "지우"] and "하민" in par["badge"] and "지우" in par["badge"] and "/" in par["prog"], par)
     ok("부모 오늘: 학습계획 빠른 등록 버튼 묶음", par["quick"])
     ok("부모 오늘: 학습 카드에 과목 일러스트·분량 강조", par["rows"] > 0 and par["illus"] >= par["rows"] and par["amt"], par["rows"])
     ok("부모 화면: 채점 대기·AI 자람교무실·자람책장 카드 유지", par["wait"] and par["ai"] and par["shelf"])

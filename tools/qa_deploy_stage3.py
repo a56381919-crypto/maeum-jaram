@@ -199,7 +199,7 @@ with sync_playwright() as p:
     ok("체크 버튼 터치 영역 48px 이상", kd["tick1"] and kd["tick1"]["w"] >= 48, kd["tick1"] and kd["tick1"]["w"])
     ok("아이 카드 분량 20px 이상·교재명보다 큼·일러스트 46px 이상", kd["amt"] >= 20 and kd["amt"] > kd["title"] and kd["illus"] >= 46, (kd["amt"], kd["title"], kd["illus"]))
     ok("'+ 개인 학습' 버튼이 '오늘의 학습' 제목 바로 옆(카드 머리)에 있음", kd["pBtnInTop"] and "개인 학습" in kd["pBtnText"], kd["topText"][:80])
-    ok("아이 화면에 개발 단계 안내 없음(3단계·준비 중·별 포인트)", all(x not in kd["mainText"] for x in ["3단계", "3~4단계", "준비 중", "별 포인트"]))
+    ok("아이 화면에 개발 단계 안내 없음(3단계·준비 중)", all(x not in kd["mainText"] for x in ["3단계", "3~4단계", "준비 중"]))
     shot("deploy-stage3-today-kid-iphone")
     ov = {"kid": overflow()}
 
@@ -264,7 +264,7 @@ with sync_playwright() as p:
     ok("소원함: '나를 위한 행복'·'이웃을 위한 행복' 2열 카드", ws["groups"] == 2 and ws["sideBySide"] and ws["h"] == ["나를 위한 행복", "이웃을 위한 행복"], (ws["groups"], ws["sideBySide"], ws["h"]))
     ok("소원함: 두 카드의 색감이 뚜렷이 다름(노랑 계열/초록 계열)", len(set(ws["bgs"])) == 2, ws["bgs"])
     ok("소원함: 큰 손그림 일러스트(rew-wishbox·rew-gift·rew-star / share-hands·share-donate·share-heart)", all(x in ws["illus"] for x in ["rew-wishbox", "rew-gift", "rew-star", "share-hands", "share-donate", "share-heart"]), ws["illus"])
-    ok("소원함: 장황한 준비 안내 제거·한 줄 안내", "곧 열려요" not in ws["text"] and "3~4단계" not in ws["text"] and "별 포인트와 소원함은 3단계에서 열려요." in ws["text"])
+    ok("소원함: 장황한 준비 안내 제거·한 줄 안내", "곧 열려요" not in ws["text"] and "3~4단계" not in ws["text"] and "3단계" not in ws["text"] and "이웃을 위한 나눔은 다음 단계에서 열려요." in ws["text"])
     shot("deploy-stage3-wish-iphone")
     ov["wish"] = overflow()
 

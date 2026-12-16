@@ -116,7 +116,7 @@ with sync_playwright() as p:
     page.click('#nav button:nth-child(4)')
     page.wait_for_timeout(350)
     wt = page.inner_text("#main")
-    ok("배포본 소원함 화면", "소원함" in wt and "나를 위한 행복" in wt and "이웃을 위한 행복" in wt and "3단계" in wt, wt[:120])
+    ok("배포본 소원함 화면", "소원함" in wt and "나를 위한 행복" in wt and "이웃을 위한 행복" in wt and "별 포인트" in wt and "3단계" not in wt, wt[:120])
     snap(page, "deploy-stage1-wish-iphone")
     page.click('#nav button:nth-child(1)')
     page.wait_for_timeout(350)

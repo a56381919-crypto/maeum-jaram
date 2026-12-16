@@ -1616,3 +1616,126 @@ button.primary{background:#3E3329;border-color:#3E3329;color:#FFFDF6}
 .wish-tile b{color:#2F2C27}
 .wish-tile p{color:#6E685B}
 .wish-note{color:#6E685B}
+
+/* ============================================================
+   3단계 — 성취와 보상 (별 포인트 · 소원함 · 부모 승인)
+   ============================================================ */
+/* 아이 오늘 화면 — 보유 별 포인트 띠 · 학습 카드 별 표시 */
+.star-band{display:flex;align-items:center;gap:9px;width:100%;margin:9px 0 0;padding:9px 13px;background:#FFF4BE;border:1.5px solid #EBD26A;border-radius:18px;box-shadow:0 2px 8px rgba(74,58,44,.06);text-align:left;color:#4A3608;min-height:54px}
+.star-band:hover{border-color:#E0BF4C;background:#FFF0A8}
+.star-band .illus-md{width:40px;height:40px;flex:none}
+.star-band-body{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+.star-band-body small{font-size:11.5px;font-weight:800;color:#7A5A18}
+.star-band-body b{font-size:23px;font-weight:800;letter-spacing:-.03em;color:#3B2C08;margin-top:1px}
+.star-band-body b em{font-style:normal;font-size:12px;font-weight:800;margin-left:2px}
+.star-band-go{flex:none;font-size:12.5px;font-weight:800;color:#1F4E33;background:#FFFEFB;border:1px solid #EBD79F;border-radius:999px;padding:4px 9px;white-space:nowrap}
+.study-bonus-line{display:flex;align-items:center;gap:6px;margin:0 0 8px;padding:7px 10px;background:#FFF4BE;border:1px solid #EBD26A;border-radius:12px;font-size:12.5px;font-weight:700;color:#5A4208;line-height:1.4}
+.study-bonus-line .illus-xs{width:18px;height:18px;flex:none}
+.study-bonus-line span{min-width:0}
+.star-tag{display:inline-flex;align-items:center;gap:2px;background:#FFF3C4;border:1px solid #EBD79F;border-radius:999px;padding:1px 7px 1px 4px;font-size:11px;font-weight:800;color:#6B4A05;white-space:nowrap}
+.star-tag .illus-xs{width:15px;height:15px}
+.study-amount .star-tag b{font-size:11.5px;font-weight:800;color:inherit;letter-spacing:0;line-height:1.2}
+.star-tag small{font-size:9.5px;font-weight:800;margin-left:1px;opacity:.85}
+.star-tag.got{background:#C9EAD1;border-color:#A5D6B2;color:#1F5D38}
+.study-row.done .star-tag.got{opacity:.85}
+
+/* 부모 오늘 화면 — 아이별 보유 별 */
+.point-chips{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.point-chip{display:inline-flex;align-items:center;gap:3px;background:#FFF4BE;border:1px solid #EBD26A;border-radius:999px;padding:2px 8px 2px 5px;font-size:11.5px;font-weight:800;color:#5A4208;white-space:nowrap}
+.point-chip .illus-xs{width:16px;height:16px}
+.point-chip b{font-size:12.5px;color:#3B2C08}
+
+/* 소원함 — 별 포인트 지갑 · 내역 */
+.star-wallet{display:grid;gap:9px;background:#FFF8E4;border:1.5px solid #EEDBA0;padding:14px}
+.star-wallet-head{display:flex;align-items:center;gap:10px;min-width:0}
+.star-wallet-head .illus-lg{width:56px;height:56px;flex:none}
+.star-wallet-head > div{min-width:0}
+.star-wallet-head small{display:block;font-size:12px;font-weight:800;color:#7A6530}
+.star-wallet-head p{margin:2px 0 0;font-size:12px;line-height:1.4}
+.star-balance{display:block;font-size:30px;font-weight:800;letter-spacing:-.04em;color:#2F2C27;line-height:1.15}
+.star-balance em{font-style:normal;font-size:13px;font-weight:800;margin-left:2px}
+.star-kid-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:7px}
+.star-kid{display:flex;flex-direction:column;background:#FFFEFB;border:1px solid #EEDBA0;border-radius:14px;padding:8px 11px;min-width:0}
+.star-kid-name{font-size:12px;font-weight:800;color:#7A6530}
+.star-kid b{font-size:22px;font-weight:800;color:#2F2C27;line-height:1.2;letter-spacing:-.03em}
+.star-kid b em{font-style:normal;font-size:11.5px;font-weight:800;margin-left:1px}
+.star-kid small{font-size:10.5px;font-weight:700;color:#8A6A1C}
+.point-log{border-top:1px dashed #EEDBA0;padding-top:2px}
+.point-log > summary{cursor:pointer;font-size:12.5px;font-weight:800;color:#6B5526;padding:7px 0 5px}
+.point-log > summary small{font-weight:700;color:#8A7A58;margin-left:3px}
+.point-log .empty{font-size:12px;margin:4px 0}
+.plog-list{list-style:none;margin:2px 0 0;padding:0}
+.plog-list li{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px dashed #F0E3BB}
+.plog-ic{flex:none;display:grid;place-items:center;width:24px;height:24px}
+.plog-ic .illus-xs{width:22px;height:22px}
+.plog-body{flex:1;min-width:0}
+.plog-body b{display:block;font-size:12.5px;font-weight:750;color:#3B3831;overflow-wrap:anywhere;line-height:1.3}
+.plog-body small{display:block;font-size:11px;color:#857D6D;font-weight:600;margin-top:1px}
+.plog-amt{flex:none;font-size:13.5px;font-weight:800;color:#1F5D38}
+.plog-amt.minus{color:#B0543E}
+.plog-more{font-size:11px;margin-top:4px}
+
+/* 소원함 — 신청·승인 목록 */
+.wish-reqs{display:grid;gap:0;padding:4px 13px}
+.wish-reqs .empty{font-size:12.5px;margin:8px 0}
+.wish-req{display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px dashed #EFE8DA;flex-wrap:wrap}
+.wish-req:last-child{border-bottom:0}
+.wish-req-art{flex:none;display:grid;place-items:center;width:38px;height:38px;background:#FFF8E4;border:1px solid #EEDBA0;border-radius:12px}
+.wish-req-art .illus-sm{width:32px;height:32px}
+.wish-req-body{flex:1;min-width:0}
+.wish-req-body b{display:block;font-size:14px;font-weight:800;color:#2F2C27;overflow-wrap:anywhere;line-height:1.3}
+.wish-req-kid{font-style:normal;font-size:11px;font-weight:700;color:#7C7668;margin-left:4px}
+.wish-req-meta{display:block;font-size:11.5px;color:#7C7668;font-weight:700;margin-top:1px}
+.wish-req-note,.wish-req-memo{font-size:12px;margin:3px 0 0;color:#5C574C;overflow-wrap:anywhere;line-height:1.4}
+.wish-req-memo{color:#7A5A18;font-weight:600}
+.wish-req-side{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end;flex:none}
+.wish-req-side .chip{margin:0}
+.wish-req-acts{display:flex;gap:5px;flex-wrap:wrap}
+.wish-req-acts .sm{min-height:36px;padding:4px 10px;font-size:12px}
+.wish-req-log > summary{cursor:pointer;font-size:12.5px;font-weight:800;color:#6B6558;padding:9px 0 3px;border-top:1px dashed #EFE8DA;margin-top:2px}
+
+/* 소원함 — 나를 위한 행복 보상 카드(2열 그룹 안) */
+.wish-items{display:grid;gap:6px;width:100%;margin-top:5px}
+.wish-item{display:flex;flex-direction:column;align-items:center;gap:3px;background:#FFFEFB;border:1px solid #E7DCC6;border-radius:14px;padding:8px 7px;min-width:0;text-align:center}
+.wish-item-art{display:grid;place-items:center;width:38px;height:38px;background:#FFF8E4;border:1px solid #F0E3BB;border-radius:12px}
+.wish-item-art .illus-md{width:30px;height:30px}
+.wish-item-body{display:grid;gap:3px;justify-items:center;min-width:0;width:100%}
+.wish-item-title{font-size:12.5px;font-weight:800;color:#2F2C27;line-height:1.3;overflow-wrap:anywhere}
+.wish-item-cost{display:inline-flex;align-items:center;gap:2px;font-size:11.5px;font-weight:800;color:#7A6530}
+.wish-item-cost .illus-xs{width:15px;height:15px}
+.wish-item-cost b{font-size:12.5px;color:#5A4208}
+.wish-item-acts{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.wish-item-acts .sm{min-height:34px;padding:3px 8px;font-size:11.5px}
+.wish-ask{min-height:36px;padding:4px 10px;font-size:12px;width:100%;border-radius:999px}
+.wish-ask[disabled]{opacity:.55}
+.wish-need{font-size:10.5px;color:#9A6A2A;font-weight:700;line-height:1.3}
+.wish-item-busy{font-size:11px;font-weight:800;color:#7A6530;background:#FFF1BD;border-radius:999px;padding:2px 8px}
+.wish-add-row{width:100%;margin-top:5px;display:flex;justify-content:center}
+.wish-empty{font-size:12px;color:#6E685B;margin:4px 0}
+.wish-item.locked .wish-item-art{opacity:.6}
+.wish-ask-box{display:flex;align-items:center;gap:10px;background:#FFF8E4;border:1px solid #EEDBA0;border-radius:14px;padding:10px;margin:9px 0}
+.wish-ask-box .illus-lg{width:48px;height:48px;flex:none}
+.wish-ask-box > div{min-width:0}
+.wish-ask-box b{display:block;font-size:15px}
+.wish-ask-box p{font-size:12px;margin-top:2px}
+
+/* 배움 여정 — 도착 지점 별 포인트 표시 */
+.pj-reward-line.pj-points-line{background:#FFE79A;color:#594207}
+.pj-band{display:inline-block;font-style:normal;margin-top:2px;font-size:10.5px;font-weight:800;color:#7A6530;background:#FFF1BD;border:1px solid #EBD79F;border-radius:999px;padding:0 6px;white-space:nowrap;line-height:1.45}
+.pj-band.got{background:#C9EAD1;border-color:#A5D6B2;color:#1F5D38}
+.pj-stop .pj-star.earned{color:#E39A17;font-size:15px}
+.pj-finish-star{font-weight:800}
+
+@media (min-width:760px){
+  .wish-items{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .star-band{padding:8px 11px;min-height:50px}
+  .star-band .illus-md{width:36px;height:36px}
+  .star-band-body b{font-size:21px}
+  .star-wallet-head .illus-lg{width:48px;height:48px}
+  .star-balance{font-size:27px}
+  .wish-req-side{width:100%;justify-content:flex-end}
+  .wish-req{padding:9px 0}
+}
+.wish-groups{align-items:start}
