@@ -13,7 +13,7 @@
   {
    "name": "가족·아이 2명 생성",
    "ok": true,
-   "extra": "['mxq9dunqurhkeq', 'mxq9dunqdv53ib']"
+   "extra": "['mxqb4f7ulofpv2', 'mxqb4f7ulqjlfk']"
   },
   {
    "name": "포인트 기본 설정: 켜짐 + 지급량 5/10/20/30/50/100 + 기본 보상 5종",
@@ -23,7 +23,7 @@
   {
    "name": "교재 3개 등록(하민 2·지우 1)",
    "ok": true,
-   "extra": "{'수학 5-1 개념': 'mxq9dvzr7xi3ev', '국어 독해 기본': 'mxq9dwwnj8hhu8', '영어 단어': 'mxq9dxtb9m9rhe'}"
+   "extra": "{'수학 5-1 개념': 'mxqb4gjfvtlzw3', '국어 독해 기본': 'mxqb4hgav4xbex', '영어 단어': 'mxqb4ic9dg9u79'}"
   },
   {
    "name": "특별 보상 저장",
@@ -38,7 +38,7 @@
   {
    "name": "학습 1개 완료 → 별 5개 + 25% 도달 → 별 20개 적립(합 25)",
    "ok": true,
-   "extra": "{'earned': 25, 'bal': 25, 'awards': [{'key': 'task:mxq9dvzrc2x71k', 'kind': 'task', 'amount': 5, 'active': 1}, {'key': 'proj:mxq9dvzr7xi3ev:25:mxq9dunqurhkeq', 'kind': 'proj', 'amount': 20, 'active': 1}], 'toast': '완료! 오늘도 수고했어요. 별 25개를 받았어요.'}"
+   "extra": "{'earned': 25, 'bal': 25, 'awards': [{'key': 'task:mxqb4gjgye1vg4', 'kind': 'task', 'amount': 5, 'active': 1}, {'key': 'proj:mxqb4gjfvtlzw3:25:mxqb4f7ulofpv2', 'kind': 'proj', 'amount': 20, 'active': 1}], 'toast': '완료! 오늘도 수고했어요. 별 25개를 받았어요.'}"
   },
   {
    "name": "완료 알림에 받은 별 안내",
@@ -73,7 +73,7 @@
   {
    "name": "오늘의 학습 모두 완료 → 보너스 별 10개 + 국어 25% 20개(합 60)",
    "ok": true,
-   "extra": "{'earned': 60, 'today': {'id': 'mxq9e0o6twqnek', 'key': 'today:mxq9dunqurhkeq:2026-12-17', 'child': 'mxq9dunqurhkeq', 'kind': 'today', 'band': 0, 'amount': 10, 'title': '오늘의 학습 모두 완료', 'date': '2026-12-17', 'refId': '', 'active': 1, 'u': 1797433318374}, 'task2': {'id': 'mxq9e0o6yipgnt', 'key': 'task:mxq9dwwnxjc8wn', 'child': 'mxq9dunqurhkeq', 'kind': 'task', 'band': 0, 'amount': 5, 'title': '국어 독해"
+   "extra": "{'earned': 60, 'today': {'id': 'mxqb4l6vdjh2ff', 'key': 'today:mxqb4f7ulofpv2:2026-12-17', 'child': 'mxqb4f7ulofpv2', 'kind': 'today', 'band': 0, 'amount': 10, 'title': '오늘의 학습 모두 완료', 'date': '2026-12-17', 'refId': '', 'active': 1, 'u': 1797436237639}, 'task2': {'id': 'mxqb4l6vkf2x38', 'key': 'task:mxqb4hgaqspqcd', 'child': 'mxqb4f7ulofpv2', 'kind': 'task', 'band': 0, 'amount': 5, 'title': '국어 독해"
   },
   {
    "name": "오늘 모두 완료 조건이 깨지면 학습 별 + 보너스만 회수(60→45, 프로젝트 25% 유지)",
@@ -153,7 +153,7 @@
   {
    "name": "설정에 별 포인트 영역(사용 토글·지급량 고치기·기본값 안내)",
    "ok": true,
-   "extra": "설정\n✕\n\n마음자람홈스쿨\n\n학교 이름·학기\n+ 아이\n+ 휴일·방학\n가족 코드 · 기기 연결\nMJ-6K4F-5YA5\n\n동기화됨 · 오전 12:02\n\n공유\n지금 동기화\n아이\n하민\n고치기\n지우\n고치기\n아이 학습계획 권한\n"
+   "extra": "설정\n✕\n\n마음자람홈스쿨\n\n학교 이름·학기\n+ 아이\n+ 휴일·방학\n가족 코드 · 기기 연결\nMJ-TBNV-QKNP\n\n동기화됨 · 오전 12:50\n\n공유\n지금 동기화\n아이\n하민\n고치기\n지우\n고치기\n아이 학습계획 권한\n"
   },
   {
    "name": "별 포인트 끄기 → pointsEnabled=false, 잔액 기록은 유지",
@@ -168,7 +168,7 @@
   {
    "name": "꺼진 소원함(부모): 별 지갑·보상 카드·신청 관리 숨김, 2열 카드 틀 유지",
    "ok": true,
-   "extra": "{'wallet': False, 'items': 0, 'reqs': False, 'groups': 2, 'tiles': 4, 'text': '소원함\\n나를 위한 행복\\n\\n모은 별로 소원을 이루어요.\\n\\n별 포인트\\n\\n학습을 마치면 차곡차곡\\n\\n소원함\\n\\n이루고 싶은 소원을 담아요\\n\\n별 포인트를 켜면 소원을 신청할 수 있어요. 설정 → 별 포인트에서 켤 수 있어요.\\n\\n이웃을 위한 행복\\n\\n나의 별로 사랑을 나눠요.\\n\\n나눔의 정원\\n\\n마음을 꽃과 열매로 피워요\\n\\n따뜻한 나눔\\n\\n기부 · 따뜻한 식사 · 책 선물\\n\\n이웃을 위한 나눔은 다음 단계에서 열려요.\\n\\n나의 배움 열매\\n새싹\\n새싹\\n\\n아이들의 완료한 학습 6개 · 어린잎까지 14개 남았어요\\n\\n씨앗\\n새싹\\n어린잎\\"
+   "extra": "{'wallet': False, 'items': 0, 'reqs': False, 'groups': 2, 'tiles': 4, 'text': '소원함\\n나를 위한 행복\\n별 포인트\\n\\n학습을 마치면 차곡차곡\\n\\n소원함\\n\\n이루고 싶은 소원을 담아요\\n\\n이웃을 위한 행복\\n나눔의 정원\\n\\n마음이 꽃으로 피어나요\\n\\n따뜻한 나눔\\n\\n기부 · 따뜻한 식사 · 책 선물\\n\\n이웃을 위한 나눔\\n별 100개 = 500원 · 월 한도 없음\\n환산·한도 설정\\n+ 나눔 항목\\n어려운 이웃 돕기\\n따뜻한 마음을 전해요\\n고치기\\n지우기\\n따뜻한 한 끼 나누기\\n한 끼의 온기를 나눠요\\n고치기\\n지우기\\n도움이 필요한 친구에게 책 선물하기\\n좋은 책을 건네요\\n고치기\\n지우기\\n지구촌 어린이 돕기\\n지구촌 친구를"
   },
   {
    "name": "꺼진 아이 오늘 화면: 별 띠·별 표시 숨김(문구 없음)",
@@ -258,7 +258,7 @@
   {
    "name": "아이 화면에 개발 단계 안내 없음(소원함)",
    "ok": true,
-   "extra": "소원함\n하민의 보유 별 포인트\n255개\n\n학습과 배움 여정으로 모은 별이에요.\n\n적립 내역 11건\n내 소원 신청\n\n아직 신청한 소원이 없어요. 모은 별로 원하는 소원을 신청해 보세요.\n\n나를 위한 행복\n\n모은 별로 "
+   "extra": "소원함\n하민의 보유 별 포인트\n255개\n\n학습과 배움 여정으로 모은 별이에요.\n\n적립 내역 11건\n내 소원 신청\n\n아직 신청한 소원이 없어요. 모은 별로 원하는 소원을 신청해 보세요.\n\n나를 위한 행복\n좋아하는 간식"
   },
   {
    "name": "소원 신청 양식: 필요한 별·쓸 수 있는 별 안내 + 메모",
@@ -268,7 +268,7 @@
   {
    "name": "소원 신청 → 승인 대기 등록(신청 시 차감 없음, 10개 홀드)",
    "ok": true,
-   "extra": "{'status': 'pending', 'charged': 0, 'cost': 10, 'child': 'mxq9dunqurhkeq', 'note': '가족이랑 같이 먹고 싶어요', 'bal': 255, 'avail': 245, 'pend': 10, 'earned': 255}"
+   "extra": "{'status': 'pending', 'charged': 0, 'cost': 10, 'child': 'mxqb4f7ulofpv2', 'note': '가족이랑 같이 먹고 싶어요', 'bal': 255, 'avail': 245, 'pend': 10, 'earned': 255}"
   },
   {
    "name": "아이 소원함에 내 신청(승인 대기·신청 취소) 표시",
@@ -298,7 +298,7 @@
   {
    "name": "취소 뒤 같은 소원 다시 신청 가능(대기 1건)",
    "ok": true,
-   "extra": "mxq9eik7tqkku4"
+   "extra": "mxqb5306kko60q"
   },
   {
    "name": "아이 권한 차단: 보상 편집·승인·반려·완료·포인트 설정·토글 모두 막힘(상태 불변)",
@@ -343,7 +343,7 @@
   {
    "name": "반려 처리 + 사유 메모 저장 + 홀드 해제(별 그대로 245·쓸 수 있는 별 245)",
    "ok": true,
-   "extra": "{'status': 'rejected', 'memo': '이번 달은 다음에 사자', 'charged': 0, 'bal': 245, 'avail': 245, 'pend': 0, 'text': '소원함\\n아이들의 보유 별 포인트\\n\\n학습과 배움 여정으로 모은 별이에요. 아이마다 따로 쌓여요.\\n\\n하민\\n245개\\n지우\\n47개\\n적립 내역 17건\\n소원 신청 관리\\n\\n승인을 기다리는 소원 신청이 없어요.\\n\\n지난 소원 신청 3건\\n나를 위한 행복\\n\\n모은 별로 소원을 이루어요.\\n\\n좋아하는 간식\\n10개\\n고치기\\n지우기\\n가족 영화의 날\\n30개\\n고치기\\n지우기\\n원하는 놀이 활동\\n30개\\n고치기\\n지우기\\n테마파크 나들이\\n35개\\n고치기\\n지우기\\n갖고 싶은 책\\n40개\\n고치기\\n지우기\\n"
+   "extra": "{'status': 'rejected', 'memo': '이번 달은 다음에 사자', 'charged': 0, 'bal': 245, 'avail': 245, 'pend': 0, 'text': '소원함\\n아이들의 보유 별 포인트\\n\\n학습과 배움 여정으로 모은 별이에요. 아이마다 따로 쌓여요.\\n\\n하민\\n245개\\n지우\\n47개\\n적립 내역 17건\\n소원 신청 관리\\n\\n승인을 기다리는 소원 신청이 없어요.\\n\\n지난 소원 신청 3건\\n나를 위한 행복\\n좋아하는 간식\\n10개\\n고치기\\n지우기\\n가족 영화의 날\\n30개\\n고치기\\n지우기\\n원하는 놀이 활동\\n30개\\n고치기\\n지우기\\n테마파크 나들이\\n35개\\n고치기\\n지우기\\n갖고 싶은 책\\n40개\\n고치기\\n지우기\\n가족 나들이\\n80개\\n고치기\\n지우기"
   },
   {
    "name": "부모 소원함 지난 신청 로그에 반려·사유 표시",

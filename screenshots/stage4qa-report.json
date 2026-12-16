@@ -1,0 +1,643 @@
+{
+ "step": [
+  {
+   "name": "4단계 나눔·독서 코드 반영",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "기본 나눔 항목 5종 코드",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "독서 프로젝트·독서 별 코드",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "정원 손그림 SVG 5종(#303030 외곽선·팔레트·외부링크 없음)",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "name": "가족·아이 2명 생성",
+   "ok": true,
+   "extra": "['mxqbbllp2f4l4s', 'mxqbbllpldlbsa']"
+  },
+  {
+   "name": "기본값: 나눔 항목 5종·별 100개=500원·월 한도 없음·독서 별 5/30·기존 별 설정 유지",
+   "ok": true,
+   "extra": "{'items': ['어려운 이웃 돕기', '따뜻한 한 끼 나누기', '도움이 필요한 친구에게 책 선물하기', '지구촌 어린이 돕기', '직접 정한 나눔 활동'], 'n': 5, 'cfg': {'basisStars': 100, 'basisKrw': 500, 'monthlyLimit': 0}, 'read': {'day': 5, 'finish': 30}, 'pcfg': {'task': 5, 'allToday': 10, 'p25': 20, 'p50': 30, 'p75': 50, 'p100': 100}, 'wishes': 5}"
+  },
+  {
+   "name": "하민 기본 별 포인트 적립(학습 4·오늘 완료·여정 25/50/75/100)",
+   "ok": true,
+   "extra": "230"
+  },
+  {
+   "name": "지우는 아직 0개(자녀별 독립)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "소원함: 2열(나/이웃) 틀 유지 + 나눔의 정원/따뜻한 나눔 카드가 버튼으로 열림",
+   "ok": true,
+   "extra": "{'groups': 2, 'tiles': 2, 'items': 5, 'shareItems': 5, 'garden': True, 'shareGo': True, 'cfg': True, 'add': True, 'text': '소원함\\n아이들의 보유 별 포인트\\n\\n학습과 배움 여정으로 모은 별이에요. 아이마다 따로 쌓여요.\\n\\n하민\\n230개\\n지우\\n0개\\n적립 내역 9건\\n나를 위한 행복\\n좋아하는 간식\\n10개\\n고치기\\n지우기\\n가족 영화의 날\\n30개\\n고치기\\n지우기\\n원하는 놀이 활동\\n30개\\n고치기\\n지우기\\n갖고 싶은 책\\n40개\\n고치기\\n지우기\\n가족 나들이\\n80개\\n고치기\\n지우기\\n+ 보상 추가\\n이웃을 위한 행복\\n나눔의 정원\\n\\n마음이 꽃으로 피어나요\\n\\n따뜻한 나눔\\n\\n기부"
+  },
+  {
+   "name": "소원함 이웃 영역: 나눔 항목 5종·환산/한도·항목 추가·정원 안내",
+   "ok": true,
+   "extra": "소원함\n아이들의 보유 별 포인트\n\n학습과 배움 여정으로 모은 별이에요. 아이마다 따로 쌓여요.\n\n하민\n230개\n지우\n0개\n적립 내역 9건\n나를 위한 행복\n좋아하는 간식\n10개\n고치기\n지우기\n가족 영화의 날\n30개\n고치기\n지우기\n원하는 놀이 활동\n30개\n고치기\n지우기\n갖고 싶은 책\n40개\n고치기\n지우기\n가족 나들이\n80개\n고치기\n지우기\n+ 보상 추가\n이웃을 "
+  },
+  {
+   "name": "하단 메뉴는 여전히 4개(나눔 메뉴 추가 없음)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "부모: 나눔 항목 직접 추가",
+   "ok": true,
+   "extra": "{'id': 'mxqbbosy2mswnz', 'u': 1797436568914, 'title': '겨울 김장 나누기', 'icon': 'share-meal', 'memo': '이웃과 함께해요'}"
+  },
+  {
+   "name": "부모: 나눔 항목 편집",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "부모: 나눔 항목 삭제(기본 5종 유지)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "환산·한도 양식: 500/1,000/2,000/직접 입력 + 기준 별·월 한도",
+   "ok": true,
+   "extra": "{'presets': ['500', '1000', '2000', 'custom'], 'stars': '100', 'limit': '0', 'text': '나눔 환산 · 월 한도\\n✕\\n\\n아이가 나눔에 쓴 별 포인트를 실제 기부 금액으로 바꾸는 기준이에요.\\n\\n별 100개 기준 금액\\n500원\\n1,000원\\n2,000원\\n직접 입력\\n기준 별 포인트\\n월별 기부 한도 (원, 0 = 제한 없음)\\n\\n예: 별 100개 = 500원 · 별 50개는 약 250원\\n\\n취소\\n저장'}"
+  },
+  {
+   "name": "부모: 별 100개 = 1,000원 · 월 한도 1,500원 저장",
+   "ok": true,
+   "extra": "{'basisStars': 100, 'basisKrw': 1000, 'monthlyLimit': 1500}"
+  },
+  {
+   "name": "아이 소원함: 나눔 항목 5종에 '나눔 신청' 버튼, 부모 편집·설정 버튼 없음",
+   "ok": true,
+   "extra": "{'items': 5, 'asks': 5, 'edits': 0, 'cfgBtn': 0, 'text': '소원함\\n하민의 보유 별 포인트\\n230개\\n\\n학습과 배움 여정으로 모은 별이에요.\\n\\n적립 내역 9건\\n내 소원 신청\\n\\n아직 신청한 소원이 없어요. 모은 별로 원하는 소원을 신청해 보세요.\\n\\n나를 위한 행복\\n좋아하는 간식\\n10 / 10개\\n소원 신청\\n가족 영화의 날\\n30 / 30개\\n소원 신청\\n원하는 놀이 활동\\n30 / 30개\\n소원 신청\\n갖고 싶은 책\\n40 / 40개\\n소원 신청\\n가족 나들이\\n80 / 80개\\n소원 신청\\n이웃을 위한 행복\\n나눔의 정원\\n\\n마음이 꽃으로 피어나요\\n\\n따뜻한 나눔\\n\\n기부 · 따뜻한 식사 · 책 선물\\n\\n이웃을 위한 나눔\\n\\n별 10"
+  },
+  {
+   "name": "아이 소원함 안내: 별 100개 = 1,000원 · 지금 별 230개(약 2,300원) · 이번 달 남은 한도 1,500원",
+   "ok": true,
+   "extra": "소원함\n하민의 보유 별 포인트\n230개\n\n학습과 배움 여정으로 모은 별이에요.\n\n적립 내역 9건\n내 소원 신청\n\n아직 신청한 소원이 없어요. 모은 별로 원하는 소원을 신청해 보세요.\n\n나를 위한 행복\n좋아하는 간식\n10 / 10개\n소원 신청\n가족 영화의 날\n30 / 30개\n소원 신청\n원하는 놀이 활동\n30 / 30개\n소원 신청\n갖고 싶은 책\n40 / 40개\n소원 신청\n가족 나들이\n80 / 80개\n소원 신청\n이웃을 위한 행복\n나"
+  },
+  {
+   "name": "나눔 신청 양식: 사용할 별 선택 → 예상 기부 금액 800원 표시",
+   "ok": true,
+   "extra": "예상 기부 금액 800원 · 신청 뒤 남은 한도 700원"
+  },
+  {
+   "name": "승인 요청 → 승인 대기·별 80개 hold(잔액 유지·쓸 수 있는 별만 감소)·누적 0",
+   "ok": true,
+   "extra": "({'id': 'mxqbbsgcwdk94t', 'u': 1797436573644, 'child': 'mxqbbllp2f4l4s', 'itemId': 'share-default-1', 'itemTitle': '어려운 이웃 돕기', 'icon': 'share-donate', 'stars': 80, 'estWon': 800, 'actualWon': 0, 'status': 'pending', 'charged': 0, 'childNote': '겨울에 어려운 이웃이 따뜻했으면 좋겠어요', 'org': '', 'purpose': '', 'memo': '', 'realDate': '', 'requestedAt': 1797436573644, 'decidedAt': 0, 'approvedAt': 0, 'doneAt': 0},"
+  },
+  {
+   "name": "아이 소원함 '내 나눔 신청'에 승인 대기·신청 취소 표시",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "같은 나눔 항목은 중복 신청 버튼 잠김·안내",
+   "ok": true,
+   "extra": "{'dis': True, 'text': '나눔 신청\\n✕\\n\\n하민 · 어려운 이웃 돕기\\n\\n어려운 이웃 돕기\\n\\n쓸 수 있는 별 150개 · 별 100개 = 1,000원\\n\\n같은 나눔 항목은 이미 신청해서 처리 중이에요.\\n\\n이번 달 남은 나눔 한도는 700원이에요.\\n\\n사용할 별 포인트\\n\\n예상 기부 금액 1,000원 · 이번 달 남은 한도(700원)를 넘어요\\n\\n나눔에 담고 싶은 마음 (선택)\\n\\n신청하면 부모님 승인을 기다려요. 승인 전까지는 쓴 별이 묶여 있고, 반려하거나 취소하면 바로 풀려요.\\n\\n취소\\n이미 신청했어요'}"
+  },
+  {
+   "name": "쓸 수 있는 별 초과 신청 거절(잔액 초과 방지)",
+   "ok": true,
+   "extra": "쓸 수 있는 별이 1개 부족해요. 지금 쓸 수 있는 별은 150개예요."
+  },
+  {
+   "name": "월 한도 초과 신청 차단(1,500원 한도·남은 700원 안내)",
+   "ok": true,
+   "extra": "이번 달 나눔 한도(1,500원)를 넘어 신청할 수 없어요. 남은 한도는 700원이에요."
+  },
+  {
+   "name": "40개=400원 신청 → 두 번째 승인 대기(월 누적 1,200원)",
+   "ok": true,
+   "extra": "{'id': 'mxqbburd91k08q', 'u': 1797436576633, 'child': 'mxqbbllp2f4l4s', 'itemId': 'share-default-2', 'itemTitle': '따뜻한 한 끼 나누기', 'icon': 'share-meal', 'stars': 40, 'estWon': 400, 'actualWon': 0, 'status': 'pending', 'charged': 0, 'childNote': '', 'org': '', 'purpose': '', 'memo': '', 'realDate': '', 'requestedAt': 1797436576633, 'decidedAt': 0, 'approvedAt': 0, 'doneAt': 0}"
+  },
+  {
+   "name": "아이 신청 취소 → 상태 취소·예약 별 즉시 반환(묶임 80→0 추가분)",
+   "ok": true,
+   "extra": "('canceled', 80, 150, 800)"
+  },
+  {
+   "name": "취소 뒤 같은 항목 다시 신청 가능",
+   "ok": true,
+   "extra": "{'id': 'mxqbbvnqcwxt8m', 'u': 1797436577798, 'child': 'mxqbbllp2f4l4s', 'itemId': 'share-default-2', 'itemTitle': '따뜻한 한 끼 나누기', 'icon': 'share-meal', 'stars': 40, 'estWon': 400, 'actualWon': 0, 'status': 'pending', 'charged': 0, 'childNote': '', 'org': '', 'purpose': '', 'memo': '', 'realDate': '', 'requestedAt': 1797436577798, 'decidedAt': 0, 'approvedAt': 0, 'doneAt': 0}"
+  },
+  {
+   "name": "부모 소원함: 나눔 신청 관리 · 승인 대기 2건 승인/반려 버튼",
+   "ok": true,
+   "extra": "{'rows': 3, 'approve': 2, 'reject': 2, 'text': '소원함\\n아이들의 보유 별 포인트\\n\\n학습과 배움 여정으로 모은 별이에요. 아이마다 따로 쌓여요.\\n\\n하민\\n230개\\n승인 대기 120개\\n지우\\n0개\\n적립 내역 9건\\n나를 위한 행복\\n좋아하는 간식\\n10개\\n고치기\\n지우기\\n가족 영화의 날\\n30개\\n고치기\\n지우기\\n원하는 놀이 활동\\n30개\\n고치기\\n지우기\\n갖고 싶은 책\\n40개\\n고치기\\n지우기\\n가족 나들이\\n80개\\n고치기\\n지우기\\n+ 보상 추가\\n이웃을 위한 행복\\n나눔의 정원\\n\\n마음이 꽃으로 피어나요\\n\\n따뜻한 나눔\\n\\n기부 · 따뜻한 식사 · 책 선물\\n\\n이웃을 위한 나눔\\n별 100개 = 1,000원 · 월 한도 1,500원\\n환"
+  },
+  {
+   "name": "부모 승인 → '승인 완료'·별 80개 확정 차감·아직 실제 기부 전이라 누적 0·정원 꽃 0",
+   "ok": true,
+   "extra": "{'r': {'id': 'mxqbbsgcwdk94t', 'u': 1797436578869, 'child': 'mxqbbllp2f4l4s', 'itemId': 'share-default-1', 'itemTitle': '어려운 이웃 돕기', 'icon': 'share-donate', 'stars': 80, 'estWon': 800, 'actualWon': 0, 'status': 'approved', 'charged': 1, 'childNote': '겨울에 어려운 이웃이 따뜻했으면 좋겠어요', 'org': '', 'purpose': '', 'memo': '', 'realDate': '', 'requestedAt': 1797436573644, 'decidedAt': 1797436578869, 'approvedAt'"
+  },
+  {
+   "name": "승인 완료 상태 구분 표시(승인 대기/승인 완료)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "부모 반려 → 상태 반려·사유 저장·예약 별 즉시 반환(월 누적 1,200→800)",
+   "ok": true,
+   "extra": "('rejected', 0, 150, 800)"
+  },
+  {
+   "name": "실제 기부 완료 기록 양식: 기부처·기부 목적·실제 기부 날짜·나눔 활동 메모·실제 금액",
+   "ok": true,
+   "extra": "{'org': True, 'purpose': True, 'realDate': True, 'memo': True, 'actualWon': True, 'text': '실제 기부 완료 기록\\n✕\\n\\n하민 · 어려운 이웃 돕기 · ★ 80개 · 예상 800원\\n\\n기부처\\n기부 목적\\n실제 기부 날짜\\n실제 기부 금액 (원)\\n나눔 활동 메모\\n\\n기록하면 상태가 ‘실제 기부 완료’로 바뀌고, 누적 기부 금액과 나눔의 정원에 반영돼요.\\n\\n취소\\n실제 기부 완료로 기록'}"
+  },
+  {
+   "name": "기부처 없이 완료 기록 거절",
+   "ok": true,
+   "extra": "기부처를 적어 주세요."
+  },
+  {
+   "name": "실제 기부 완료 기록 → 상태 done·기부처/목적/날짜/메모/실제 금액 375원 저장·누적 375원·꽃 1송이",
+   "ok": true,
+   "extra": "{'r': {'id': 'mxqbbsgcwdk94t', 'u': 1797436581439, 'child': 'mxqbbllp2f4l4s', 'itemId': 'share-default-1', 'itemTitle': '어려운 이웃 돕기', 'icon': 'share-donate', 'stars': 80, 'estWon': 800, 'actualWon': 375, 'status': 'done', 'charged': 1, 'childNote': '겨울에 어려운 이웃이 따뜻했으면 좋겠어요', 'org': '나주시사회복지협의회', 'purpose': '어려운 이웃 겨울나기', 'memo': '함께 마음을 모았어요', 'realDate': '2026-12-17', 'requestedAt': 1797436573644, "
+  },
+  {
+   "name": "실제 기부 완료된 나눔은 취소되지 않음",
+   "ok": true,
+   "extra": "승인 전이거나 승인한 나눔 신청만 취소할 수 있어요."
+  },
+  {
+   "name": "부모: 월 한도 5,000원으로 변경",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "두 번째 나눔 승인 → 승인 완료(누적은 아직 375원·꽃 1송이)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "두 번째 실제 기부 완료(기본 금액 400원) → 누적 775원·꽃 2송이",
+   "ok": true,
+   "extra": "{'w': 775, 'c': 2, 'aw': 400}"
+  },
+  {
+   "name": "세 번째 실제 기부 완료 → 누적 1,275원·꽃 3송이",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "네 번째 신청 취소 → 별 10개 즉시 반환",
+   "ok": true,
+   "extra": "{'s': 'canceled', 'av': 60}"
+  },
+  {
+   "name": "승인된 나눔 신청을 부모가 취소 → 별 15개 즉시 반환(확정 차감 해제)",
+   "ok": true,
+   "extra": "{'s': 'canceled', 'ch': 0, 'bal': 60, 'avail': 60, 'spent': 170}"
+  },
+  {
+   "name": "나눔 회계: 누적 1,275원·3송이·쓴 별 170개·잔액 60개·대기 0",
+   "ok": true,
+   "extra": "{'earn': 230, 'spent': 170, 'wishSpent': 0, 'bal': 60, 'avail': 60, 'pend': 0, 'done': 1275, 'cnt': 3}"
+  },
+  {
+   "name": "나눔의 정원: 소원함 안에서 열림(뒤로 가기) · 제목·꽃 3송이·참여 3번·누적 1,275원",
+   "ok": true,
+   "extra": "{'h1': '나눔의 정원', 'back': True, 'stats': '나눔으로 피어난 꽃\\n3송이\\n나눔 참여 횟수\\n3번\\n실제 누적 기부 금액\\n1,275원', 'plants': 3, 'flies': 2, 'records': 3, 'plantKeys': ['grow-flower', 'grow-sprout', 'garden-flower-pink'], 'balls': True, 'text': '‹ 소원함\\n나눔의 정원\\n나눔으로 피어난 꽃\\n3송이\\n나눔 참여 횟수\\n3번\\n실제 누적 기부 금액\\n1,275원\\n나눔 활동 기록\\n하민\\n따뜻한 한 끼 나누기\\n광주사회복지공동모금회 · 2026년 12월 17일 목요일 · 400원 · ★ 40개\\n\\n따뜻한 한 끼 나누기\\n\\n한 끼의 온기를 담았어요\\n\\n"
+  },
+  {
+   "name": "정원 그림: 실제 기부 완료마다 꽃·새싹·나비 추가(3그루·나비 2마리 이상·이미지 정상)",
+   "ok": true,
+   "extra": "['grow-flower', 'grow-sprout', 'garden-flower-pink']"
+  },
+  {
+   "name": "나눔 활동 기록 3건: 기부처·날짜·메모 표시",
+   "ok": true,
+   "extra": "‹ 소원함\n나눔의 정원\n나눔으로 피어난 꽃\n3송이\n나눔 참여 횟수\n3번\n실제 누적 기부 금액\n1,275원\n나눔 활동 기록\n하민\n따뜻한 한 끼 나누기\n광주사회복지공동모금회 · 2026년 12월 17일 목요일 · 400원 · ★ 40개\n\n따뜻한 한 끼 나누기\n\n한 끼의 온기를 담았어요\n\n어려운 이웃 돕기\n나주시사회복지협의회 · 2026년 12월 17일 목요일 · 375원 · ★ 80개\n\n어려운 이웃 겨울나기\n\n함께 마음을 모았어요\n\n도움이 필요한 친구에게 책 선물하기\n지구촌 아이들 책나눔 후원 · 2026년 12월 16일 수요일 · 5"
+  },
+  {
+   "name": "정원 화면: 형제자매 비교·순위 없음",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "부모 정원: 자녀 선택 탭(하민·지우)·하민 정원 3송이",
+   "ok": true,
+   "extra": "['하민', '지우']"
+  },
+  {
+   "name": "지우 정원: 독립 표시 0송이·0원·따뜻한 빈 안내(불이익·비교 없음)",
+   "ok": true,
+   "extra": "(0, '나눔으로 피어난 꽃\\n0송이\\n나눔 참여 횟수\\n0번\\n실제 누적 기부 금액\\n0원')"
+  },
+  {
+   "name": "정원 뒤로 가기 → 소원함",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "지우도 자기 학습으로 별 적립(자녀별 독립)",
+   "ok": true,
+   "extra": "220"
+  },
+  {
+   "name": "아이 역할: 승인·반려·완료·항목 편집·환산/한도·독서 별 설정 모두 차단(시트 안 열림·부모님 안내·상태 불변)",
+   "ok": true,
+   "extra": "[('shareApprove', False, '나눔 승인은 부모님(자람교무실)만 할 수 있어요.'), ('shareReject', False, '나눔 승인·반려는 부모님(자람교무실)만 할 수 있어요.'), ('shareDone', False, '실제 기부 완료 기록은 부모님(자람교무실)만 할 수 있어요.'), ('shareCfgForm', False, '기부 환산·월 한도는 부모님(자람교무실)만 바꿀 수 있어요.'), ('shareItemForm', False, '나눔 항목은 부모님(자람교무실)만 정할 수 있어요.'), ('shareItemDelete', False, '나눔 항목은 부모님(자람교무실)만 지울 수 있어요.'), ('readCfgForm', False, '독서 별 포인트는 부모님(자람교무실)만 "
+  },
+  {
+   "name": "아이 역할: 다른 아이의 나눔 신청은 취소하지 못함",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "부모는 미승인 나눔 신청을 취소할 수 있음(지우 신청 정리)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "책장에 '몽실 언니' 등록(100쪽·하루 10쪽 계획·오늘 학습 생성)",
+   "ok": true,
+   "extra": "{'id': 'mxqbcaf71pd10n', 'status': '읽는 중', 'lastPage': 0, 'lastChapter': 0, 'started': '', 'finished': '', 'courseId': 'mxqbcaf7fowhv1', 'finishNote': '', 'reviewNote': '', 'plan': {'mode': 'pages', 'start': '2026-12-17', 'goal': '2027-01-06', 'perDay': 10, 'days': [1, 2, 3, 4, 5, 6, 0]}, 'child': 'mxqbbllp2f4l4s', 'title': '몽실 언니', 'author': '', 'publisher': '', 'isbn': '', 'pages': 100, 'chapter"
+  },
+  {
+   "name": "아이 오늘 화면: 책 읽기 학습 카드에 '독서 별 5개' 함께 표시",
+   "ok": true,
+   "extra": "자람교실 · 12월 17일 (목)\n하민의 오늘\n보유 별 포인트\n60개\n소원함 ›\n자녀\n하민\n지우\n오늘의 학습\n+ 개인 학습\n1/2 완료\n독서\n·\n몽실 언니 읽기\n10쪽\n별 5개 + 독서 별 5개\n⋯\n수학\n·\n수학 기초\n1~2쪽\n별 5개 받음\n채점 요청하기\n✓\n⋯\n자람책장\n읽는 중 1권\n전체 ›\n몽실 언니\n몽실 언니\n0%\n오늘의 일정\n\n오늘은 따로 정해진 일정이 없어요.\n\n하루 인사\n등교 인사 남기기\n하고 싶을 때만 눌러요."
+  },
+  {
+   "name": "책 읽기 기록 → 오늘의 독서 학습 완료·책 진도 10쪽·오늘 독서 별 5개 + 학습 별 5개 지급",
+   "ok": true,
+   "extra": "(240, 230, {'id': 'mxqbcbiljybtit', 'key': 'read:day:mxqbcaf71pd10n:2026-12-17', 'child': 'mxqbbllp2f4l4s', 'kind': 'read', 'band': 0, 'amount': 5, 'title': '『몽실 언니』 오늘 독서', 'date': '2026-12-17', 'refId': 'mxqbcaf71pd10n', 'active': 1, 'u': 1797436598349}, {'id': 'mxqbcbilh2zjbk', 'key': 'task:mxqbcaf7rsk7p4', 'child': 'mxqbbllp2f4l4s', 'kind': 'task', 'band': 0, 'amount': 5, 'title': '몽실 언니 읽기', "
+  },
+  {
+   "name": "같은 독서 기록 다시 입력 → gained 0·오늘 학습 중복 생성 0·별 포인트 중복 지급 0(기록 1개씩)",
+   "ok": true,
+   "extra": "{'gained': 0, 'before': {'r': 1, 'aw': 18, 'earn': 240}, 'after': {'r': 1, 'aw': 18, 'earn': 240, 'actual': 10, 'dayN': 1, 'taskN': 1}}"
+  },
+  {
+   "name": "같은 날 더 읽어도 오늘 독서 별은 한 번만(10→25쪽·gained 15·독서/학습 별 추가 지급 0)",
+   "ok": true,
+   "extra": "{'gained': 15, 'dNonProj': 0, 'dayN': 1, 'dayAmt': 5, 'last': 25, 'earn': 260}"
+  },
+  {
+   "name": "오늘 독서 완료 취소 → 독서 별·학습 별 회수, 다시 완료 → 같은 기록 되살림(중복 0)",
+   "ok": true,
+   "extra": "({'st': 'todo', 'day': 0, 'ta': 0, 'earn': 240}, {'st': 'done', 'day': 1, 'ta': 1, 'dayN': 1, 'taskN': 1, 'earn': 260}, 260)"
+  },
+  {
+   "name": "완독 → 상태 완독·완독 별 30개 지급·성장기록 완독 1건",
+   "ok": true,
+   "extra": "({'id': 'mxqbccrv2b8jxc', 'key': 'read:book:mxqbcaf71pd10n', 'child': 'mxqbbllp2f4l4s', 'kind': 'book', 'band': 0, 'amount': 30, 'title': '『몽실 언니』 완독', 'date': '2026-12-17', 'refId': 'mxqbcaf71pd10n', 'active': 1, 'u': 1797436599979}, 290, 260, 1)"
+  },
+  {
+   "name": "완독을 다시 기록해도 완독 별·성장기록 중복 없음",
+   "ok": true,
+   "extra": "{'earn': 290, 'bookN': 1, 'notes': 1}"
+  },
+  {
+   "name": "완독 취소 → 완독 별 회수, 다시 완독 → 같은 기록 되살림(중복 0)",
+   "ok": true,
+   "extra": "({'st': '읽는 중', 'aw': 0, 'earn': 260}, {'st': '완독', 'aw': 1, 'bookN': 1, 'earn': 290})"
+  },
+  {
+   "name": "독서 별 포인트 양식: 오늘 독서 5·완독 30",
+   "ok": true,
+   "extra": "{'day': '5', 'finish': '30'}"
+  },
+  {
+   "name": "부모: 독서 별 포인트 7/40 저장",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "설정에 독서 별 포인트·이웃을 위한 나눔 항목",
+   "ok": true,
+   "extra": "설정\n✕\n\n마음자람홈스쿨\n\n학교 이름·학기\n+ 아이\n+ 휴일·방학\n가족 코드 · 기기 연결\nMJ-FYBG-DX9M\n\n동기화됨 · 오전 12:56\n\n공유\n지금 동기화\n아이\n하민\n고치기\n지우\n고치기\n아이 학습계획 권한\n아이가 스스로 학습계획 등록·수정\n\n켜면 자람교실에서도 간편 등록·일괄 "
+  },
+  {
+   "name": "둘째 책 '정글북'(80쪽) 등록",
+   "ok": true,
+   "extra": "{'id': 'mxqbcf60s79ad8', 'status': '읽을 예정', 'lastPage': 0, 'lastChapter': 0, 'started': '', 'finished': '', 'courseId': '', 'finishNote': '', 'reviewNote': '', 'plan': None, 'child': 'mxqbbllp2f4l4s', 'title': '정글북', 'author': '', 'publisher': '', 'isbn': '', 'pages': 80, 'chapters': 0, 'category': '', 'cover': '', 'memo': '', 'u': 1797436603080}"
+  },
+  {
+   "name": "독서 프로젝트 양식(이름·시작일·목표일·메모)",
+   "ok": true,
+   "extra": "({'title': '『정글북』 독서 프로젝트', 'end': '2027-01-16'}, '독서 프로젝트 만들기\\n✕\\n\\n정글북 · 전체 80쪽 · 지금 0쪽\\n\\n프로젝트 이름\\n시작일\\n목표일\\n메모 (선택)\\n\\n배움 여정에 독서 목표와 진행률이 함께 보이고, 책 읽기 교재가 이 목표에 이어져요.\\n\\n취소\\n독서 프로젝')"
+  },
+  {
+   "name": "책으로 독서 프로젝트 등록: 목표(프로젝트·bookId)·읽기 교재 연결·진행률 0%",
+   "ok": true,
+   "extra": "{'g': {'id': 'mxqbcftlfhgb00', 'u': 1797436603929, 'child': 'mxqbbllp2f4l4s', 'kind': '프로젝트', 'title': '『정글북』 독서 프로젝트', 'start': '2026-12-17', 'end': '2027-01-06', 'memo': '', 'bookId': 'mxqbcf60s79ad8'}, 'c': {'id': 'mxqbcftl3vcm8z', 'u': 1797436603929, 'child': 'mxqbbllp2f4l4s', 'bookId': 'mxqbcf60s79ad8', 'type': '페이지형', 'subject': '독서', 'title': '정글북 읽기', 'status': '진행 중', 'finite': True, 'sta"
+  },
+  {
+   "name": "배움 여정 목표별: 독서 프로젝트 목표 카드·책 제목·진행률(0%) 표시",
+   "ok": true,
+   "extra": "교재·목표\n시간표\n성장기록\n교육과정\n+ 목표\n템플릿\n지난주 계획 복사\n자주 쓰는 학습\n교재별\n목표별\n아이\n가족 전체\n하민\n지우\n과목\n전체 과목\n독서\n수학\n영어\n하는 곳\n전체\n가정\n학원\n교회\n학교\n상태\n진행 중\n완료\n일시중단\n전체\n프로젝트\n하민\nD-20\n『정글북』 독서 프로젝트\n『정글북』 · 12월 17일 ~ 목표일 1월 6일 · 교재 1개\n0 / 80\n0%\n하민독서📖 독서 프로젝트🎯 『정글북』 독서 프로젝트가정진행 중\n정글북 읽기\n0\n/ 80쪽\n0%\n씨앗\n\n예정"
+  },
+  {
+   "name": "배움 여정 교재별: 독서 프로젝트 배지·책 읽기 프로젝트 표시",
+   "ok": true,
+   "extra": "교재·목표\n시간표\n성장기록\n교육과정\n＋ 간편 등록\n일괄 등록\n+ 교재·활동\n지난주 계획 복사\n자주 쓰는 학습\n교재별\n목표별\n아이\n가족 전체\n하민\n지우\n과목\n전체 과목\n독서\n수학\n영어\n하는 곳\n전체\n가정\n학원\n교회\n학교\n상태\n진행 중\n완료\n일시중단\n전체\n성장 프로젝트\n1개\n꽃과 열매까지\n0개\n평균 진행률\n0%\n하민독서📖 독서 프로젝트🎯 『정글북』 독서 프로젝"
+  },
+  {
+   "name": "배움 여정 상세: 독서 목표·진행률·자람책장에서 보기 버튼",
+   "ok": true,
+   "extra": "‹ 교재·목표\n배움 여정\n학습계획 고치기\n관리 메뉴\n하민독서진행 중🎯 『정글북』 독서 프로젝트\n정글북 읽기\n\n페이지형 · 목표일 기준 · 가정\n\n현재 진도\n0 / 80쪽\n진행률\n0%\n예정 완료일\n1월 6일\n성장 길\n씨앗 단계\n씨앗지금 여기\n0% · 시작\n새싹\n25% · 20쪽\n★ 20개\n★\n어린잎\n50% · 40쪽\n★ 30개\n★\n꽃봉오리\n75% · 60쪽\n"
+  },
+  {
+   "name": "정글북 20쪽 읽기 → 목표 진행률 25%(20/80)·새 독서 별 7개·학습 별 5개·여정 25% 구간 20개",
+   "ok": true,
+   "extra": "({'done': 20, 'total': 80, 'pct': 25, 'courses': 1}, {'id': 'mxqbci3jreo0we', 'key': 'read:day:mxqbcf60s79ad8:2026-12-17', 'child': 'mxqbbllp2f4l4s', 'kind': 'read', 'band': 0, 'amount': 7, 'title': '『정글북』 오늘 독서', 'date': '2026-12-17', 'refId': 'mxqbcf60s79ad8', 'active': 1, 'u': 1797436606879}, 322, 290)"
+  },
+  {
+   "name": "정글북 같은 기록 다시 입력 → gained 0·학습/진도/별 중복 없음",
+   "ok": true,
+   "extra": "{'gained': 0, 'before': {'tasks': 15, 'done': 20, 'earn': 322}, 'after': {'tasks': 15, 'done': 20, 'earn': 322, 'dayN': 1}}"
+  },
+  {
+   "name": "아이 배움 여정: 독서 프로젝트 목표 25%·20/80 표시",
+   "ok": true,
+   "extra": "교재·목표\n시간표\n성장기록\n교재별 배움 여정\n교재별\n목표별\n과목\n전체 과목\n독서\n수학\n하는 곳\n전체\n가정\n학원\n교회\n학교\n프로젝트\n하민\nD-20\n『정글북』 독서 프로젝트\n『정글북』 · 12월 17일 ~ 목표일 1월 6일 · 교재 1개\n20 / 80\n25%\n하민독서📖 독서 프로젝트🎯 『정글북』 독서 프로젝트가정진행 중\n정글북 읽기\n20\n/ 80쪽\n25%\n새싹\n\n예정 완료일 1월 6일 (수) ·"
+  },
+  {
+   "name": "책 상세: 독서 프로젝트 25% 표시·배움 여정 보기, 아이 화면에는 프로젝트 등록 버튼 없음",
+   "ok": true,
+   "extra": "정글북\n✕\n정글북\n읽는 중\n하민\n\n저자·출판사 미입력\n\n20 / 80쪽 · 25%\n\n목표일 1월 6일까지 · 월·화·수·목·금요일 · 다음 12월 18일 21–26쪽\n\n📖 독서 프로젝트\n『정글북』 독서 프로젝트\n25% · 20/80\n읽은 데까지 기록\n완독으로\n독후활동 남기기\n배움 여정 보기\n\n완독으로 표시하면 성장기록에 이 책의 완독이 한 번만 남아요."
+  },
+  {
+   "name": "아이 역할: 독서 프로젝트 등록 차단",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "부모 책 상세: 독서 프로젝트 고치기 버튼·진행률 25%",
+   "ok": true,
+   "extra": "정글북\n✕\n정글북\n읽는 중\n하민\n\n저자·출판사 미입력\n\n20 / 80쪽 · 25%\n\n목표일 1월 6일까지 · 월·화·수·목·금요일 · 다음 12월 18일 21–26쪽\n\n📖 독서 프로젝트\n『정글북』 독서 프로젝트\n25% · 20/80\n읽은 데까지 기록\n독서 계획 고치기\n완독으로\n독후활동 남기기\n독서 프로젝트 고치기\n배움 여정 보기\n책 고치기\n책장에서 빼기\n\n"
+  },
+  {
+   "name": "정글북 완독 → 바꾼 완독 별 40개 지급",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "간결화(아이 오늘): 카드에 그림·교재명·범위·별·체크만(진도율·진행바·메타·중복 분량 없음)",
+   "ok": true,
+   "extra": "{'rows': 3, 'hasMeta': False, 'title': '수학 기초', 'amt': '1~2쪽', 'illus': 48, 'titleSize': 14, 'amtSize': 20, 'dot': 27, 'tick': 48, 'tickH': 48, 'band': {'h': 34, 'text': '보유 별 포인트\\n192개\\n소원함 ›'}, 'shelf': {'hasStats': False, 'text': '자람책장\\n읽는 중 0권\\n전체 ›\\n\\n지금 읽는 책이 없어요.', 'h': 89}, 'header': '마음자람홈스쿨\\n자람교실', 'text': '자람교실 · 12월 17일 (목)\\n하민의 오늘\\n보유 별 포인트\\n192개\\n소원함 ›\\n자녀\\n하민\\n지우\\n오늘의 학습\\n+ 개인 학습\\n3"
+  },
+  {
+   "name": "체크 원 24~28px · 터치 영역 48px 이상",
+   "ok": true,
+   "extra": "(27, 48, 48)"
+  },
+  {
+   "name": "상단 별 포인트 한 줄 칩(높이 44px 이하·'보유 별 포인트' 문구 유지)",
+   "ok": true,
+   "extra": "{'h': 34, 'text': '보유 별 포인트\\n192개\\n소원함 ›'}"
+  },
+  {
+   "name": "자람책장 홈 카드: 읽는 중 중심 간결(통계 3칸 없음·'읽는 중'·읽는 책 제목)",
+   "ok": true,
+   "extra": "{'hasStats': False, 'text': '자람책장\\n읽는 중 0권\\n전체 ›\\n\\n지금 읽는 책이 없어요.', 'h': 89}"
+  },
+  {
+   "name": "반복 슬로건 제거(상단 헤더에 슬로건 없음)",
+   "ok": true,
+   "extra": "마음자람홈스쿨\n자람교실"
+  },
+  {
+   "name": "아이 화면 32px 미만 작은 버튼 없음",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "name": "간결화(부모 오늘): 카드에 부가 정보 없음·그림 48px 이상·요약 카드 유지·아이별 별 칩",
+   "ok": true,
+   "extra": "{'rows': 4, 'heroH': 74, 'hasExtra': False, 'illus': 48, 'amt': True, 'chips': 2, 'summary': 1, 'text': '자람교무실 · 12월 17일 (목)\\n오늘도 자라는 아이들\\n오늘의 학습\\n자녀 선택\\n전체 아이\\n하민\\n지우\\n하민\\n192\\n지우\\n220\\n4/4\\n완료\\n채점 대기\\n0\\n확인 요청\\n0\\n남은 학습\\n0\\n🌱\\n하민\\n3/3\\n🌱\\n지우\\n1/1\\n아이들이 오늘 하는 학습\\n하민\\n수학\\n수학 기초\\n\\n1~2쪽\\n별 5개 받음\\n\\n채점\\n여정\\n지우\\n영어\\n영어 단어\\n\\n1쪽\\n별 5개 받음\\n\\n채점\\n여정\\n하민\\n독서\\n몽실 언니 읽기\\n\\n10쪽\\n별 5개 + 독서 별 7개 받음\\n\\n채점\\n여정\\"
+  },
+  {
+   "name": "iPhone 375 · iPad 768 가로 넘침 0 (오늘·여정·배움상세·책장·소원함·정원·시트)",
+   "ok": true,
+   "extra": "{}"
+  },
+  {
+   "name": "모든 화면에서 깨진 이미지 0 (정원 꽃·나비·화분 포함)",
+   "ok": true,
+   "extra": "{}"
+  },
+  {
+   "name": "예전 데이터: 나눔 항목 5종·기본 환산/한도·독서 별 기본값·기존 교재 유지",
+   "ok": true,
+   "extra": "{'items': 5, 'seed': True, 'cfg': {'basisStars': 100, 'basisKrw': 500, 'monthlyLimit': 0}, 'read': {'day': 5, 'finish': 30}, 'reqs': 0, 'wishes': 5, 'courses': 1, 'share0': '어려운 이웃 돕기'}"
+  },
+  {
+   "name": "예전 데이터 소원함: 나눔 항목 5종·정원 카드 렌더링(오류 없음)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "예전 데이터 나눔의 정원: 빈 정원 안내",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "기기 병합·백업 호환: 나눔 신청/항목 유지·최신 환산/독서 설정 반영·상태 charged 정규화",
+   "ok": true,
+   "extra": "{'cfg1': {'basisStars': 100, 'basisKrw': 2000, 'monthlyLimit': 9000}, 'read1': {'day': 9, 'finish': 55}, 'reqs1': 16, 'items1': 5, 'cfg2': {'basisStars': 100, 'basisKrw': 2000, 'monthlyLimit': 9000}, 'read2': {'day': 9, 'finish': 55}, 'reqs2': 16, 'charged': True, 'backup': True}"
+  },
+  {
+   "name": "바깥(서버) 요청 0 — 로컬·가짜 서버로만 진행",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "name": "콘솔 오류 0",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "name": "페이지 오류 0",
+   "ok": true,
+   "extra": "[]"
+  }
+ ],
+ "console": [],
+ "page_errors": [],
+ "shots": [
+  "screenshots/stage4qa-wish-parent-iphone.png",
+  "screenshots/stage4qa-share-parent-iphone.png",
+  "screenshots/stage4qa-wish-kid-iphone.png",
+  "screenshots/stage4qa-share-kid-iphone.png",
+  "screenshots/stage4qa-share-ask-iphone.png",
+  "screenshots/stage4qa-wish-parent-reqs-iphone.png",
+  "screenshots/stage4qa-garden-kid-iphone.png",
+  "screenshots/stage4qa-garden-parent-iphone.png",
+  "screenshots/stage4qa-goal-view-iphone.png",
+  "screenshots/stage4qa-project-page-iphone.png",
+  "screenshots/stage4qa-book-detail-project-iphone.png",
+  "screenshots/stage4qa-today-kid-iphone.png",
+  "screenshots/stage4qa-shelf-home-kid-iphone.png",
+  "screenshots/stage4qa-today-parent-iphone.png",
+  "screenshots/stage4qa-today-parent-ipad.png",
+  "screenshots/stage4qa-wish-parent-ipad.png",
+  "screenshots/stage4qa-garden-parent-ipad.png"
+ ],
+ "requests": [
+  "http://127.0.0.1:8164/",
+  "http://127.0.0.1:8164/assets/styles.css",
+  "http://127.0.0.1:8164/assets/fonts/NanumSquareRoundR.woff2",
+  "http://127.0.0.1:8164/assets/fonts/NanumSquareRoundEB.woff2",
+  "http://127.0.0.1:8164/assets/app.js",
+  "http://127.0.0.1:8164/assets/views.js",
+  "http://127.0.0.1:8164/assets/forms.js",
+  "http://127.0.0.1:8164/assets/ai.js",
+  "http://127.0.0.1:8164/assets/icon-192.png",
+  "http://127.0.0.1:8164/assets/illus/menu-today.svg",
+  "http://127.0.0.1:8164/assets/illus/menu-journey.svg",
+  "http://127.0.0.1:8164/assets/illus/menu-books.svg",
+  "http://127.0.0.1:8164/assets/illus/menu-wish.svg",
+  "http://127.0.0.1:8164/assets/hero-parent-alpha.webp",
+  "http://127.0.0.1:8164/assets/fonts/NanumSquareRoundB.woff2",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_create",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_rev",
+  "http://127.0.0.1:8164/assets/illus/rew-star.svg",
+  "http://127.0.0.1:8164/assets/pose-write-jarami.webp",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_get",
+  "http://127.0.0.1:8164/assets/illus/sub-math.svg",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_put",
+  "http://127.0.0.1:8164/assets/illus/rew-wishbox.svg",
+  "http://127.0.0.1:8164/assets/illus/rew-medal.svg",
+  "http://127.0.0.1:8164/assets/illus/rew-trophy.svg",
+  "http://127.0.0.1:8164/assets/illus/rew-gift.svg",
+  "http://127.0.0.1:8164/assets/illus/rew-snack.svg",
+  "http://127.0.0.1:8164/assets/illus/rew-movie.svg",
+  "http://127.0.0.1:8164/assets/illus/rew-play.svg",
+  "http://127.0.0.1:8164/assets/illus/rew-book.svg",
+  "http://127.0.0.1:8164/assets/illus/rew-trip.svg",
+  "http://127.0.0.1:8164/assets/illus/share-hands.svg",
+  "http://127.0.0.1:8164/assets/illus/share-donate.svg",
+  "http://127.0.0.1:8164/assets/illus/share-heart.svg",
+  "http://127.0.0.1:8164/assets/illus/grow-flower.svg",
+  "http://127.0.0.1:8164/assets/illus/grow-seed.svg",
+  "http://127.0.0.1:8164/assets/illus/grow-sprout.svg",
+  "http://127.0.0.1:8164/assets/illus/grow-leaf.svg",
+  "http://127.0.0.1:8164/assets/illus/share-meal.svg",
+  "http://127.0.0.1:8164/assets/illus/share-bookgift.svg",
+  "http://127.0.0.1:8164/assets/illus/share-earth.svg",
+  "http://127.0.0.1:8164/assets/illus/grow-bud.svg",
+  "http://127.0.0.1:8164/assets/illus/grow-fruit.svg",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_put",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_rev",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_put",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_put",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_put",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_put",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_rev",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_put",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_put",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_put",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_rev",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_put",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_put",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_put",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_put",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_rev",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_put",
+  "http://127.0.0.1:8164/assets/illus/garden-butterfly.svg",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_put",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_put",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_put",
+  "http://127.0.0.1:8164/assets/illus/garden-flower-pink.svg",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_put",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_put",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_rev",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_put",
+  "http://127.0.0.1:8164/assets/illus/garden-pot.svg",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_put",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_rev",
+  "http://127.0.0.1:8164/assets/hero-parent-alpha.webp",
+  "http://127.0.0.1:8164/assets/illus/sub-math.svg",
+  "http://127.0.0.1:8164/assets/illus/sub-english.svg",
+  "http://127.0.0.1:8164/assets/pose-write-jarami.webp",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_put",
+  "http://127.0.0.1:8164/assets/illus/sub-reading.svg",
+  "http://127.0.0.1:8164/assets/hero-student-alpha.webp",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_put",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_rev",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_put",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_put",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_put",
+  "http://127.0.0.1:8164/assets/hero-parent-alpha.webp",
+  "http://127.0.0.1:8164/assets/illus/sub-english.svg",
+  "http://127.0.0.1:8164/assets/pose-write-jarami.webp",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_put",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_put",
+  "http://127.0.0.1:8164/assets/illus/mgr-bookshelf.svg",
+  "http://127.0.0.1:8164/assets/illus/mgr-calendar.svg",
+  "http://127.0.0.1:8164/assets/illus/grow-flower.svg",
+  "http://127.0.0.1:8164/assets/illus/grow-seed.svg",
+  "http://127.0.0.1:8164/assets/illus/grow-sprout.svg",
+  "http://127.0.0.1:8164/assets/illus/grow-leaf.svg",
+  "http://127.0.0.1:8164/assets/illus/grow-bud.svg",
+  "http://127.0.0.1:8164/assets/illus/grow-fruit.svg",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_put",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_rev",
+  "http://127.0.0.1:8164/assets/hero-student-alpha.webp",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_put",
+  "http://127.0.0.1:8164/assets/reading-pair.webp",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_rev",
+  "http://127.0.0.1:8164/assets/hero-student-alpha.webp",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_put",
+  "http://127.0.0.1:8164/assets/hero-parent-alpha.webp",
+  "http://127.0.0.1:8164/assets/illus/sub-english.svg",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_rev",
+  "http://127.0.0.1:8164/assets/illus/mgr-bookshelf.svg",
+  "http://127.0.0.1:8164/assets/illus/mgr-calendar.svg",
+  "http://127.0.0.1:8164/assets/illus/grow-flower.svg",
+  "http://127.0.0.1:8164/assets/illus/grow-seed.svg",
+  "http://127.0.0.1:8164/assets/illus/grow-sprout.svg",
+  "http://127.0.0.1:8164/assets/illus/grow-leaf.svg",
+  "http://127.0.0.1:8164/assets/illus/grow-bud.svg",
+  "http://127.0.0.1:8164/assets/illus/grow-fruit.svg",
+  "http://127.0.0.1:8164/assets/reading-pair.webp",
+  "http://127.0.0.1:8164/assets/illus/rew-wishbox.svg",
+  "http://127.0.0.1:8164/assets/illus/rew-medal.svg",
+  "http://127.0.0.1:8164/assets/illus/rew-trophy.svg",
+  "http://127.0.0.1:8164/assets/illus/share-bookgift.svg",
+  "http://127.0.0.1:8164/assets/illus/share-meal.svg",
+  "http://127.0.0.1:8164/assets/illus/share-donate.svg",
+  "http://127.0.0.1:8164/assets/illus/rew-gift.svg",
+  "http://127.0.0.1:8164/assets/illus/rew-snack.svg",
+  "http://127.0.0.1:8164/assets/illus/rew-movie.svg",
+  "http://127.0.0.1:8164/assets/illus/rew-play.svg",
+  "http://127.0.0.1:8164/assets/illus/rew-book.svg",
+  "http://127.0.0.1:8164/assets/illus/rew-trip.svg",
+  "http://127.0.0.1:8164/assets/illus/share-hands.svg",
+  "http://127.0.0.1:8164/assets/illus/share-heart.svg",
+  "http://127.0.0.1:8164/assets/illus/garden-flower-pink.svg",
+  "http://127.0.0.1:8164/assets/illus/garden-butterfly.svg",
+  "http://127.0.0.1:8164/assets/illus/share-earth.svg",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_rev",
+  "http://127.0.0.1:8164/assets/hero-student-alpha.webp",
+  "http://127.0.0.1:8164/assets/hero-parent-alpha.webp",
+  "http://127.0.0.1:8164/assets/illus/sub-english.svg",
+  "http://127.0.0.1:8164/assets/pose-write-jarami.webp",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_rev",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_rev",
+  "http://127.0.0.1:8164/rest/v1/rpc/mj_rev"
+ ],
+ "measures": {
+  "passed": 94,
+  "failed": 0
+ }
+}

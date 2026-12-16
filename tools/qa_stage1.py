@@ -564,9 +564,15 @@ with sync_playwright() as p:
     ok("아이 화면에는 개발 단계 안내 문구 없음", "별 포인트" not in kid["point"] and "3단계" not in page.inner_text("#main"), kid["point"])
     ok("오늘의 학습에서 자녀 선택(자녀가 2명일 때)", page.evaluate("!!document.querySelector('select[data-u=studentId]')"))
     # 진행률·교재 진도
-    prog = page.evaluate("""() => { const r = [...document.querySelectorAll('.study-row')].find(r => r.innerText.includes('수학 5-1 개념')); if (!r) return null;
-        return { bar: !!r.querySelector('.progress'), total: (r.querySelector('.study-total') || {}).innerText || '' }; }""")
-    ok("교재 전체 진도율(진행 바·0/40쪽)", prog and prog["bar"] and "교재 0/40쪽" in prog["total"], prog)
+    simple = page.evaluate("""() => { const r = [...document.querySelectorAll('.study-row')].find(r => r.innerText.includes('수학 5-1 개념')); if (!r) return null;
+        const dot = r.querySelector('.tick .tick-dot');
+        return { bar: !!r.querySelector('.progress'), total: !!r.querySelector('.study-total'), meta: !!r.querySelector('.study-meta'), qty: !!r.querySelector('.study-qty'),
+                 tick: Math.round(r.querySelector('.tick').getBoundingClientRect().width), dot: dot ? Math.round(dot.getBoundingClientRect().width) : 0,
+                 text: r.innerText, illus: !!r.querySelector('.study-illus img'), star: !!r.querySelector('.star-tag') }; }""")
+    ok("간결한 오늘 카드: 그림·교재명·범위·별·체크만(진도율·진행바·메타·중복 분량 없음)",
+       simple and (not simple["bar"]) and (not simple["total"]) and (not simple["meta"]) and (not simple["qty"])
+       and "쪽" in simple["text"] and "분량" not in simple["text"] and simple["illus"] and simple["star"], simple)
+    ok("체크 원은 24~28px · 터치 영역은 48px 이상", simple and 24 <= simple["dot"] <= 28 and simple["tick"] >= 48, (simple["dot"], simple["tick"]))
     snap(page, "stage1-today-kid-iphone")
     page.wait_for_timeout(200)
 
@@ -583,11 +589,14 @@ with sync_playwright() as p:
                  chip: (r.querySelector('.chip') || {}).innerText || '', last: idx === rows.length - 1, hasDone: r.classList.contains('done'),
                  burst: !!r.querySelector('.star-burst'), count: document.querySelector('.study-count').innerText }; }""" % (before["id"], before["id"]))
     ok("체크 한 번으로 그 자리에서 바로 완료", done["status"] == "done" and done["actual"] == done["qty"] == 4 and done["finished"] == TODAY and done["on"], done)
-    ok("완료 카드: 완료 배지·은은한 톤·아래로 이동", done["chip"] == "완료" and done["hasDone"] and done["last"], done)
+    ok("완료 카드: 체크 켜짐·은은한 톤·아래로 이동", done["on"] and done["hasDone"] and done["last"], done)
     ok("완료 순간 작은 별 애니메이션", done["burst"], done)
     ok("진행률·N/M 완료 갱신", done["count"] != before["count"] and "/" in done["count"], (before["count"], done["count"]))
-    prog2 = page.evaluate("""() => { const r = [...document.querySelectorAll('.study-row')].find(r => r.innerText.includes('수학 5-1 개념')); return (r.querySelector('.study-total') || {}).innerText || ''; }""")
-    ok("완료하면 교재 진도·진행 바도 따라감(4/40쪽)", "교재 4/40쪽" in prog2, prog2)
+    moved = page.evaluate("""() => { const t = S.tasks.find(t => t.id === '%s'); const p = courseOf(t.course);
+        const done = doneQty(p); UI.page='project'; UI.projectId=p.id; render({keepScroll:false});
+        const txt = document.getElementById('main').innerText; UI.page=''; render({keepScroll:false});
+        return { done, total: p.total, pct: projectStats(p).pct, inJourney: txt.includes(done + ' / ' + p.total + '쪽') || txt.includes(done + ' / ' + p.total) }; }""" % before["id"])
+    ok("완료하면 교재 진도(4/40쪽·10%)가 배움 여정에 반영", moved["done"] == 4 and moved["total"] == 40 and moved["pct"] == 10 and moved["inJourney"], moved)
     snap(page, "stage1-today-kid-done-iphone")
     page.wait_for_timeout(900)
     ok("별 애니메이션 표시가 잠시 뒤 정리됨", not js(page, "!!document.querySelector('.star-burst')") or js(page, "UI.celebrate === '' || UI.celebrate === undefined"))

@@ -2005,3 +2005,192 @@ button.primary{background:#3E3329;border-color:#3E3329;color:#FFFDF6}
 
 /* ---------- 4-15) 아이 화면에는 안내 줄이 없으니 정원 줄이 남는 자리를 채운다 ---------- */
 .wish-group.share:not(:has(.wish-note)) .wish-garden{flex:1 1 auto;height:auto;max-height:none;min-height:56px}
+
+/* ============================================================
+   4단계 — 이웃을 위한 나눔 · 나눔의 정원 · 독서 프로젝트
+   ============================================================ */
+.wish-tile{font:inherit;color:inherit;cursor:pointer;text-align:left}
+.wish-tile:active{transform:translateY(1px)}
+.share-section .share-cfg-line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 8px;padding:8px 11px;background:#F4FAF5;border:1px solid #DCEEDF;border-radius:14px;font-size:12.5px;font-weight:700;color:#2C6A42;line-height:1.45}
+.share-cfg-line.child{display:block}
+.share-cfg-line.child .share-limit{display:inline-block;margin-left:6px;color:#7A5A18}
+.share-cfg-line b{color:#1F5D38}
+.share-cfg-line .pills{gap:5px}
+.share-items{display:grid;grid-template-columns:1fr;gap:7px}
+.share-item{display:flex;align-items:center;gap:9px;background:#FFFEFB;border:1px solid #E7DCC6;border-radius:16px;padding:8px 10px;min-width:0}
+.share-item-art{flex:none;display:grid;place-items:center;width:42px;height:42px;background:#F4FAF5;border:1px solid #DCEEDF;border-radius:12px}
+.share-item-art .illus-md{width:34px;height:34px}
+.share-item-body{flex:1;min-width:0}
+.share-item-title{display:block;font-size:13px;font-weight:800;color:#2F2C27;line-height:1.3;overflow-wrap:anywhere}
+.share-item-hint{display:block;font-size:11.5px;color:#7C7668;font-weight:600;margin-top:1px;line-height:1.35}
+.share-item-acts{display:flex;gap:5px;margin-top:4px;flex-wrap:wrap}
+.share-item-acts .sm{min-height:34px;padding:3px 9px;font-size:11.5px}
+.share-ask{min-height:36px;padding:4px 12px;font-size:12px;border-radius:999px;margin-top:4px}
+.share-item-busy{display:inline-block;margin-top:4px;font-size:11px;font-weight:800;color:#7A6530;background:#FFF1BD;border-radius:999px;padding:2px 8px}
+.share-need{display:block;margin-top:3px;font-size:11px;font-weight:700;color:#8A6A1C;line-height:1.3}
+.share-note{margin-top:8px;font-size:12px}
+.share-reqs{display:grid;gap:0;padding:4px 13px}
+.share-req{display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px dashed #EFE8DA;flex-wrap:wrap}
+.share-req:last-child{border-bottom:0}
+.share-req-art{flex:none;display:grid;place-items:center;width:38px;height:38px;background:#F4FAF5;border:1px solid #DCEEDF;border-radius:12px}
+.share-req-art .illus-sm{width:32px;height:32px}
+.share-req-body{flex:1;min-width:0}
+.share-req-body b{display:block;font-size:14px;font-weight:800;color:#2F2C27;overflow-wrap:anywhere;line-height:1.3}
+.share-req-kid{font-style:normal;font-size:11px;font-weight:700;color:#7C7668;margin-left:4px}
+.share-req-meta{display:block;font-size:11.5px;color:#7C7668;font-weight:700;margin-top:1px}
+.share-req-note,.share-req-done,.share-req-memo{font-size:12px;margin:3px 0 0;color:#5C574C;overflow-wrap:anywhere;line-height:1.4}
+.share-req-done{color:#235C39;font-weight:600}
+.share-req-memo{color:#7A5A18;font-weight:600}
+.share-req-side{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end;flex:none}
+.share-req-side .chip{margin:0}
+.share-req-acts{display:flex;gap:5px;flex-wrap:wrap}
+.share-req-acts .sm{min-height:36px;padding:4px 10px;font-size:12px}
+.share-req-log > summary{cursor:pointer;font-size:12.5px;font-weight:800;color:#6B6558;padding:9px 0 3px;border-top:1px dashed #EFE8DA;margin-top:2px}
+.share-reqs .empty{font-size:12.5px;margin:8px 0}
+@media (min-width:760px){
+  .share-items{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .share-req-side{width:100%;justify-content:flex-end}
+  .share-req{padding:9px 0}
+}
+
+/* 나눔의 정원 */
+.garden-summary{display:grid;gap:12px;background:#FFFDF8;border:1.5px solid #EADFCB;padding:13px}
+.garden-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
+.garden-stats > div{background:#FFFEFB;border:1px solid #EDE5D6;border-radius:14px;padding:8px 4px;min-width:0}
+.garden-stats small{display:block;font-size:10.5px;font-weight:800;color:#7C7668;line-height:1.3;overflow-wrap:anywhere}
+.garden-stats b{display:block;font-size:17px;font-weight:800;color:#2F5D3A;line-height:1.25;margin-top:2px;letter-spacing:-.03em;overflow-wrap:anywhere}
+.garden-stats b span{font-size:10.5px;font-weight:800;margin-left:1px;color:#5C574C}
+.garden-plot{position:relative;min-height:190px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:8px 12px;padding:22px 12px 26px;background:#F4FAF5;border:1.5px solid #DCEEDF;border-radius:18px;overflow:hidden}
+.garden-ground{position:absolute;left:0;right:0;bottom:0;height:18px;background:#D6EEDB;border-top:1.5px solid #BEDDC6}
+.garden-plant{position:relative;z-index:1;display:inline-flex;align-items:flex-end;justify-content:center;width:56px;height:58px}
+.garden-plant .illus-md{width:54px;height:54px}
+.garden-plant.p1{transform:translateY(2px)}
+.garden-plant.p2{transform:translateY(-4px) scale(.92)}
+.garden-plant.p3{transform:translateY(3px) scale(.96)}
+.garden-plant.p4{transform:translateY(-2px) scale(.9)}
+.garden-butterfly{position:absolute;z-index:2}
+.garden-butterfly .illus-sm{width:30px;height:30px}
+.garden-butterfly.b1{top:14px;left:10%}
+.garden-butterfly.b2{top:30px;right:12%;transform:scale(.9) rotate(8deg)}
+.garden-butterfly.b3{top:8px;right:36%;transform:scale(.8) rotate(-7deg)}
+.garden-plot.empty{flex-direction:column;justify-content:center;align-items:center;gap:4px;text-align:center;padding:22px 16px}
+.garden-plot.empty p{font-size:12.5px;line-height:1.5;max-width:22em}
+.garden-pot{position:relative;display:inline-flex;align-items:flex-end;justify-content:center}
+.garden-pot .illus-lg{width:72px;height:72px}
+.garden-pot .illus-sm{width:36px;height:36px;position:absolute;top:-30px;left:18px}
+.garden-records{padding:4px 13px}
+.garden-record{display:flex;align-items:flex-start;gap:9px;padding:10px 0;border-bottom:1px dashed #EFE8DA}
+.garden-record:last-child{border-bottom:0}
+.garden-record-art{flex:none;display:grid;place-items:center;width:36px;height:36px;background:#F4FAF5;border:1px solid #DCEEDF;border-radius:11px}
+.garden-record-art .illus-sm{width:30px;height:30px}
+.garden-record-body{flex:1;min-width:0}
+.garden-record-body b{display:block;font-size:13.5px;font-weight:800;color:#2F2C27;line-height:1.3;overflow-wrap:anywhere}
+.garden-record-body small{display:block;font-size:11.5px;color:#7C7668;font-weight:700;margin-top:1px;line-height:1.4;overflow-wrap:anywhere}
+.garden-record-body p{font-size:12px;margin:3px 0 0;color:#4F4A3F;line-height:1.4;overflow-wrap:anywhere}
+.garden-records .empty{font-size:12.5px;margin:8px 0}
+.garden-note{font-size:12px;margin-top:10px}
+.bk-project-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;padding:7px 9px;background:#F4FAF5;border:1px solid #DCEEDF;border-radius:12px;font-size:12px}
+.bk-project-line b{font-size:12.5px;color:#2F5D3A}
+.bk-project-line small{font-size:11.5px;font-weight:800;color:#5C574C;margin-left:auto}
+.record-photo{margin:6px 0}
+.record-photo .shot{max-width:100%;border-radius:12px}
+
+/* ============================================================
+   5차 — 화면 간결화(2026-12-17): 오늘 카드는 그림·교재명·범위·별·체크만,
+   체크 원은 작게(26px) 터치 영역은 48px, 별·책장은 한 줄로
+   ============================================================ */
+/* 히어로 컴팩트 */
+.hero.compact-hero,.hero.brand-hero.compact-hero,.hero.student-hero.compact-hero{padding:9px 13px;min-height:0;border-radius:18px}
+.hero.compact-hero .tag{font-size:10.5px;padding:2px 8px}
+.hero.compact-hero h1{font-size:19px;margin:2px 0 0;line-height:1.25}
+.hero.compact-hero .hero-art{width:70px;height:54px;object-fit:contain}
+
+/* 상단 별 포인트 — 한 줄 칩 */
+.star-band{display:inline-flex;width:auto;max-width:100%;min-height:0;padding:5px 10px 5px 7px;margin:6px 0 0;border-radius:999px;gap:5px;align-items:center}
+.star-band .illus-md{width:25px;height:25px}
+.star-band-body{flex-direction:row;align-items:baseline;gap:5px;line-height:1.1}
+.star-band-body small{font-size:10.5px;font-weight:800;color:#6E6238;white-space:nowrap}
+.star-band-body b{font-size:16.5px;margin-top:0;color:#3B2C08;letter-spacing:-.02em}
+.star-band-body b em{font-size:10.5px;margin-left:1px}
+.star-band-go{font-size:11px;padding:2px 8px;border-radius:999px;font-weight:800}
+
+/* 오늘의 학습 카드 — 최소 정보 */
+.study-card{padding:11px 11px 8px;border-radius:18px}
+.study-top-title b{font-size:16px}
+.study-top-right{gap:5px}
+.study-count{font-size:11.5px;padding:2px 8px}
+.study-top-right .personal-btn{min-height:32px;padding:4px 9px;font-size:11.5px}
+.study-card > .progress{margin-top:5px}
+.study-list{margin-top:6px;gap:6px}
+.study-row{grid-template-columns:58px minmax(0,1fr) 48px;grid-template-areas:"illus main tick" "illus side side";gap:0 7px;align-items:center;padding:8px 10px 4px;border-radius:16px;position:relative}
+.study-illus{width:58px;height:58px;border-radius:15px}
+.study-illus .illus{width:50px;height:50px}
+.study-illus .course-cover{width:40px;height:52px}
+.study-kicker{flex-wrap:wrap;gap:3px;font-size:11.5px}
+.study-title{font-size:14px;font-weight:700;line-height:1.3}
+.study-amount{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin-top:1px}
+.study-amount b{font-size:21px;line-height:1.15}
+.study-amount .star-tag{align-self:center}
+.study-grade{margin-top:3px}
+.study-links{margin-top:4px;gap:6px}
+.study-row .study-side{position:static;grid-area:side;width:auto;height:auto;padding:0;margin-top:-4px;display:flex;justify-content:flex-end;align-items:center}
+.study-row .dots{width:36px;height:34px;border:0;background:transparent;box-shadow:none;color:#B3A794;font-size:16px}
+/* 완료 체크 — 보이는 원은 26px, 누를 수 있는 영역은 48px */
+.study-row .tick{width:48px;height:48px;border:0;background:transparent;box-shadow:none;padding:0;margin:0;border-radius:50%;display:grid;place-items:center;justify-self:end;align-self:center;min-width:48px;min-height:48px}
+.study-row .tick .tick-dot{width:26px;height:26px;border-radius:50%;border:2px solid #C6BDA8;background:#FFFFFF;display:grid;place-items:center;font-size:15px;font-weight:800;line-height:1;color:#FFFFFF;box-shadow:0 1px 3px rgba(74,58,44,.10);transition:background .15s ease,border-color .15s ease,transform .12s ease}
+.study-row .tick:hover{background:transparent;border:0}
+.study-row .tick:hover .tick-dot{border-color:#67B878;background:#F7FBF8}
+.study-row .tick.on{background:transparent;border:0;color:#FFFFFF}
+.study-row .tick.on .tick-dot{background:#5DB271;border-color:#3E8D51;color:#FFFFFF;transform:scale(1.04)}
+.study-row .tick:active .tick-dot{transform:scale(.94)}
+.study-row.done .study-illus img{filter:none;opacity:.9}
+.study-row.done{background:#FCFAF4}
+.study-row .tick-label{display:none}
+
+/* 부모 오늘 카드 */
+.today-list .today-row{grid-template-columns:58px minmax(0,1fr) auto;gap:4px 8px;padding:9px 10px}
+.today-list .today-row .row-illus{width:56px;height:56px;border-radius:15px}
+.today-list .today-row .row-illus .illus{width:48px;height:48px}
+.today-list .today-row .row-illus .course-cover{width:38px;height:50px}
+.today-row .task-amt{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.today-row .task-amt b{font-size:20px}
+.task-star{font-size:11px;font-weight:800;color:#6B4A05;background:#FFF3C4;border:1px solid #EBD79F;border-radius:999px;padding:1px 7px;white-space:nowrap}
+.today-acts{gap:4px;flex-wrap:wrap}
+
+/* 자람책장 홈 카드 — 읽는 중 중심으로 간결하게 */
+.shelf-home.compact{padding:10px 12px 8px;border-radius:18px;display:block}
+.shelf-home.compact .shelf-home-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.shelf-home.compact .shelf-home-title{display:flex;align-items:baseline;gap:7px;min-width:0}
+.shelf-home.compact .shelf-home-title h2{font-size:16px;color:#2F2C27}
+.shelf-count{font-size:11.5px;font-weight:800;color:#7C7668;white-space:nowrap}
+.shelf-home.compact .shelf-more{border:0;padding:4px 9px;font-size:11.5px;font-weight:800;color:#1F5D38;background:#EAF6EC;border-radius:999px;min-height:32px;width:auto;margin:0}
+.shelf-home.compact .shelf-now{display:grid;gap:4px;margin-top:6px}
+.shelf-home.compact .shelf-now-row{padding:5px 0;gap:8px;border-top:0;grid-template-columns:34px minmax(0,1fr) auto}
+.shelf-home.compact .shelf-now-row .mini-cover{width:34px;height:46px}
+.shelf-home.compact .shelf-now-body b{font-size:12.5px}
+.shelf-now-pct{font-size:11px;font-weight:800;color:#7C7668;flex:none}
+.shelf-now-none{font-size:12px;color:#7C7668;margin:4px 0 2px}
+
+/* 글자·여백 줄이기 — 반복 설명은 짧게 */
+.section-head h2{font-size:17px}
+.goal-meta{overflow-wrap:anywhere}
+.wish-group > p{display:none}
+.study-bonus-line{font-size:12px;padding:5px 8px}
+.study-req-line small{display:none}
+@media (max-width:640px){
+  .study-row{grid-template-columns:58px minmax(0,1fr) 48px;padding:8px 9px 9px}
+  .study-illus{width:54px;height:54px}
+  .study-illus .illus{width:48px;height:48px}
+  .study-amount b{font-size:20px}
+  .study-title{font-size:14px}
+  .star-band{padding:4px 9px 4px 6px}
+  .star-band .illus-md{width:23px;height:23px}
+  .star-band-body b{font-size:15.5px}
+  .garden-stats b{font-size:15px}
+  .garden-plant{width:50px;height:52px}
+  .garden-plant .illus-md{width:48px;height:48px}
+}
+.study-row .study-move{grid-area:auto;position:absolute;left:6px;bottom:4px;z-index:2;background:#FFFDF8;border-radius:999px;padding:2px 4px}
+.study-row .study-move .mv{min-width:34px;min-height:34px}

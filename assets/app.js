@@ -270,6 +270,92 @@ function defaultWishes() {
     id: 'wish-default-' + (i + 1), u: DEFAULT_WISH_SEED + i, title, cost, icon
   }));
 }
+/* 4단계 — 독서 별 포인트(오늘 독서 완료 / 책 완독). 기존 pointCfg(학습·여정)는 그대로 둔다 */
+const READ_DEFAULT = { day: 5, finish: 30 };
+function cleanReadCfg(c) {
+  const src = c && typeof c === 'object' ? c : {};
+  const pick = (k) => {
+    const n = Number(src[k]);
+    return (src[k] !== undefined && src[k] !== null && src[k] !== '' && Number.isFinite(n) && n >= 0)
+      ? Math.min(9999, Math.round(n)) : READ_DEFAULT[k];
+  };
+  return { day: pick('day'), finish: pick('finish') };
+}
+const readCfg = () => cleanReadCfg(S && S.readCfg);
+/* 4단계 — 이웃을 위한 나눔(기부) 항목·신청·환산·월 한도 */
+const SHARE_DEFAULT = { basisStars: 100, basisKrw: 500, monthlyLimit: 0 };
+const SHARE_ICONS = [['share-donate', '기부함'], ['share-meal', '따뜻한 식사'], ['share-bookgift', '책 선물'], ['share-earth', '지구'], ['share-heart', '하트'], ['share-hands', '나눔의 손']];
+const SHARE_ICON_KEYS = SHARE_ICONS.map(x => x[0]);
+const SHARE_HINTS = { 'share-donate': '따뜻한 마음을 전해요', 'share-meal': '한 끼의 온기를 나눠요', 'share-bookgift': '좋은 책을 건네요', 'share-earth': '지구촌 친구를 도와요', 'share-heart': '작은 마음을 담아요', 'share-hands': '함께 손을 보태요' };
+const DEFAULT_SHARE_ITEMS = [
+  ['어려운 이웃 돕기', 'share-donate', '따뜻한 마음을 전해요'],
+  ['따뜻한 한 끼 나누기', 'share-meal', '한 끼의 온기를 나눠요'],
+  ['도움이 필요한 친구에게 책 선물하기', 'share-bookgift', '좋은 책을 건네요'],
+  ['지구촌 어린이 돕기', 'share-earth', '지구촌 친구를 도와요'],
+  ['직접 정한 나눔 활동', 'share-hands', '함께 손을 보태요']
+];
+const DEFAULT_SHARE_SEED = 1796000001000;
+function defaultShareItems() {
+  return DEFAULT_SHARE_ITEMS.map(([title, icon, memo], i) => ({
+    id: 'share-default-' + (i + 1), u: DEFAULT_SHARE_SEED + i, title, icon, memo
+  }));
+}
+function cleanShareCfg(c) {
+  const src = c && typeof c === 'object' ? c : {};
+  const int = (v, def, min, max) => {
+    const n = Math.round(Number(v));
+    return (v !== undefined && v !== null && v !== '' && Number.isFinite(n) && n >= min && n <= max) ? n : def;
+  };
+  return {
+    basisStars: int(src.basisStars, SHARE_DEFAULT.basisStars, 1, 10000),
+    basisKrw: int(src.basisKrw, SHARE_DEFAULT.basisKrw, 1, 1000000),
+    monthlyLimit: int(src.monthlyLimit, SHARE_DEFAULT.monthlyLimit, 0, 100000000)
+  };
+}
+const shareCfg = () => cleanShareCfg(S && S.shareCfg);
+const shareItemList = () => (S && Array.isArray(S.shareItems) ? S.shareItems : []);
+const shareReqList = () => (S && Array.isArray(S.shareReqs) ? S.shareReqs : []);
+const SHARE_STATUS = ['pending', 'approved', 'done', 'rejected', 'canceled'];
+const shareArt = it => (it && SHARE_ICON_KEYS.includes(it.icon)) ? it.icon : 'share-heart';
+/* 별 → 예상 기부 금액(원). 1원 아래는 버린다 */
+function shareWon(stars, cfg) {
+  const c = cfg || shareCfg();
+  return Math.floor((Number(stars) || 0) * c.basisKrw / c.basisStars);
+}
+const shareReqWon = r => {
+  if (!r) return 0;
+  const a = Number(r.actualWon);
+  return (r.status === 'done' && Number.isFinite(a) && a > 0) ? a : (Number(r.estWon) || 0);
+};
+const shareStatusLabel = s => ({ pending: '승인 대기', approved: '승인 완료', done: '실제 기부 완료', rejected: '반려', canceled: '취소' }[s] || '신청');
+/* 실제 기부가 완료된 나눔만 실적·정원에 들어간다 */
+function shareDoneList(child) {
+  return shareReqList().filter(r => r.status === 'done' && (!child || r.child === child))
+    .sort((a, b) => String(b.realDate || '').localeCompare(String(a.realDate || '')) || (Number(b.doneAt) || 0) - (Number(a.doneAt) || 0));
+}
+const shareDoneCount = child => shareDoneList(child).length;
+const shareDoneWon = child => sum(shareDoneList(child), shareReqWon);
+const fmtNum = n => (Number(n) || 0).toLocaleString('ko-KR');
+function shareMonthKey(ms) { const d = new Date(Number(ms) || Date.now()); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`; }
+/* 이번 달에 신청·승인·완료된 나눔 금액(반려·취소는 빠진다) — 월 한도 확인에 쓴다 */
+function shareMonthCommitted(child, ms) {
+  const mk = shareMonthKey(ms || Date.now());
+  return sum(shareReqList().filter(r => r.child === child && ['pending', 'approved', 'done'].includes(r.status) && shareMonthKey(r.requestedAt || r.u) === mk),
+    r => r.status === 'done' ? shareReqWon(r) : (Number(r.estWon) || 0));
+}
+/* 승인·완료된 나눔에 쓴 별(hold 해제 후 확정 차감) */
+function shareSpent(child) {
+  return sum(shareReqList().filter(r => r.charged && (!child || r.child === child)), r => Number(r.stars) || 0);
+}
+/* 부모 결정을 기다리는 나눔에 묶인 별 */
+function sharePending(child) {
+  return sum(shareReqList().filter(r => r.status === 'pending' && (!child || r.child === child)), r => Number(r.stars) || 0);
+}
+function shareItemOf(id) { return shareItemList().find(it => it.id === id) || null; }
+function shareReqOf(id) { return shareReqList().find(r => r.id === id) || null; }
+/* 정원에 피어나는 그림 순서 — 완료된 나눔 하나마다 꽃·새싹·잎·화분·나비가 차례로 더해진다 */
+const GARDEN_ARTS = ['grow-flower', 'grow-sprout', 'garden-flower-pink', 'grow-leaf', 'garden-flower-yellow', 'grow-bud', 'garden-flower-blue', 'garden-pot', 'grow-flower', 'grow-fruit', 'grow-sprout'];
+const gardenArtOf = i => GARDEN_ARTS[((i % GARDEN_ARTS.length) + GARDEN_ARTS.length) % GARDEN_ARTS.length];
 function cleanPointCfg(c) {
   const src = c && typeof c === 'object' ? c : {};
   const out = {};
@@ -297,13 +383,13 @@ function pointSpent(child) {
 function pointPending(child) {
   return sum(wishReqList().filter(r => r.status === 'pending' && (!child || r.child === child)), r => Number(r.cost) || 0);
 }
-/* 보유 별 포인트 — 0 아래로는 내려가지 않아요 */
+/* 보유 별 포인트 — 0 아래로는 내려가지 않아요(소원 + 승인·완료한 나눔에 쓴 별을 뺀다) */
 function pointBalance(child) {
-  return Math.max(0, pointEarned(child) - pointSpent(child));
+  return Math.max(0, pointEarned(child) - pointSpent(child) - shareSpent(child));
 }
-/* 지금 새 소원에 쓸 수 있는 별 = 보유 별 - 승인 대기 중인 별 */
+/* 지금 새 소원·나눔에 쓸 수 있는 별 = 보유 별 - 승인 대기 중인 별(소원·나눔 모두) */
 function pointAvailable(child) {
-  return Math.max(0, pointBalance(child) - pointPending(child));
+  return Math.max(0, pointBalance(child) - pointPending(child) - sharePending(child));
 }
 function pointChildForTask(t) {
   if (!t) return '';
@@ -386,6 +472,62 @@ function syncPointsForTask(t, wasDone) {
   const p = courseOf(t.course);
   if (p && (p.child || child)) syncProjectBands(p, p.child || child);
 }
+/* ---------- 4단계: 독서 별 포인트 — 오늘 독서(책·날짜별 한 번) · 책 완독(책별 한 번) ---------- */
+function readingChildOf(b, fallback) {
+  if (b && b.child) return b.child;
+  return fallback || '';
+}
+function syncReadingDayPoint(b, date, fallbackChild) {
+  if (!pointsOn() || !b || !b.id) return null;
+  const rate = Number(readCfg().day) || 0;
+  if (!(rate > 0)) return null;
+  const child = readingChildOf(b, fallbackChild);
+  if (!child) return null;
+  const d = date || TODAY();
+  return grantPoint(`read:day:${b.id}:${d}`, {
+    child, kind: 'read', amount: rate, title: `『${b.title}』 오늘 독서`, refId: b.id, date: d
+  });
+}
+function revokeReadingDayPoint(b, date) {
+  if (!b || !b.id) return false;
+  return revokePoint(`read:day:${b.id}:${date || TODAY()}`);
+}
+function syncBookFinishPoint(b, fallbackChild) {
+  if (!pointsOn() || !b || !b.id) return null;
+  const rate = Number(readCfg().finish) || 0;
+  if (!(rate > 0)) return null;
+  const child = readingChildOf(b, fallbackChild);
+  if (!child) return null;
+  return grantPoint(`read:book:${b.id}`, {
+    child, kind: 'book', amount: rate, title: `『${b.title}』 완독`, refId: b.id, date: b.finished || TODAY()
+  });
+}
+function revokeBookFinishPoint(b) {
+  if (!b || !b.id) return false;
+  return revokePoint(`read:book:${b.id}`);
+}
+const readingFallback = () => (!isParent() && UI.studentId) ? UI.studentId : '';
+/* 학습 완료·취소가 책 읽기 학습이면 오늘 독서 별을 함께 맞춘다 — key 가 (책, 날짜)라 중복 지급이 없다 */
+function syncReadingForTask(t) {
+  if (!t) return;
+  const p = courseOf(t.course);
+  if (!p || !p.bookId) return;
+  const b = bookOf(p.bookId);
+  if (!b) return;
+  const d = t.date || TODAY();
+  const anyDone = tasksOf(p).some(x => x.date === d && x.status === 'done');
+  const child = pointChildForTask(t) || (b && b.child) || '';
+  if (anyDone) syncReadingDayPoint(b, d, child);
+  else revokeReadingDayPoint(b, d);
+}
+function syncReadingAllPoints() {
+  if (!pointsOn()) return;
+  S.tasks.filter(t => t.date === TODAY() && t.status === 'done').forEach(t => {
+    const p = courseOf(t.course);
+    if (p && p.bookId) { const b = bookOf(p.bookId); if (b) syncReadingDayPoint(b, t.date, pointChildForTask(t)); }
+  });
+  S.books.forEach(b => { if (b && b.status === '완독') syncBookFinishPoint(b); });
+}
 /* 별 포인트를 다시 켤 때 오늘 완료한 학습과 지금까지 도달한 프로젝트 구간을 맞춰 줘요 */
 function syncAllPoints() {
   if (!pointsOn()) return;
@@ -401,6 +543,7 @@ function syncAllPoints() {
     syncTodayBonus(k.id);
   });
   S.courses.forEach(p => { if (p.child) syncProjectBands(p, p.child); });
+  syncReadingAllPoints();
 }
 
 /* ---------- 저장 키 · 서버 ---------- */
@@ -417,18 +560,19 @@ function blankState() {
     favs: [], perms: { kidPlan: false },
     pointsEnabled: true, pointCfg: { ...POINT_DEFAULT },
     pointAwards: [], wishes: [], wishReqs: [], wishSeed: false,
+    readCfg: { ...READ_DEFAULT }, shareCfg: { ...SHARE_DEFAULT }, shareItems: [], shareReqs: [], shareSeed: false,
     pin: { on: false, hash: '' },
     tombstones: {}, stamp: Date.now()
   };
 }
-const COLLECTIONS = ['kids', 'courses', 'goals', 'exams', 'tasks', 'events', 'notes', 'requests', 'breaks', 'books', 'aiDocs', 'favs', 'pointAwards', 'wishes', 'wishReqs'];
+const COLLECTIONS = ['kids', 'courses', 'goals', 'exams', 'tasks', 'events', 'notes', 'requests', 'breaks', 'books', 'aiDocs', 'favs', 'pointAwards', 'wishes', 'wishReqs', 'shareItems', 'shareReqs'];
 
 let S = null;
 let UI = {
   code: '', rev: 0, role: 'parent', studentId: '', localOnly: false, device: '',
   tab: 0, page: '', day: TODAY(), view: 'week', layout: 'calendar',
   filter: '', subject: '', place: '', phase: '진행 중', week: weekStart(TODAY()), goalView: 'course', projectId: '', cardTools: false,
-  bkChild: '', bkStatus: '전체', bkQuery: '', courseQuery: '', growQuery: '', homeChild: '', celebrate: '',
+  bkChild: '', bkStatus: '전체', bkQuery: '', courseQuery: '', growQuery: '', homeChild: '', celebrate: '', gardenKid: '',
   sync: 'off', at: 0, busy: false
 };
 const isParent = () => UI.role === 'parent';
@@ -458,7 +602,7 @@ function normalize(d) {
   // 교육 목표가 없던 예전 가족 데이터도 목표 없이 그대로 이어진다
   out.goals = out.goals.filter(g => g && g.id).map(g => ({
     ...g, child: g.child || '', title: String(g.title || '').trim() || '교육 목표',
-    kind: goalKindOf(g), start: g.start || TODAY(), end: g.end || '', memo: g.memo || '',
+    kind: goalKindOf(g), start: g.start || TODAY(), end: g.end || '', memo: g.memo || '', bookId: g.bookId || '',
     u: Number(g.u) || Date.now()
   }));
   if (!Array.isArray(out.days) || !out.days.length) out.days = [1, 2, 3, 4, 5];
@@ -550,9 +694,10 @@ function normalize(d) {
   // 3단계 — 별 포인트 · 소원함. 없던 예전 데이터도 빈 내역과 기본 보상으로 그대로 이어진다
   out.pointsEnabled = out.pointsEnabled !== false;
   out.pointCfg = cleanPointCfg(out.pointCfg);
+  out.readCfg = cleanReadCfg(out.readCfg);
   out.pointAwards = (Array.isArray(out.pointAwards) ? out.pointAwards : []).filter(a => a && a.id && a.key).map(a => ({
     ...a, id: String(a.id), key: String(a.key), child: a.child || '',
-    kind: ['task', 'today', 'proj'].includes(a.kind) ? a.kind : 'task',
+    kind: ['task', 'today', 'proj', 'read', 'book'].includes(a.kind) ? a.kind : 'task',
     band: Math.max(0, Number(a.band) || 0), amount: Math.max(0, Number(a.amount) || 0),
     title: String(a.title || '').slice(0, 120), date: a.date || TODAY(), refId: a.refId || '',
     active: (a.active === 0 || a.active === false) ? 0 : 1, u: Number(a.u) || Date.now()
@@ -575,6 +720,32 @@ function normalize(d) {
       memo: String(r.memo || '').slice(0, 300), childNote: String(r.childNote || '').slice(0, 300),
       requestedAt: Number(r.requestedAt) || Number(r.u) || Date.now(), decidedAt: Number(r.decidedAt) || 0,
       doneAt: Number(r.doneAt) || 0, u: Number(r.u) || Date.now()
+    };
+  });
+  // 4단계 — 나눔 항목·신청·나눔의 정원. 없던 예전 데이터도 기본 나눔 항목 5종과 빈 신청 내역으로 이어진다
+  out.shareCfg = cleanShareCfg(out.shareCfg);
+  out.shareItems = (Array.isArray(out.shareItems) ? out.shareItems : []).filter(it => it && it.id).map(it => ({
+    ...it, id: String(it.id), u: Number(it.u) || Date.now(),
+    title: String(it.title || '').trim().slice(0, 40) || '나눔 활동',
+    icon: SHARE_ICON_KEYS.includes(it.icon) ? it.icon : 'share-heart',
+    memo: String(it.memo || '').slice(0, 80)
+  }));
+  if (!out.shareSeed) { out.shareItems = defaultShareItems(); out.shareSeed = true; }
+  out.shareReqs = (Array.isArray(out.shareReqs) ? out.shareReqs : []).filter(r => r && r.id).map(r => {
+    const status = SHARE_STATUS.includes(r.status) ? r.status : 'pending';
+    return {
+      ...r, id: String(r.id), child: r.child || '', itemId: r.itemId || '',
+      itemTitle: String(r.itemTitle || '').trim().slice(0, 60) || '나눔 활동',
+      icon: SHARE_ICON_KEYS.includes(r.icon) ? r.icon : 'share-heart',
+      stars: Math.max(0, Math.round(Number(r.stars) || 0)),
+      estWon: Math.max(0, Math.round(Number(r.estWon) || 0)),
+      actualWon: Math.max(0, Math.round(Number(r.actualWon) || 0)),
+      status, charged: (status === 'approved' || status === 'done') ? 1 : 0,
+      childNote: String(r.childNote || '').slice(0, 300), org: String(r.org || '').slice(0, 120),
+      purpose: String(r.purpose || '').slice(0, 200), memo: String(r.memo || '').slice(0, 500),
+      realDate: r.realDate || '',
+      requestedAt: Number(r.requestedAt) || Number(r.u) || Date.now(), decidedAt: Number(r.decidedAt) || 0,
+      approvedAt: Number(r.approvedAt) || 0, doneAt: Number(r.doneAt) || 0, u: Number(r.u) || Date.now()
     };
   });
   return out;
@@ -1222,7 +1393,40 @@ function finishBookRecord(b, extra = {}) {
     b.finishNote = note.id;
   }
   b.u = Date.now();
+  syncBookFinishPoint(b, readingFallback());
+  syncReadingDayPoint(b, b.finished || TODAY(), readingFallback());
   return note;
+}
+/* 4단계 — 자람책장 책으로 독서 프로젝트(목표) 만들기. 책의 읽기 교재를 목표에 잇는다 */
+function bookProjectOf(b) {
+  if (!b) return null;
+  return S.goals.find(g => g.bookId === b.id) || null;
+}
+function ensureBookProject(b, o = {}) {
+  if (!b) throw new Error('책을 찾지 못했어요.');
+  if (b.status === '완독') throw new Error('이미 완독한 책이에요. 읽는 중인 책으로 만들 수 있어요.');
+  const title = String(o.title || '').trim() || `『${b.title}』 독서 프로젝트`;
+  const start = o.start || TODAY();
+  const end = o.end || '';
+  if (end && end < start) throw new Error('목표일은 시작일과 같거나 그 뒤로 골라 주세요.');
+  let g = bookProjectOf(b);
+  if (g) Object.assign(g, { title: title.slice(0, 80), kind: '프로젝트', start, end, memo: String(o.memo || '').slice(0, 300), child: g.child || b.child || '', bookId: b.id, u: Date.now() });
+  else {
+    g = { id: UID(), u: Date.now(), child: b.child || '', kind: '프로젝트', title: title.slice(0, 80), start, end, memo: String(o.memo || '').slice(0, 300), bookId: b.id };
+    S.goals.push(g);
+  }
+  let c = bookCourseOf(b);
+  if (!c) {
+    const chap = (b.plan && b.plan.mode === 'chapters') || (!Number(b.pages) && Number(b.chapters) > 0);
+    const total = chap ? Number(b.chapters) : Number(b.pages);
+    if (!(total > 0)) throw new Error('책 정보에 전체 쪽수(또는 장 수)를 먼저 적어 주세요.');
+    const days = (S.days && S.days.length ? S.days : [1, 2, 3, 4, 5]).slice();
+    const r = applyBookPlan(b, { mode: chap ? 'chapters' : 'goal', start, goal: end || addD(start, 30), perDay: 1, days });
+    c = r.course || bookCourseOf(b);
+  }
+  if (c) { c.goalId = g.id; c.u = Date.now(); }
+  b.u = Date.now();
+  return { goal: g, course: c };
 }
 /* 독후활동 — 책마다 하나(book.reviewNote)로 이어서 고쳐 쓴다 */
 function saveBookReview(b, extra = {}) {
@@ -1256,6 +1460,12 @@ function applyReading(b, o = {}) {
   if (course && gained > 0) {
     const t = markBookTask(course, gained, o.date || TODAY());
     if (o.minutes > 0 && t) t.minutes = Number(o.minutes);
+    if (t) {
+      syncPointsForTask(t, false);
+      syncReadingForTask(t);
+    }
+  } else if (gained > 0) {
+    syncReadingDayPoint(b, o.date || TODAY(), readingFallback());
   }
   let finished = false;
   if (!chapterMode && Number(b.pages) > 0 && b.lastPage >= Number(b.pages) && b.status !== '완독') { finishBookRecord(b, { text: '' }); finished = true; }
@@ -1278,6 +1488,7 @@ function syncBookFromCourse(p) {
       b.finishNote = '';
       if (note) removeRec('notes', note.id);
     }
+    revokeBookFinishPoint(b);
   }
   b.u = Date.now();
   return b;
@@ -1297,6 +1508,7 @@ function completeTask(t) {
     syncBookFromCourse(p);
   }
   syncPointsForTask(t, false);
+  syncReadingForTask(t);
   return t;
 }
 function undotask(t) {
@@ -1313,6 +1525,7 @@ function undotask(t) {
     syncBookFromCourse(p);
   }
   syncPointsForTask(t, true);
+  syncReadingForTask(t);
   return t;
 }
 
@@ -1410,7 +1623,7 @@ function header() {
   const k = selectedKid();
   const roleLabel = isParent() ? '자람교무실' : '자람교실';
   $('#head').innerHTML = `<div class="bar">
-    <div class="brand"><img src="assets/icon-192.png" alt="마음자람홈스쿨"><span class="wordmark"><b>마음자람홈스쿨</b><small>배움으로 자라고, 나눔으로 마음을 키워요</small></span></div>
+    <div class="brand"><img src="assets/icon-192.png" alt="마음자람홈스쿨"><span class="wordmark"><b>마음자람홈스쿨</b><small>우리 집 학교</small></span></div>
     <div class="tools">
       ${S && S.kids.length ? `<button type="button" class="role-chip" data-a="switch">${E(roleLabel)}<span id="syncDot" class="sync-dot ${({ ok: 'ok', busy: 'busy', err: 'err' }[UI.sync] || '')}" aria-hidden="true"></span></button>` : ''}
       <button type="button" class="icon-btn" data-a="settings" aria-label="설정">${ICON.gear}</button>
@@ -1420,7 +1633,7 @@ function header() {
 function navBar() {
   /* 하단 메뉴 4개 — 1. 오늘 / 2. 배움 여정 / 3. 자람책장 / 4. 소원함
      (배움 여정 안에서 교재·목표(교재별 성장 프로젝트) · 시간표 · 성장기록을 오가요) */
-  const cur = UI.page === 'books' ? 2 : UI.page === 'wish' ? 3 : (UI.tab === 0 && UI.page !== 'project' ? 0 : 1);
+  const cur = UI.page === 'books' ? 2 : (UI.page === 'wish' || UI.page === 'garden') ? 3 : (UI.tab === 0 && UI.page !== 'project' ? 0 : 1);
   const items = [[0, '오늘', 'menu-today'], [1, '배움 여정', 'menu-journey'], [2, '자람책장', 'menu-books'], [3, '소원함', 'menu-wish']];
   $('#nav').innerHTML = items.map(([i, label, icon]) =>
     `<button type="button" data-a="nav" data-id="${i}" class="${i === cur ? 'on' : ''}" ${i === cur ? 'aria-current="page"' : ''} aria-label="${label}">${illusImg(icon, 'nav-illus', '')}<span>${label}</span></button>`).join('');
@@ -1442,6 +1655,7 @@ function render(opts = {}) {
   let body;
   if (UI.page === 'books') body = booksView();
   else if (UI.page === 'wish') body = (typeof wishView === 'function' ? wishView() : '');
+  else if (UI.page === 'garden') body = (typeof gardenView === 'function' ? gardenView() : '');
   else if (UI.page === 'project') body = projectPage();
   else if (UI.tab === 0) body = homeView();
   else body = journeyTabs() + ([coursesView, scheduleView, growthView][UI.tab - 1] || coursesView)();

@@ -144,7 +144,7 @@ FORMS.createFamily = f => runForm(f, async (fd, form) => {
   const pin = String(fd.get('pin') || '').trim();
   need(/^\d{4}$/.test(pin), '부모님 PIN은 숫자 네 자리로 정해 주세요.');
   const code = genCode();
-  const st = blankState();
+  const st = normalize(blankState());
   st.school = school;
   st.kids = names.slice(0, 8).map(n => ({ id: UID(), u: Date.now(), name: n, grade: '', photo: '' }));
   st.pin = { on: true, hash: await hashPin(pin, code) };
@@ -205,7 +205,7 @@ FORMS.joinFamily = f => runForm(f, async (fd) => {
 FORMS.localStart = f => runForm(f, async (fd) => {
   const school = need(val(fd, 'school'), '가정학교 이름을 적어 주세요.');
   const name = need(val(fd, 'name'), '아이 이름을 적어 주세요.');
-  const st = blankState();
+  const st = normalize(blankState());
   st.school = school;
   st.kids = [{ id: UID(), u: Date.now(), name, grade: '', photo: '' }];
   st.stamp = Date.now();
@@ -284,6 +284,7 @@ FORMS.record = f => runForm(f, async (fd) => {
   }
   const bk = syncBookFromCourse(p);
   syncPointsForTask(t, wasDone);
+  syncReadingForTask(t);
   toast(bk && bk.status === '완독' ? `『${bk.title}』 완독! 성장기록에 남겼어요.` : n || status === 'done' ? '오늘의 배움을 기록했어요. 수고했어요!' : '미완료로 되돌렸어요.');
   save();
 });
@@ -590,13 +591,17 @@ function taskEditSheet(t) {
 }
 function recordSheet(t) {
   const p = courseOf(t.course), unit = typeUnit(p), planned = Number(t.qty) || 0;
+  const bk = p && p.bookId ? bookOf(p.bookId) : null;
+  const more = [p ? p.subject : (t.personal ? '개인 학습' : ''), p ? placesOf(p).join('·') : '', timeRange(t), taskMinLabel(t), t.label && t.label !== descOf(t) ? t.label : '', (p && p.finite && Number(p.total) > 0) ? `교재 진도 ${Math.min(doneQty(p), Number(p.total))} / ${p.total}${typeUnit(p)}` : ''].filter(Boolean).join(' · ');
   formSheet(t.status === 'done' ? '학습 기록 고치기' : '상세 학습 기록',
     `<p class="muted" style="font-size:13px">${E(taskTitle(t))} · 계획 ${E(descOf(t))}</p>` +
+    (more ? `<p class="muted" style="font-size:12.5px">${E(more)}</p>` : '') +
     selF('학습 상태', 'status', [['done', '완료'], ['partial', '일부 완료'], ['todo', '미완료로 되돌리기']], t.status === 'todo' ? 'done' : t.status) +
     fld(`실제로 한 분량 (${unit})`, 'actual', t.actual || planned, 'number', 'min="0" max="10000" step="1"') +
     fld('학습 시간 (분, 선택)', 'minutes', t.minutes || '', 'number', 'min="0" max="600" step="5"') +
     picF('인증 사진 (선택)') +
-    `<div class="pills"><button type="button" class="sm soft" data-a="request" data-id="${E(t.id)}">질문 · 도움 요청</button>${t.gradeStatus === 'done' ? `<button type="button" class="sm" data-a="gradeResult" data-id="${E(t.id)}">채점 결과 보기</button>` : (t.status === 'done' ? (isParent() ? `<button type="button" class="sm primary" data-a="gradeForm" data-id="${E(t.id)}">${t.gradeStatus === 'requested' ? '채점하기' : '채점'}</button>` : (t.gradeStatus === 'requested' ? `<span class="chip line">채점 요청됨</span>` : `<button type="button" class="sm primary" data-a="gradeAsk" data-id="${E(t.id)}">채점 요청</button>`)) : '')}${p ? `<button type="button" class="sm ghost" data-a="projectOpen" data-id="${E(p.id)}">성장 여정</button>` : ''}${p && p.link ? `<a class="chip line" href="${E(p.link)}" target="_blank" rel="noopener">교재 열기 ↗</a>` : ''}</div>` +
+    `${t.photo ? `<div class="record-photo">${photoTag(t.photo, 'shot', '학습 인증 사진')}</div>` : ''}` +
+    `<div class="pills"><button type="button" class="sm soft" data-a="request" data-id="${E(t.id)}">질문 · 도움 요청</button>${t.gradeStatus === 'done' ? `<button type="button" class="sm" data-a="gradeResult" data-id="${E(t.id)}">채점 결과 보기</button>` : (t.status === 'done' ? (isParent() ? `<button type="button" class="sm primary" data-a="gradeForm" data-id="${E(t.id)}">${t.gradeStatus === 'requested' ? '채점하기' : '채점'}</button>` : (t.gradeStatus === 'requested' ? `<span class="chip line">채점 요청됨</span>` : `<button type="button" class="sm primary" data-a="gradeAsk" data-id="${E(t.id)}">채점 요청</button>`)) : '')}${p ? `<button type="button" class="sm ghost" data-a="projectOpen" data-id="${E(p.id)}">성장 여정</button>` : ''}${bk ? `<button type="button" class="sm soft" data-a="bookDetail" data-id="${E(bk.id)}">자람책장 책 보기</button>` : ''}${p && p.link ? `<a class="chip line" href="${E(p.link)}" target="_blank" rel="noopener">교재 열기 ↗</a>` : ''}</div>` +
     (t.started ? `<small class="muted">시작 ${new Date(t.started).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</small>` : '') +
     `<p class="note">체크 한 번으로도 완료할 수 있어요. 일부만 했거나 인증 사진·학습 시간을 남기고 싶을 때만 여기에서 적어 주세요.</p>`,
     '기록 저장', 'record', {
@@ -1619,6 +1624,7 @@ FORMS.bookRead = f => runForm(f, async (fd) => {
 function bookDetailSheet(b) {
   if (!b) return;
   const pr = bookProgress(b), c = bookCourseOf(b);
+  const bkGoal = bookProjectOf(b), gst = bkGoal ? goalStats(bkGoal) : null;
   openSheet(b.title, `<div class="bk-detail">
       <div class="bk-detail-cover"><span class="bk-ph">${E(b.title)}</span>${b.cover ? coverTag(b.cover, 'bk-img') : ''}</div>
       <div class="bk-detail-body">
@@ -1627,6 +1633,7 @@ function bookDetailSheet(b) {
         <p style="margin-top:8px;font-size:13px">${pr.total ? `<b>${pr.done} / ${pr.total}${pr.unit}</b> · ${pr.pct}%` : '쪽수 미입력'}</p>
         ${pr.total ? bar(pr.done, pr.total, b.status === '완독' ? 'sage' : 'butter') : ''}
         <p class="muted" style="font-size:12.5px;margin-top:6px">${E(bookPlanLine(b))}</p>
+        ${bkGoal ? `<div class="bk-project-line"><span class="chip sage">📖 독서 프로젝트</span><b>${E(bkGoal.title)}</b><small>${gst ? `${gst.pct}%${gst.total ? ` · ${gst.done}/${gst.total}` : ''}` : ''}</small></div>` : ''}
       </div></div>
     ${b.memo ? `<p class="note" style="margin-top:10px">${E(b.memo)}</p>` : ''}
     <div class="pills" style="margin-top:14px">
@@ -1635,7 +1642,7 @@ function bookDetailSheet(b) {
       ${b.status !== '완독' ? btn('완독으로', 'bookFinish', b.id, '') : btn('완독 취소', 'bookUnfinish', b.id, 'sm ghost')}
       ${btn(b.reviewNote ? '독후활동 고치기' : '독후활동 남기기', 'bookReview', b.id, '')}
     </div>
-    <div class="pills">${isParent() ? btn('책 고치기', 'bookForm', b.id, 'sm') : ''}${isParent() ? btn('책장에서 빼기', 'bookDelete', b.id, 'danger sm') : ''}</div>
+    <div class="pills">${isParent() && b.status !== '완독' ? btn(bkGoal ? '독서 프로젝트 고치기' : '독서 프로젝트 만들기', 'bookProject', b.id, 'sm soft') : ''}${c ? btn('배움 여정 보기', 'projectOpen', c.id, 'sm') : ''}${isParent() ? btn('책 고치기', 'bookForm', b.id, 'sm') : ''}${isParent() ? btn('책장에서 빼기', 'bookDelete', b.id, 'danger sm') : ''}</div>
     <p class="note" style="margin-top:12px">${E(b.finishNote && S.notes.some(n => n.id === b.finishNote) ? '성장기록에 완독 기록이 함께 남아 있어요.' : '완독으로 표시하면 성장기록에 이 책의 완독이 한 번만 남아요.')}</p>`);
 }
 
@@ -1811,6 +1818,225 @@ FORMS.wishReject = f => runForm(f, async (fd) => {
   need(r.status === 'pending', '이미 처리한 소원 신청이에요.');
   Object.assign(r, { status: 'rejected', charged: 0, memo: val(fd, 'memo').slice(0, 300), decidedAt: Date.now(), u: Date.now() });
   toast('소원 신청을 반려했어요. 별 포인트는 그대로 남아 있어요.');
+  save();
+});
+
+/* ---------- 4단계: 이웃을 위한 나눔 · 나눔의 정원 · 독서 프로젝트 ---------- */
+function shareItemFormSheet(id) {
+  if (!isParent()) throw new Error('나눔 항목은 부모님(자람교무실)만 정할 수 있어요.');
+  const old = id ? shareItemOf(id) : null;
+  const it = old || { title: '', icon: 'share-heart', memo: '' };
+  formSheet(old ? '나눔 항목 고치기' : '나눔 항목 더하기',
+    `<fieldset><legend>나눔 그림</legend><div class="reward-picks">${SHARE_ICONS.map(([k, n]) => `<label><input type="radio" name="icon" value="${E(k)}"${(it.icon || 'share-heart') === k ? ' checked' : ''}><span>${illusImg(k, 'illus-sm', n)}<small>${E(n)}</small></span></label>`).join('')}</div></fieldset>` +
+    fld('나눔 이름', 'title', it.title, 'text', 'maxlength="40" required placeholder="예: 어려운 이웃 돕기"') +
+    fld('짧은 설명 (선택)', 'memo', it.memo || '', 'text', 'maxlength="80" placeholder="예: 따뜻한 마음을 전해요"') +
+    (old ? `<div class="dialog-foot" style="justify-content:flex-start"><button type="button" class="danger sm" data-a="shareItemDelete" data-id="${E(old.id)}">이 나눔 항목 지우기</button></div>` : ''),
+    old ? '저장' : '나눔 항목 추가', 'shareItem', { onMount: d => { if (old) d.querySelector('form').dataset.id = old.id; } });
+}
+FORMS.shareItem = f => runForm(f, async (fd) => {
+  if (!isParent()) throw new Error('나눔 항목은 부모님(자람교무실)만 정할 수 있어요.');
+  const title = need(val(fd, 'title'), '나눔 이름을 적어 주세요.').slice(0, 40);
+  const icon = SHARE_ICON_KEYS.includes(val(fd, 'icon')) ? val(fd, 'icon') : 'share-heart';
+  const memo = val(fd, 'memo').slice(0, 80);
+  const old = f.dataset.id ? shareItemOf(f.dataset.id) : null;
+  if (old) { Object.assign(old, { title, icon, memo, u: Date.now() }); toast('나눔 항목을 고쳤어요.'); }
+  else { S.shareItems.push({ id: UID(), u: Date.now(), title, icon, memo }); toast('나눔 항목을 더했어요.'); }
+  save();
+});
+function shareCfgSheet() {
+  if (!isParent()) throw new Error('기부 환산·월 한도는 부모님(자람교무실)만 바꿀 수 있어요.');
+  const c = shareCfg();
+  const preset = c.basisStars === 100 && [500, 1000, 2000].includes(c.basisKrw) ? String(c.basisKrw) : 'custom';
+  formSheet('나눔 환산 · 월 한도',
+    `<p class="muted" style="font-size:13px">아이가 나눔에 쓴 별 포인트를 실제 기부 금액으로 바꾸는 기준이에요.</p>` +
+    `<fieldset><legend>별 ${E(c.basisStars)}개 기준 금액</legend><div class="checks">${[500, 1000, 2000].map(v => `<label><input type="radio" name="preset" value="${v}"${preset === String(v) ? ' checked' : ''}>${fmtNum(v)}원</label>`).join('')}<label><input type="radio" name="preset" value="custom"${preset === 'custom' ? ' checked' : ''}>직접 입력</label></div></fieldset>` +
+    `<div class="cols">${fld('기준 별 포인트', 'basisStars', c.basisStars, 'number', 'min="1" max="10000" step="1" required')}<label id="shareCustomWrap">직접 입력 금액(원)<input type="number" name="customKrw" value="${E(preset === 'custom' ? c.basisKrw : '')}" min="1" max="1000000" step="10"></label></div>` +
+    fld('월별 기부 한도 (원, 0 = 제한 없음)', 'monthlyLimit', c.monthlyLimit, 'number', 'min="0" max="100000000" step="100" required') +
+    `<p class="note" id="shareCfgCalc" aria-live="polite"></p>`,
+    '저장', 'shareCfg', { onMount: d => {
+      const f = d.querySelector('form'); const calc = d.querySelector('#shareCfgCalc'); const cw = d.querySelector('#shareCustomWrap');
+      const upd = () => {
+        const p = f.elements.preset.value;
+        cw.style.display = p === 'custom' ? '' : 'none';
+        const krw = p === 'custom' ? Number(f.elements.customKrw.value) : Number(p);
+        const stars = Number(f.elements.basisStars.value) || 1;
+        calc.textContent = `예: 별 ${fmtNum(stars)}개 = ${fmtNum(krw)}원 · 별 50개는 약 ${fmtNum(Math.floor(50 * krw / Math.max(1, stars)))}원`;
+      };
+      f.addEventListener('input', upd); f.addEventListener('change', upd); upd();
+    } });
+}
+FORMS.shareCfg = f => runForm(f, async (fd) => {
+  if (!isParent()) throw new Error('기부 환산·월 한도는 부모님(자람교무실)만 바꿀 수 있어요.');
+  const stars = Math.round(Number(val(fd, 'basisStars')));
+  const preset = val(fd, 'preset') || '500';
+  const krw = Math.round(Number(preset === 'custom' ? val(fd, 'customKrw') : preset));
+  const limit = Math.round(Number(val(fd, 'monthlyLimit')));
+  need(Number.isFinite(stars) && stars >= 1 && stars <= 10000, '기준 별 포인트는 1~10000 사이로 적어 주세요.');
+  need(Number.isFinite(krw) && krw >= 1 && krw <= 1000000, '환산 금액을 1~1,000,000원 사이로 적어 주세요.');
+  need(Number.isFinite(limit) && limit >= 0 && limit <= 100000000, '월 한도는 0~100,000,000원 사이로 적어 주세요.');
+  S.shareCfg = { basisStars: stars, basisKrw: krw, monthlyLimit: limit };
+  S.stamp = Date.now();
+  toast('나눔 환산과 월 한도를 저장했어요.');
+  save();
+});
+function readCfgSheet() {
+  if (!isParent()) throw new Error('독서 별 포인트는 부모님(자람교무실)만 바꿀 수 있어요.');
+  const c = readCfg();
+  formSheet('독서 별 포인트',
+    `<p class="muted" style="font-size:13px">책 읽기를 마치면 주는 별이에요. 0을 넣으면 그 항목은 주지 않아요.</p>` +
+    `<div class="cols">${fld('오늘 독서 완료 (책·날짜마다 한 번)', 'day', c.day, 'number', 'min="0" max="9999" step="1" required')}${fld('책 완독 (책마다 한 번)', 'finish', c.finish, 'number', 'min="0" max="9999" step="1" required')}</div>` +
+    `<p class="note">같은 날 같은 책을 여러 번 기록해도 오늘 독서 별은 한 번만, 완독 별은 책마다 한 번만 쌓여요. 기본값은 오늘 독서 5 · 완독 30이에요.</p>`,
+    '저장', 'readCfg');
+}
+FORMS.readCfg = f => runForm(f, async (fd) => {
+  if (!isParent()) throw new Error('독서 별 포인트는 부모님(자람교무실)만 바꿀 수 있어요.');
+  const day = Math.round(Number(val(fd, 'day'))), finish = Math.round(Number(val(fd, 'finish')));
+  need(Number.isFinite(day) && day >= 0 && day <= 9999 && Number.isFinite(finish) && finish >= 0 && finish <= 9999, '별 포인트는 0~9999 사이 숫자로 적어 주세요.');
+  S.readCfg = { day, finish };
+  S.stamp = Date.now();
+  toast('독서 별 포인트를 저장했어요.');
+  save();
+});
+function shareAskSheet(itemId) {
+  const it = shareItemOf(itemId);
+  if (!it) return;
+  if (!pointsOn()) { toast('지금은 별 포인트를 쓰지 않아요.'); return; }
+  const child = isParent() ? (UI.homeChild || (S.kids[0] || {}).id || '') : UI.studentId;
+  const k = kidOf(child);
+  if (!k) { toast('아이를 먼저 골라 주세요.'); return; }
+  const c = shareCfg();
+  const avail = pointAvailable(child);
+  const restLimit = c.monthlyLimit ? Math.max(0, c.monthlyLimit - shareMonthCommitted(child)) : null;
+  const canByLimit = restLimit === null || restLimit >= shareWon(1, c);
+  const busy = shareReqList().some(r => r.child === child && r.itemId === it.id && (r.status === 'pending' || r.status === 'approved'));
+  const ok = avail >= 1 && canByLimit && !busy;
+  const def = Math.min(avail, c.basisStars) || 1;
+  formSheet('나눔 신청',
+    `<p class="muted" style="font-size:13px">${E(k.name)} · ${E(it.title)}</p>` +
+    `<div class="wish-ask-box">${illusImg(shareArt(it), 'illus-lg', it.title)}<div><b>${E(it.title)}</b><p class="muted">쓸 수 있는 별 ${avail}개 · 별 ${fmtNum(c.basisStars)}개 = ${fmtNum(c.basisKrw)}원</p></div></div>` +
+    (busy ? '<p class="note">같은 나눔 항목은 이미 신청해서 처리 중이에요.</p>' : '') +
+    (avail < 1 ? '<p class="note">별 포인트가 모이면 신청할 수 있어요.</p>' : '') +
+    (restLimit !== null ? `<p class="note">이번 달 남은 나눔 한도는 ${fmtNum(restLimit)}원이에요.</p>` : '') +
+    fld('사용할 별 포인트', 'stars', def, 'number', `min="1" max="${Math.max(1, avail)}" step="1" required`) +
+    `<p class="note" id="shareAskCalc" aria-live="polite"></p>` +
+    areaF('나눔에 담고 싶은 마음 (선택)', 'note', '') +
+    `<p class="note">신청하면 부모님 승인을 기다려요. 승인 전까지는 쓴 별이 묶여 있고, 반려하거나 취소하면 바로 풀려요.</p>`,
+    ok ? '부모님께 승인 요청' : (busy ? '이미 신청했어요' : '지금은 신청할 수 없어요'), 'shareAsk', {
+      onMount: d => {
+        const f = d.querySelector('form'); f.dataset.id = it.id; f.dataset.child = child;
+        if (!ok) { const s = f.querySelector('[type=submit]'); if (s) s.disabled = true; }
+        const calc = d.querySelector('#shareAskCalc');
+        const upd = () => {
+          const n = Math.max(0, Math.round(Number(f.elements.stars.value) || 0));
+          const won = shareWon(n, c);
+          const over = restLimit !== null && won > restLimit;
+          calc.textContent = `예상 기부 금액 ${fmtNum(won)}원${over ? ` · 이번 달 남은 한도(${fmtNum(restLimit)}원)를 넘어요` : restLimit !== null ? ` · 신청 뒤 남은 한도 ${fmtNum(Math.max(0, restLimit - won))}원` : ''}`;
+          calc.style.color = over ? '#B0543E' : '';
+        };
+        f.addEventListener('input', upd); upd();
+      }
+    });
+}
+FORMS.shareAsk = f => runForm(f, async (fd) => {
+  if (!pointsOn()) throw new Error('지금은 별 포인트를 쓰지 않아요.');
+  const it = shareItemOf(f.dataset.id);
+  need(it, '나눔 항목을 찾지 못했어요.');
+  const child = f.dataset.child || (isParent() ? (UI.homeChild || (S.kids[0] || {}).id) : UI.studentId);
+  need(kidOf(child), '아이를 먼저 골라 주세요.');
+  const stars = Math.round(Number(val(fd, 'stars')));
+  need(Number.isFinite(stars) && stars >= 1, '사용할 별 포인트를 1개 이상 적어 주세요.');
+  const avail = pointAvailable(child);
+  need(stars <= avail, `쓸 수 있는 별이 ${stars - avail}개 부족해요. 지금 쓸 수 있는 별은 ${avail}개예요.`);
+  const dup = shareReqList().some(r => r.child === child && r.itemId === it.id && (r.status === 'pending' || r.status === 'approved'));
+  need(!dup, '같은 나눔 항목은 이미 신청해서 처리 중이에요.');
+  const c = shareCfg();
+  const estWon = shareWon(stars, c);
+  need(estWon > 0, '환산하면 1원이 안 돼요. 별을 조금 더 담아 주세요.');
+  if (c.monthlyLimit > 0) {
+    const committed = shareMonthCommitted(child);
+    need(committed + estWon <= c.monthlyLimit, `이번 달 나눔 한도(${fmtNum(c.monthlyLimit)}원)를 넘어 신청할 수 없어요. 남은 한도는 ${fmtNum(Math.max(0, c.monthlyLimit - committed))}원이에요.`);
+  }
+  S.shareReqs.push({
+    id: UID(), u: Date.now(), child, itemId: it.id, itemTitle: it.title, icon: shareArt(it),
+    stars, estWon, actualWon: 0, status: 'pending', charged: 0,
+    childNote: val(fd, 'note').slice(0, 300), org: '', purpose: '', memo: '', realDate: '',
+    requestedAt: Date.now(), decidedAt: 0, approvedAt: 0, doneAt: 0
+  });
+  toast('나눔을 신청했어요. 부모님 승인을 기다려요.');
+  save();
+});
+function shareRejectSheet(id) {
+  const r = shareReqOf(id);
+  if (!r) return;
+  if (!isParent()) throw new Error('나눔 승인·반려는 부모님(자람교무실)만 할 수 있어요.');
+  formSheet('나눔 신청 반려하기',
+    `<p class="muted" style="font-size:13px">${E(kidName(r.child))} · ${E(r.itemTitle)} · ★ ${Number(r.stars) || 0}개</p>` +
+    areaF('사유 메모 (선택)', 'memo', '') +
+    `<p class="note">반려하면 신청에 묶여 있던 별은 바로 아이가 쓸 수 있어요.</p>`,
+    '반려하기', 'shareReject', { onMount: d => { d.querySelector('form').dataset.id = r.id; } });
+}
+FORMS.shareReject = f => runForm(f, async (fd) => {
+  if (!isParent()) throw new Error('나눔 승인·반려는 부모님(자람교무실)만 할 수 있어요.');
+  const r = shareReqOf(f.dataset.id);
+  need(r, '나눔 신청을 찾지 못했어요.');
+  need(r.status === 'pending', '이미 처리한 나눔 신청이에요.');
+  Object.assign(r, { status: 'rejected', charged: 0, memo: val(fd, 'memo').slice(0, 300), decidedAt: Date.now(), u: Date.now() });
+  toast('나눔 신청을 반려했어요. 묶여 있던 별 포인트는 바로 풀려요.');
+  save();
+});
+function shareDoneSheet(id) {
+  const r = shareReqOf(id);
+  if (!r) return;
+  if (!isParent()) throw new Error('실제 기부 완료 기록은 부모님(자람교무실)만 할 수 있어요.');
+  if (r.status !== 'approved') { toast('승인한 나눔만 실제 기부 완료로 기록할 수 있어요.'); return; }
+  formSheet('실제 기부 완료 기록',
+    `<p class="muted" style="font-size:13px">${E(kidName(r.child))} · ${E(r.itemTitle)} · ★ ${Number(r.stars) || 0}개 · 예상 ${fmtNum(r.estWon)}원</p>` +
+    fld('기부처', 'org', '', 'text', 'maxlength="120" required placeholder="예: 나주시 사회복지공동모금회"') +
+    fld('기부 목적', 'purpose', r.itemTitle, 'text', 'maxlength="200" required') +
+    `<div class="cols">${fld('실제 기부 날짜', 'realDate', TODAY(), 'date', 'required')}${fld('실제 기부 금액 (원)', 'actualWon', r.estWon, 'number', 'min="0" max="100000000" step="10"')}</div>` +
+    areaF('나눔 활동 메모', 'memo', '') +
+    `<p class="note">기록하면 상태가 ‘실제 기부 완료’로 바뀌고, 누적 기부 금액과 나눔의 정원에 반영돼요.</p>`,
+    '실제 기부 완료로 기록', 'shareDone', { onMount: d => { d.querySelector('form').dataset.id = r.id; } });
+}
+FORMS.shareDone = f => runForm(f, async (fd) => {
+  if (!isParent()) throw new Error('실제 기부 완료 기록은 부모님(자람교무실)만 할 수 있어요.');
+  const r = shareReqOf(f.dataset.id); need(r, '나눔 신청을 찾지 못했어요.');
+  need(r.status === 'approved', '승인한 나눔만 실제 기부 완료로 기록할 수 있어요.');
+  const org = need(val(fd, 'org'), '기부처를 적어 주세요.').slice(0, 120);
+  const purpose = need(val(fd, 'purpose'), '기부 목적을 적어 주세요.').slice(0, 200);
+  const realDate = need(val(fd, 'realDate'), '실제 기부 날짜를 골라 주세요.');
+  const aw = Math.round(Number(val(fd, 'actualWon')));
+  const actualWon = (Number.isFinite(aw) && aw > 0) ? aw : Number(r.estWon) || 0;
+  Object.assign(r, { status: 'done', doneAt: Date.now(), decidedAt: r.decidedAt || Date.now(), realDate, org, purpose, memo: val(fd, 'memo').slice(0, 500), actualWon, charged: 1, u: Date.now() });
+  toast(`『${r.itemTitle}』 실제 기부 완료를 기록했어요. 나눔의 정원에 꽃이 피었어요!`);
+  save();
+});
+function bookProjectSheet(b) {
+  if (!b) return;
+  if (!isParent()) throw new Error('독서 프로젝트는 부모님(자람교무실)만 만들 수 있어요.');
+  const old = bookProjectOf(b);
+  const pr = bookProgress(b);
+  const chap = !!(b.plan && b.plan.mode === 'chapters') || (!Number(b.pages) && Number(b.chapters) > 0);
+  const total = chap ? Number(b.chapters) : Number(b.pages);
+  const g = old || { title: `『${b.title}』 독서 프로젝트`, start: TODAY(), end: addD(TODAY(), 30), memo: '' };
+  formSheet(old ? '독서 프로젝트 고치기' : '독서 프로젝트 만들기',
+    `<p class="muted" style="font-size:13px">${E(b.title)} · ${pr.total ? `전체 ${pr.total}${pr.unit} · 지금 ${pr.done}${pr.unit}` : '쪽수 미입력'}</p>` +
+    (!(total > 0) ? '<p class="note">책 정보에 전체 쪽수(또는 장 수)를 먼저 적어 주세요. 책 고치기에서 적을 수 있어요.</p>' : '') +
+    fld('프로젝트 이름', 'title', g.title, 'text', 'maxlength="80" required') +
+    `<div class="cols">${fld('시작일', 'start', g.start || TODAY(), 'date', 'required')}${fld('목표일', 'end', g.end || addD(TODAY(), 30), 'date', 'required')}</div>` +
+    areaF('메모 (선택)', 'memo', g.memo || '') +
+    `<p class="note">배움 여정에 독서 목표와 진행률이 함께 보이고, 책 읽기 교재가 이 목표에 이어져요.</p>`,
+    old ? '저장' : '독서 프로젝트 만들기', 'bookProject', { onMount: d => { const f = d.querySelector('form'); f.dataset.id = b.id; if (!(total > 0)) { const s = f.querySelector('[type=submit]'); if (s) s.disabled = true; } } });
+}
+FORMS.bookProject = f => runForm(f, async (fd) => {
+  if (!isParent()) throw new Error('독서 프로젝트는 부모님(자람교무실)만 만들 수 있어요.');
+  const b = bookOf(f.dataset.id); need(b, '책을 찾지 못했어요.');
+  const title = need(val(fd, 'title'), '프로젝트 이름을 적어 주세요.').slice(0, 80);
+  const start = need(val(fd, 'start'), '시작일을 골라 주세요.');
+  const end = need(val(fd, 'end'), '목표일을 골라 주세요.');
+  need(end >= start, '목표일은 시작일과 같거나 그 뒤로 골라 주세요.');
+  ensureBookProject(b, { title, start, end, memo: val(fd, 'memo').slice(0, 300) });
+  toast('독서 프로젝트를 만들었어요. 배움 여정에서 목표와 진행률을 볼 수 있어요.');
   save();
 });
 
@@ -2479,7 +2705,13 @@ function settingsSheet() {
         <div class="actions"><button type="button" data-a="pointToggle" aria-pressed="${pointsOn() ? 'true' : 'false'}" class="${pointsOn() ? 'butter sm' : 'sm'}">${pointsOn() ? '사용 켜짐' : '사용 꺼짐'}</button></div></div>
         ${pointsOn() ? `<div class="row"><div><b>지급량 고치기</b>
           <p class="muted" style="font-size:12.5px">기본값은 학습 5 · 모두 완료 10 · 25% 20 · 50% 30 · 75% 50 · 완주 100이에요. 아이와 함께 정해 보세요.</p></div>
-        <div class="actions">${btn('지급량 고치기', 'pointCfgForm', '', 'sm soft')}</div></div>` : ''}
+        <div class="actions">${btn('지급량 고치기', 'pointCfgForm', '', 'sm soft')}</div></div>
+        <div class="row"><div><b>독서 별 포인트</b>
+          <p class="muted" style="font-size:12.5px">오늘 독서 ${readCfg().day}개 · 책 완독 ${readCfg().finish}개</p></div>
+        <div class="actions">${btn('고치기', 'readCfgForm', '', 'sm soft')}</div></div>
+        <div class="row"><div><b>이웃을 위한 나눔</b>
+          <p class="muted" style="font-size:12.5px">별 ${fmtNum(shareCfg().basisStars)}개 = ${fmtNum(shareCfg().basisKrw)}원 · 월 한도 ${shareCfg().monthlyLimit ? fmtNum(shareCfg().monthlyLimit) + '원' : '없음'}</p></div>
+        <div class="actions">${btn('환산·한도', 'shareCfgForm', '', 'sm soft')}</div></div>` : ''}
       </div></section>
     <section class="section">${sectionHead('PIN 잠금')}
       <div class="card" style="box-shadow:none"><p class="muted" style="font-size:13px">${S.pin.on ? '자람교실에서 자람교무실로 넘어갈 때 PIN 네 자리를 물어요. 아이가 PIN을 모르면 교무실에 들어올 수 없어요.' : '아직 PIN이 없어요. 부모님 PIN을 정하면 아이 기기에서는 PIN을 알아야 자람교무실에 들어올 수 있어요.'}</p>
@@ -2654,6 +2886,56 @@ const ACTIONS = {
   rewardForm: id => parentOnly(() => rewardFormSheet(id), '특별 보상은 부모님(자람교무실)만 정할 수 있어요.'),
   /* ---- 3단계: 별 포인트 · 소원함 ---- */
   openWish: () => { closeSheet(); UI.page = 'wish'; saveLocalOnly(); render({ keepScroll: false }); },
+  /* ---- 4단계: 나눔 · 나눔의 정원 · 독서 프로젝트 ---- */
+  gardenOpen: () => { closeSheet(); UI.page = 'garden'; saveLocalOnly(); render({ keepScroll: false }); },
+  gardenBack: () => { UI.page = 'wish'; saveLocalOnly(); render({ keepScroll: false }); },
+  gardenKid: id => { UI.gardenKid = id; saveLocalOnly(); render({ keepScroll: true }); },
+  shareGo: () => {
+    closeSheet();
+    const el = document.getElementById('shareSection');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    else { UI.page = 'wish'; saveLocalOnly(); render({ keepScroll: false }); }
+  },
+  shareItemForm: id => parentOnly(() => shareItemFormSheet(id), '나눔 항목은 부모님(자람교무실)만 정할 수 있어요.'),
+  shareItemDelete: id => parentOnly(() => {
+    const it = shareItemOf(id); if (!it) return;
+    confirmDialog('나눔 항목을 지울까요?', `「${it.title}」 나눔 항목을 지워요. 이미 신청·완료한 나눔 기록은 그대로 남아요.`, '지우기', () => {
+      removeRec('shareItems', id);
+      toast('나눔 항목을 지웠어요.');
+      save();
+    }, true);
+  }, '나눔 항목은 부모님(자람교무실)만 지울 수 있어요.'),
+  shareCfgForm: () => parentOnly(() => shareCfgSheet(), '기부 환산·월 한도는 부모님(자람교무실)만 바꿀 수 있어요.'),
+  readCfgForm: () => parentOnly(() => readCfgSheet(), '독서 별 포인트는 부모님(자람교무실)만 바꿀 수 있어요.'),
+  shareAsk: id => shareAskSheet(id),
+  shareApprove: id => parentOnly(() => {
+    const r = shareReqOf(id);
+    if (!r) return;
+    if (r.status !== 'pending') { toast('이미 처리한 나눔 신청이에요.'); return; }
+    const stars = Number(r.stars) || 0;
+    const bal = pointBalance(r.child);
+    if (bal < stars) { toast(`남은 별이 ${stars - bal}개 부족해 승인할 수 없어요.`); return; }
+    Object.assign(r, { status: 'approved', charged: 1, approvedAt: Date.now(), decidedAt: Date.now(), u: Date.now() });
+    toast(`나눔을 승인했어요. 별 ${stars}개를 썼어요. 실제 기부 뒤 완료 기록을 남겨 주세요.`);
+    save();
+  }, '나눔 승인은 부모님(자람교무실)만 할 수 있어요.'),
+  shareReject: id => parentOnly(() => shareRejectSheet(id), '나눔 승인·반려는 부모님(자람교무실)만 할 수 있어요.'),
+  shareCancel: id => {
+    const r = shareReqOf(id);
+    if (!r) return;
+    if (!isParent()) {
+      if (r.child !== UI.studentId) { toast('내 나눔 신청만 취소할 수 있어요.'); return; }
+      if (r.status !== 'pending') { toast('승인을 기다리는 신청만 취소할 수 있어요.'); return; }
+    } else if (r.status !== 'pending' && r.status !== 'approved') {
+      toast('승인 전이거나 승인한 나눔 신청만 취소할 수 있어요.'); return;
+    }
+    const wasCharged = !!r.charged;
+    Object.assign(r, { status: 'canceled', charged: 0, decidedAt: Date.now(), u: Date.now() });
+    toast(wasCharged ? '나눔 신청을 취소했어요. 별 포인트를 돌려드렸어요.' : '나눔 신청을 취소했어요. 묶여 있던 별은 그대로 남아 있어요.');
+    save();
+  },
+  shareDone: id => parentOnly(() => shareDoneSheet(id), '실제 기부 완료 기록은 부모님(자람교무실)만 할 수 있어요.'),
+  bookProject: id => parentOnly(() => bookProjectSheet(bookOf(id)), '독서 프로젝트는 부모님(자람교무실)만 만들 수 있어요.'),
   pointToggle: () => parentOnly(() => {
     S.pointsEnabled = !(S.pointsEnabled !== false);
     if (S.pointsEnabled) syncAllPoints();
@@ -2865,6 +3147,7 @@ const ACTIONS = {
       if (note) { b.finishNote = ''; removeRec('notes', note.id); }
       const c = bookCourseOf(b);
       if (c && c.status === '완료') { c.status = '진행 중'; c.u = Date.now(); }
+      revokeBookFinishPoint(b);
       toast('다시 읽는 중으로 돌렸어요.'); save();
     }, true);
   },
@@ -2874,6 +3157,7 @@ const ACTIONS = {
     const c = bookCourseOf(b);
     confirmDialog('책장에서 뺄까요?', `「${b.title}」의 독서 계획과 시간표 학습도 함께 빠져요. 성장기록에 남긴 완독·독후활동은 그대로 남아요.`, '빼기', () => {
       if (c) { S.tasks = S.tasks.filter(t => t.course !== c.id); removeRec('courses', c.id); }
+      const pg = bookProjectOf(b); if (pg) { pg.bookId = ''; pg.u = Date.now(); }
       removeRec('books', id);
       toast('책장에서 뺐어요.'); save();
     }, true);
