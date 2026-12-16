@@ -2002,3 +2002,6 @@ button.primary{background:#3E3329;border-color:#3E3329;color:#FFFDF6}
 .pj-stop.finish .pj-stop-body{max-width:118px}
 .pj-stop.finish.right .pj-stop-body{right:44px}
 .pj-stop.finish.left .pj-stop-body{left:44px}
+
+/* ---------- 4-15) 아이 화면에는 안내 줄이 없으니 정원 줄이 남는 자리를 채운다 ---------- */
+.wish-group.share:not(:has(.wish-note)) .wish-garden{flex:1 1 auto;height:auto;max-height:none;min-height:56px}

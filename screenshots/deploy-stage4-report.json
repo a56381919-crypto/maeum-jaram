@@ -1,0 +1,257 @@
+{
+ "step": [
+  {
+   "name": "배포본 app.js 가 저장소와 같음(SHA-256)",
+   "ok": true,
+   "extra": "https://maeum-jaram.vercel.app/"
+  },
+  {
+   "name": "배포본 코드·일러스트 파일 모두 저장소와 같음",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "name": "직접 계산한 SHA-256 도 배포본과 일치",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본이 4차 다듬기 코드를 불러옴",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "'이 기기에만 쓰기'(로컬 전용)으로 시작 — 가족 코드 없음",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 부모: 넓은 영역(인사·오늘 학습·자람책장)이 아이보리·흰색 계열",
+   "ok": true,
+   "extra": "['rgb(255, 253, 248)', 'rgb(255, 253, 248)', 'rgb(255, 253, 248)']"
+  },
+  {
+   "name": "배포본: 개별 학습 카드는 과목색 유지(3가지 이상)",
+   "ok": true,
+   "extra": "['rgb(214, 236, 252)', 'rgb(211, 239, 216)', 'rgb(253, 226, 196)', 'rgb(255, 226, 222)', 'rgb(255, 239, 166)']"
+  },
+  {
+   "name": "배포본 부모 카드: 실제 범위(1~2쪽)를 가장 큰 글씨로",
+   "ok": true,
+   "extra": "[{'big': '1~3쪽', 'size': 20, 'title': 14, 'sub': '3쪽 분량 · 별 5개'}, {'big': '1~4강', 'size': 20, 'title': 14, 'sub': '4강 분량 · 별 5개'}, {'big': '1~2쪽', 'size': 20, 'title': 14, 'sub': '2쪽 분량 · 별 5개 받음'}]"
+  },
+  {
+   "name": "배포본 부모 카드: 보조 줄에 분량·별 포인트",
+   "ok": true,
+   "extra": "['3쪽 분량 · 별 5개', '별 5개', '4강 분량 · 별 5개', '별 5개', '2쪽 분량 · 별 5개 받음']"
+  },
+  {
+   "name": "배포본 아이 카드: 범위 큰 글씨(20px 이상)·교재명보다 큼",
+   "ok": true,
+   "extra": "{'big': '1~2쪽', 'size': 22, 'title': 14, 'sub': '2쪽 분량\\n·\\n별 5개 받음'}"
+  },
+  {
+   "name": "배포본 아이: 별 포인트 띠도 아이보리·흰색 바탕",
+   "ok": true,
+   "extra": "rgb(255, 253, 248)"
+  },
+  {
+   "name": "배포본: 단계 그림 확대(노드 70px 이상)",
+   "ok": true,
+   "extra": "[76, 76, 76, 76, 86]"
+  },
+  {
+   "name": "배포본: 도달 초록 길 / 미도달 연한 길 구분",
+   "ok": true,
+   "extra": "('rgb(93, 178, 113)', 'rgb(239, 232, 218)')"
+  },
+  {
+   "name": "배포본: 미도달 지점은 점선 노드·완주 지점은 열매와 꽃잎",
+   "ok": true,
+   "extra": "('dashed', 'grow-fruit', '\"✿\"')"
+  },
+  {
+   "name": "배포본: 길 주변 꽃·잎 장식 6개",
+   "ok": true,
+   "extra": "6"
+  },
+  {
+   "name": "배포본: 완주까지 남은 양 + 다음 목표 안내",
+   "ok": true,
+   "extra": "완주까지 28쪽 남았어요! 완주 보상 · 가족 영화관 나들이 다음 목표까지 8쪽 · 50% · 어린잎"
+  },
+  {
+   "name": "배포본 소원함: 두 영역 높이 균형(차 4px 이내)",
+   "ok": true,
+   "extra": "[[446, 586], [446, 586]]"
+  },
+  {
+   "name": "배포본 소원함: 보상마다 '0 / 10개' 진행률·막대",
+   "ok": true,
+   "extra": "(['0 / 10개', '0 / 30개', '0 / 30개'], 5, 5)"
+  },
+  {
+   "name": "배포본 소원함: 별이 모자라면 '더 모으면 돼요!' 안내",
+   "ok": true,
+   "extra": "['별 10개만 더 모으면 돼요!', '별 30개만 더 모으면 돼요!']"
+  },
+  {
+   "name": "배포본 소원함: 보상마다 어울리는 손그림",
+   "ok": true,
+   "extra": "['rew-snack', 'rew-movie', 'rew-play', 'rew-book', 'rew-trip']"
+  },
+  {
+   "name": "배포본 자람책장: 표지 중심 카드 유지",
+   "ok": true,
+   "extra": "{'cards': 2, 'coverW': 107, 'loaded': True}"
+  },
+  {
+   "name": "배포본 자람책장 빈 화면: 손그림·안내·등록 버튼",
+   "ok": true,
+   "extra": "{'art': 2, 'head': '아직 책장이 비어 있어요', 'btn': True, 'text': '아직 책장이 비어 있어요\\n\\n읽고 싶은 책을 한 권 담아 보세요.\\n표지가 책장에 꽂히고, 읽은 만큼 초록 길이 자라나요.\\n\\n+ 첫 책 등록'}"
+  },
+  {
+   "name": "배포본 모든 화면에서 깨지거나 늦게 뜨는 그림 0",
+   "ok": true,
+   "extra": "{'parent': [], 'journey': [], 'wish': [], 'books': [], 'kid': []}"
+  },
+  {
+   "name": "배포본 아이폰 375 가로 넘침 0(오늘·여정·소원함·책장)",
+   "ok": true,
+   "extra": "{'parent': 0, 'kid': 0, 'journey': 0, 'wish': 0}"
+  },
+  {
+   "name": "배포본 아이패드 768 가로 넘침 0(오늘·여정·소원함·책장·아이)",
+   "ok": true,
+   "extra": "{'today': 0, 'journey': 0, 'wish': 0, 'balance': 0, 'books': 0, 'kid': 0}"
+  },
+  {
+   "name": "배포본 아이패드 소원함 두 영역 높이 균형(4px 이내)",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "배포본 점검 중 외부(서버) 요청 0 — 로컬 전용 모드",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "name": "배포본 콘솔·페이지 오류 0",
+   "ok": true,
+   "extra": "([], [])"
+  }
+ ],
+ "console": [],
+ "page_errors": [],
+ "requests": [
+  "http://127.0.0.1:48137/",
+  "http://127.0.0.1:48137/assets/styles.css",
+  "http://127.0.0.1:48137/assets/fonts/NanumSquareRoundR.woff2",
+  "http://127.0.0.1:48137/assets/fonts/NanumSquareRoundEB.woff2",
+  "http://127.0.0.1:48137/assets/app.js",
+  "http://127.0.0.1:48137/assets/views.js",
+  "http://127.0.0.1:48137/assets/forms.js",
+  "http://127.0.0.1:48137/assets/ai.js",
+  "http://127.0.0.1:48137/assets/icon-192.png",
+  "http://127.0.0.1:48137/assets/illus/menu-today.svg",
+  "http://127.0.0.1:48137/assets/illus/menu-journey.svg",
+  "http://127.0.0.1:48137/assets/illus/menu-books.svg",
+  "http://127.0.0.1:48137/assets/illus/menu-wish.svg",
+  "http://127.0.0.1:48137/assets/hero-parent-alpha.webp",
+  "http://127.0.0.1:48137/assets/fonts/NanumSquareRoundB.woff2",
+  "http://127.0.0.1:48137/assets/illus/rew-star.svg",
+  "http://127.0.0.1:48137/assets/pose-write-jarami.webp",
+  "http://127.0.0.1:48137/assets/reading-pair.webp",
+  "http://127.0.0.1:48137/",
+  "http://127.0.0.1:48137/assets/styles.css",
+  "http://127.0.0.1:48137/assets/fonts/NanumSquareRoundR.woff2",
+  "http://127.0.0.1:48137/assets/fonts/NanumSquareRoundEB.woff2",
+  "http://127.0.0.1:48137/assets/app.js",
+  "http://127.0.0.1:48137/assets/views.js",
+  "http://127.0.0.1:48137/assets/forms.js",
+  "http://127.0.0.1:48137/assets/ai.js",
+  "http://127.0.0.1:48137/assets/icon-192.png",
+  "http://127.0.0.1:48137/assets/illus/menu-today.svg",
+  "http://127.0.0.1:48137/assets/illus/menu-journey.svg",
+  "http://127.0.0.1:48137/assets/illus/menu-books.svg",
+  "http://127.0.0.1:48137/assets/illus/menu-wish.svg",
+  "http://127.0.0.1:48137/assets/hero-parent-alpha.webp",
+  "http://127.0.0.1:48137/assets/illus/rew-star.svg",
+  "http://127.0.0.1:48137/assets/pose-write-jarami.webp",
+  "http://127.0.0.1:48137/assets/reading-pair.webp",
+  "http://127.0.0.1:48137/assets/fonts/NanumSquareRoundB.woff2",
+  "http://127.0.0.1:48137/assets/illus/sub-english.svg",
+  "http://127.0.0.1:48137/assets/illus/sub-science.svg",
+  "http://127.0.0.1:48137/assets/illus/sub-history.svg",
+  "http://127.0.0.1:48137/assets/illus/sub-korean.svg",
+  "http://127.0.0.1:48137/assets/illus/sub-math.svg",
+  "http://127.0.0.1:48137/assets/hero-student-alpha.webp",
+  "http://127.0.0.1:48137/assets/illus/grow-sprout.svg",
+  "http://127.0.0.1:48137/assets/illus/grow-seed.svg",
+  "http://127.0.0.1:48137/assets/illus/grow-leaf.svg",
+  "http://127.0.0.1:48137/assets/illus/grow-bud.svg",
+  "http://127.0.0.1:48137/assets/illus/grow-fruit.svg",
+  "http://127.0.0.1:48137/assets/illus/rew-trophy.svg",
+  "http://127.0.0.1:48137/assets/illus/rew-wishbox.svg",
+  "http://127.0.0.1:48137/assets/illus/rew-gift.svg",
+  "http://127.0.0.1:48137/assets/illus/rew-snack.svg",
+  "http://127.0.0.1:48137/assets/illus/rew-movie.svg",
+  "http://127.0.0.1:48137/assets/illus/rew-play.svg",
+  "http://127.0.0.1:48137/assets/illus/rew-book.svg",
+  "http://127.0.0.1:48137/assets/illus/rew-trip.svg",
+  "http://127.0.0.1:48137/assets/illus/share-hands.svg",
+  "http://127.0.0.1:48137/assets/illus/share-donate.svg",
+  "http://127.0.0.1:48137/assets/illus/share-heart.svg",
+  "http://127.0.0.1:48137/assets/illus/grow-flower.svg",
+  "http://127.0.0.1:48137/assets/illus/mgr-bookshelf.svg",
+  "http://127.0.0.1:48137/assets/hero-parent-alpha.webp",
+  "http://127.0.0.1:48137/assets/illus/sub-english.svg",
+  "http://127.0.0.1:48137/assets/illus/sub-history.svg",
+  "http://127.0.0.1:48137/assets/pose-write-jarami.webp",
+  "http://127.0.0.1:48137/assets/illus/grow-sprout.svg",
+  "http://127.0.0.1:48137/assets/illus/grow-seed.svg",
+  "http://127.0.0.1:48137/assets/illus/grow-leaf.svg",
+  "http://127.0.0.1:48137/assets/illus/grow-bud.svg",
+  "http://127.0.0.1:48137/assets/illus/grow-fruit.svg",
+  "http://127.0.0.1:48137/assets/illus/rew-trophy.svg",
+  "http://127.0.0.1:48137/assets/illus/rew-wishbox.svg",
+  "http://127.0.0.1:48137/assets/illus/rew-gift.svg",
+  "http://127.0.0.1:48137/assets/illus/rew-snack.svg",
+  "http://127.0.0.1:48137/assets/illus/rew-movie.svg",
+  "http://127.0.0.1:48137/assets/illus/rew-play.svg",
+  "http://127.0.0.1:48137/assets/illus/rew-book.svg",
+  "http://127.0.0.1:48137/assets/illus/rew-trip.svg",
+  "http://127.0.0.1:48137/assets/illus/share-hands.svg",
+  "http://127.0.0.1:48137/assets/illus/share-donate.svg",
+  "http://127.0.0.1:48137/assets/illus/share-heart.svg",
+  "http://127.0.0.1:48137/assets/illus/grow-flower.svg",
+  "http://127.0.0.1:48137/assets/illus/mgr-bookshelf.svg"
+ ],
+ "shots": [
+  "screenshots/deploy-stage4-today-parent-iphone.png",
+  "screenshots/deploy-stage4-today-kid-iphone.png",
+  "screenshots/deploy-stage4-journey-part-iphone.png",
+  "screenshots/deploy-stage4-journey-map-iphone.png",
+  "screenshots/deploy-stage4-wish-kid-iphone.png",
+  "screenshots/deploy-stage4-wish-kid-2-iphone.png",
+  "screenshots/deploy-stage4-books-iphone.png",
+  "screenshots/deploy-stage4-books-empty-iphone.png",
+  "screenshots/deploy-stage4-today-parent-ipad.png",
+  "screenshots/deploy-stage4-journey-map-ipad.png",
+  "screenshots/deploy-stage4-wish-parent-ipad.png",
+  "screenshots/deploy-stage4-today-kid-ipad.png"
+ ],
+ "sha256": {
+  "assets/app.js": "07f9f1edb8d47f662d782a3d3217e9132cad5bfbe83868ed978478b7a9a9c460",
+  "assets/views.js": "b07b9e3cf146372163baee528cf9acc1b32c694a314d979cf9dc4bd8c2ff0b02",
+  "assets/forms.js": "8a533dd6822b876d969ba9ad802c972f458326a45d7249cb1798a9dfd10a0a15",
+  "assets/styles.css": "2a3ead35bda5d3145c0b38bc210e18c4bd6d957315f1110abc4af90722c9623b",
+  "index.html": "7442a4ab5b0d0a15adf267dcbee33272a610ca357025a669048c2f9b82e27c99"
+ },
+ "console_errors": [],
+ "summary": {
+  "pass": 28,
+  "fail": 0,
+  "page_errors": []
+ }
+}

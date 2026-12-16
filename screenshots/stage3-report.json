@@ -13,7 +13,7 @@
   {
    "name": "가족·아이 2명 생성",
    "ok": true,
-   "extra": "['mxq8x2jj66tzwy', 'mxq8x2jjqs1rv7']"
+   "extra": "['mxq9dunqurhkeq', 'mxq9dunqdv53ib']"
   },
   {
    "name": "포인트 기본 설정: 켜짐 + 지급량 5/10/20/30/50/100 + 기본 보상 5종",
@@ -23,7 +23,7 @@
   {
    "name": "교재 3개 등록(하민 2·지우 1)",
    "ok": true,
-   "extra": "{'수학 5-1 개념': 'mxq8x3vdlmay1p', '국어 독해 기본': 'mxq8x4rziegu10', '영어 단어': 'mxq8x5nw2r5ejz'}"
+   "extra": "{'수학 5-1 개념': 'mxq9dvzr7xi3ev', '국어 독해 기본': 'mxq9dwwnj8hhu8', '영어 단어': 'mxq9dxtb9m9rhe'}"
   },
   {
    "name": "특별 보상 저장",
@@ -38,7 +38,7 @@
   {
    "name": "학습 1개 완료 → 별 5개 + 25% 도달 → 별 20개 적립(합 25)",
    "ok": true,
-   "extra": "{'earned': 25, 'bal': 25, 'awards': [{'key': 'task:mxq8x3vd6b8ip2', 'kind': 'task', 'amount': 5, 'active': 1}, {'key': 'proj:mxq8x3vdlmay1p:25:mxq8x2jj66tzwy', 'kind': 'proj', 'amount': 20, 'active': 1}], 'toast': '완료! 오늘도 수고했어요. 별 25개를 받았어요.'}"
+   "extra": "{'earned': 25, 'bal': 25, 'awards': [{'key': 'task:mxq9dvzrc2x71k', 'kind': 'task', 'amount': 5, 'active': 1}, {'key': 'proj:mxq9dvzr7xi3ev:25:mxq9dunqurhkeq', 'kind': 'proj', 'amount': 20, 'active': 1}], 'toast': '완료! 오늘도 수고했어요. 별 25개를 받았어요.'}"
   },
   {
    "name": "완료 알림에 받은 별 안내",
@@ -73,7 +73,7 @@
   {
    "name": "오늘의 학습 모두 완료 → 보너스 별 10개 + 국어 25% 20개(합 60)",
    "ok": true,
-   "extra": "{'earned': 60, 'today': {'id': 'mxq8x8hx40c0h0', 'key': 'today:mxq8x2jj66tzwy:2026-12-16', 'child': 'mxq8x2jj66tzwy', 'kind': 'today', 'band': 0, 'amount': 10, 'title': '오늘의 학습 모두 완료', 'date': '2026-12-16', 'refId': '', 'active': 1, 'u': 1797432535365}, 'task2': {'id': 'mxq8x8hxjxvh2w', 'key': 'task:mxq8x4rze87hjv', 'child': 'mxq8x2jj66tzwy', 'kind': 'task', 'band': 0, 'amount': 5, 'title': '국어 독해"
+   "extra": "{'earned': 60, 'today': {'id': 'mxq9e0o6twqnek', 'key': 'today:mxq9dunqurhkeq:2026-12-17', 'child': 'mxq9dunqurhkeq', 'kind': 'today', 'band': 0, 'amount': 10, 'title': '오늘의 학습 모두 완료', 'date': '2026-12-17', 'refId': '', 'active': 1, 'u': 1797433318374}, 'task2': {'id': 'mxq9e0o6yipgnt', 'key': 'task:mxq9dwwnxjc8wn', 'child': 'mxq9dunqurhkeq', 'kind': 'task', 'band': 0, 'amount': 5, 'title': '국어 독해"
   },
   {
    "name": "오늘 모두 완료 조건이 깨지면 학습 별 + 보너스만 회수(60→45, 프로젝트 25% 유지)",
@@ -153,7 +153,7 @@
   {
    "name": "설정에 별 포인트 영역(사용 토글·지급량 고치기·기본값 안내)",
    "ok": true,
-   "extra": "설정\n✕\n\n마음자람홈스쿨\n\n학교 이름·학기\n+ 아이\n+ 휴일·방학\n가족 코드 · 기기 연결\nMJ-R8CK-F2LJ\n\n동기화됨 · 오후 11:49\n\n공유\n지금 동기화\n아이\n하민\n고치기\n지우\n고치기\n아이 학습계획 권한\n"
+   "extra": "설정\n✕\n\n마음자람홈스쿨\n\n학교 이름·학기\n+ 아이\n+ 휴일·방학\n가족 코드 · 기기 연결\nMJ-6K4F-5YA5\n\n동기화됨 · 오전 12:02\n\n공유\n지금 동기화\n아이\n하민\n고치기\n지우\n고치기\n아이 학습계획 권한\n"
   },
   {
    "name": "별 포인트 끄기 → pointsEnabled=false, 잔액 기록은 유지",
@@ -268,7 +268,7 @@
   {
    "name": "소원 신청 → 승인 대기 등록(신청 시 차감 없음, 10개 홀드)",
    "ok": true,
-   "extra": "{'status': 'pending', 'charged': 0, 'cost': 10, 'child': 'mxq8x2jj66tzwy', 'note': '가족이랑 같이 먹고 싶어요', 'bal': 255, 'avail': 245, 'pend': 10, 'earned': 255}"
+   "extra": "{'status': 'pending', 'charged': 0, 'cost': 10, 'child': 'mxq9dunqurhkeq', 'note': '가족이랑 같이 먹고 싶어요', 'bal': 255, 'avail': 245, 'pend': 10, 'earned': 255}"
   },
   {
    "name": "아이 소원함에 내 신청(승인 대기·신청 취소) 표시",
@@ -298,7 +298,7 @@
   {
    "name": "취소 뒤 같은 소원 다시 신청 가능(대기 1건)",
    "ok": true,
-   "extra": "mxq8xqd8h62hk1"
+   "extra": "mxq9eik7tqkku4"
   },
   {
    "name": "아이 권한 차단: 보상 편집·승인·반려·완료·포인트 설정·토글 모두 막힘(상태 불변)",
@@ -308,7 +308,7 @@
   {
    "name": "부모 오늘 화면: 승인 기다리는 소원 카드 + 승인·반려 버튼",
    "ok": true,
-   "extra": "자람교무실 · 12월 16일 (수)\n오늘도 자라는 아이들\n오늘의 학습\n자녀 선택\n전체 아이\n하민\n지우\n하민\n255\n지우\n47\n5/5\n완료\n채점 대기\n0\n확인 요청\n0\n남은 학습\n0\n🌱\n하민\n2/2\n🌱\n지우\n3/3\n소"
+   "extra": "자람교무실 · 12월 17일 (목)\n오늘도 자라는 아이들\n오늘의 학습\n자녀 선택\n전체 아이\n하민\n지우\n하민\n255\n지우\n47\n5/5\n완료\n채점 대기\n0\n확인 요청\n0\n남은 학습\n0\n🌱\n하민\n2/2\n🌱\n지우\n3/3\n소"
   },
   {
    "name": "부모 소원함: 소원 신청 관리에 승인 대기 표시",
@@ -358,7 +358,7 @@
   {
    "name": "아이 소원함 적립 내역: 학습 완료·오늘 모두 완료·배움 여정·소원 사용 표시",
    "ok": true,
-   "extra": "['좋아하는 간식 소원 사용 · 12월 16일 -10', '수학 5-1 개념 학습 완료 · 12월 16일 +5', '수학 5-1 개념 · 100% 꽃과 열매 배움 여정 100% · 12월 16일 +100', '수학 5-1 개념 학습 완료 · 12월 16일 +5']"
+   "extra": "['좋아하는 간식 소원 사용 · 12월 17일 -10', '수학 5-1 개념 학습 완료 · 12월 17일 +5', '수학 5-1 개념 · 100% 꽃과 열매 배움 여정 100% · 12월 17일 +100', '수학 5-1 개념 학습 완료 · 12월 17일 +5']"
   },
   {
    "name": "잔액 전부 사용 승인 → 잔액 0",

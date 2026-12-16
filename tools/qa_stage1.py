@@ -457,7 +457,7 @@ with sync_playwright() as p:
 
     # (i) 지난주 학습계획 복사
     page.evaluate("""() => {
-        const lw = addD(weekStart(TODAY()), -5); // 지난주 수요일 → 이번 주 오늘
+        const lw = addD(weekStart(TODAY()), -7 + ((wdOf(TODAY()) + 6) %% 7)); // 지난주 같은 요일 → 이번 주 같은 요일
         S.tasks.push({ id:'lw-personal', u:Date.now()-5000, course:'', child:'%s', date:lw, qty:0, actual:0, status:'todo', time:'', endTime:'', order:0, seq:null, label:'지난주 받아쓰기', personal:1, subject:'국어', unit:'회', minutes:10, photo:'', started:0, finished:'' });
         S.tasks.push({ id:'lw-done', u:Date.now()-4000, course:'', child:'%s', date:addD(lw,-1), qty:1, actual:1, status:'done', time:'', endTime:'', order:0, seq:null, label:'지난주 수학 한 장', personal:1, subject:'수학', unit:'쪽', minutes:10, photo:'', started:0, finished:addD(lw,-1) });
         S.tasks.push({ id:'lw-review', u:Date.now()-3000, course:'', child:'%s', date:lw, qty:0, actual:0, status:'todo', time:'', endTime:'', order:0, seq:null, label:'복습 · 제외', personal:1, reviewOf:'grade:x', subject:'수학', unit:'회', minutes:0, photo:'', started:0, finished:'' });
