@@ -290,12 +290,15 @@ with sync_playwright() as p:
     a1 = js(page, "({e: pointEarned('%s'), b: bookOf('%s'), day: pointAwardByKey('read:day:%s:' + TODAY()), task: S.tasks.filter(t => t.course === '%s' && t.date === TODAY())[0]})" % (kid, b1["id"], b1["id"], b1["courseId"]))
     ok("배포본: 책 읽기 기록 → 오늘 독서 학습 완료·오늘 독서 별 5 + 학습 별 5",
        a1["b"]["lastPage"] == 10 and a1["b"]["status"] == "읽는 중" and a1["task"]["status"] == "done" and a1["day"] and a1["day"]["active"] == 1 and a1["day"]["amount"] == 5 and a1["e"] == before_read + 10, (a1["e"], before_read, a1["day"]))
-    dup = page.evaluate("""() => { const b = bookOf('%s'); const before = { aw: pointAwardList().length, e: pointEarned('%s'), n: S.tasks.filter(t => t.course === b.courseId && t.date === TODAY()).length };
+    dup = page.evaluate("""() => { const b = bookOf('%s');
+        const nonProj = () => sum(pointAwardList().filter(a => a.active && a.kind !== 'proj'), a => Number(a.amount) || 0);
+        const before = { aw: pointAwardList().length, e: pointEarned('%s'), n: S.tasks.filter(t => t.course === b.courseId && t.date === TODAY()).length, np: nonProj() };
         const r1 = applyReading(b, { lastPage: 10 }); const r2 = applyReading(b, { lastPage: 25 });
-        return { g1: r1.gained, g2: r2.gained, before, aw: pointAwardList().length, e: pointEarned('%s'), n: S.tasks.filter(t => t.course === b.courseId && t.date === TODAY()).length,
-                 dayN: pointAwardList().filter(a => a.key === 'read:day:' + b.id + ':' + TODAY()).length, taskN: pointAwardList().filter(a => a.key === 'task:' + S.tasks.find(t => t.course === b.courseId && t.date === TODAY()).id).length }; }""" % (b1["id"], kid, kid))
+        const t = S.tasks.find(t => t.course === b.courseId && t.date === TODAY());
+        return { g1: r1.gained, g2: r2.gained, before, npDelta: nonProj() - before.np, e: pointEarned('%s'), n: S.tasks.filter(t => t.course === b.courseId && t.date === TODAY()).length,
+                 dayN: pointAwardList().filter(a => a.key === 'read:day:' + b.id + ':' + TODAY()).length, taskN: pointAwardList().filter(a => a.key === 'task:' + t.id).length }; }""" % (b1["id"], kid, kid))
     ok("배포본: 같은 기록 재입력 중복 없음·같은 날 더 읽어도 독서 별 1회만",
-       dup["g1"] == 0 and dup["g2"] == 15 and dup["before"]["n"] == dup["n"] == 1 and dup["dayN"] == 1 and dup["taskN"] == 1 and dup["aw"] == dup["before"]["aw"], dup)
+       dup["g1"] == 0 and dup["g2"] == 15 and dup["before"]["n"] == dup["n"] == 1 and dup["dayN"] == 1 and dup["taskN"] == 1 and dup["npDelta"] == 0, dup)
     before_fin = js(page, "pointEarned('%s')" % kid)
     page.evaluate("ACTIONS.bookFinish('%s')" % b1["id"])
     page.wait_for_timeout(250)

@@ -1,0 +1,390 @@
+{
+ "step": [
+  {
+   "name": "배포본 app.js 가 저장소와 같음(SHA-256)",
+   "ok": true,
+   "extra": "https://maeum-jaram.vercel.app/"
+  },
+  {
+   "name": "배포본 주요 코드·일러스트·정원 SVG 모두 저장소와 같음",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "name": "직접 계산한 SHA-256 도 배포본과 일치(정원 손그림 포함)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본이 4단계 나눔·독서 코드를 불러옴",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "'이 기기에만 쓰기'(로컬 전용)으로 시작 — 가족 코드 없음",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 기본값: 나눔 항목 5종·별 100개=500원·월 한도 없음·독서 별 5/30·기본 보상 5종·기존 지급량 유지",
+   "ok": true,
+   "extra": "{'items': 5, 'cfg': {'basisStars': 100, 'basisKrw': 500, 'monthlyLimit': 0}, 'read': {'day': 5, 'finish': 30}, 'wishes': 5}"
+  },
+  {
+   "name": "배포본: 학습 완료 별 포인트 적립(230개)",
+   "ok": true,
+   "extra": "230"
+  },
+  {
+   "name": "배포본 소원함: 나눔의 정원 카드(버튼)·이웃 영역 5종·하단 메뉴 4개 유지",
+   "ok": true,
+   "extra": "{'groups': 2, 'tiles': 2, 'items': 5, 'garden': True, 'shareGo': True, 'nav': 4, 'text': '소원함\\n아이들의 보유 별 포인트\\n\\n학습과 배움 여정으로 모은 별이에요. 아이마다 따로 쌓여요.\\n\\n하민\\n230개\\n지우\\n0개\\n적립 내역 9건\\n나를 위한 행복\\n좋아하는 간식\\n10개\\n고치기\\n지우기\\n가족 영화의 날\\n30개\\n고치기\\n지우기\\n원하는 놀이 활동\\n30개\\n고치기\\n지우기\\n갖고 싶은 책\\n40개\\n고치기\\n지우기\\n가족 나들이\\n80개\\n고치기\\n지우기\\n+ 보상 추가\\n이웃을 위한 행복\\n나눔의 정원\\n\\n마음이 꽃으로 피어나요\\n\\n따뜻한 나눔\\n\\n기부 · 따뜻한 식사 · 책 선물\\n\\n이웃을 위한 나눔\\n별 "
+  },
+  {
+   "name": "배포본: 별 100개=1,000원·월 한도 1,500원 설정",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본: 나눔 신청 양식 예상 기부 금액 800원",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본: 승인 요청 → 승인 대기·80개 hold·잔액 유지·누적 0",
+   "ok": true,
+   "extra": "{'id': 'mxqbgneub0cwrk', 'u': 1797436800390, 'child': 'mxqbgjtdvpypb0', 'itemId': 'share-default-1', 'itemTitle': '어려운 이웃 돕기', 'icon': 'share-donate', 'stars': 80, 'estWon': 800, 'actualWon': 0, 'status': 'pending', 'charged': 0, 'childNote': '', 'org': '', 'purpose': '', 'memo': '', 'realDate': '', 'requestedAt': 1797436800390, 'decidedAt': 0, 'approvedAt': 0, 'doneAt': 0}"
+  },
+  {
+   "name": "배포본: 월 한도(1,500원) 초과 신청 차단",
+   "ok": true,
+   "extra": "이번 달 나눔 한도(1,500원)를 넘어 신청할 수 없어요. 남은 한도는 700원이에요."
+  },
+  {
+   "name": "배포본: 아이 신청 취소 → 별 즉시 반환",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본: 같은 나눔 항목 중복 신청 잠김",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본: 부모 승인 → 승인 완료·차감·아직 누적 0·정원 0",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본: 실제 기부 완료 기록 → 누적 375원·정원 1송이·기부처/목적/날짜/메모 저장",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본: 부모 반려 → 예약 별 즉시 반환(쓸 수 있는 별 150으로 회복)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 나눔의 정원: 꽃 1송이·참여 1번·누적 375원·활동 기록 1건·나비·이미지 정상",
+   "ok": true,
+   "extra": "{'h1': '나눔의 정원', 'stats': '나눔으로 피어난 꽃\\n1송이\\n나눔 참여 횟수\\n1번\\n실제 누적 기부 금액\\n375원', 'plants': 1, 'flies': 1, 'records': 1, 'back': True, 'ball': True, 'text': '‹ 소원함\\n나눔의 정원\\n나눔으로 피어난 꽃\\n1송이\\n나눔 참여 횟수\\n1번\\n실제 누적 기부 금액\\n375원\\n나눔 활동 기록\\n하민\\n어려운 이웃 돕기\\n나주시사회복지협의회 · 2026년 12월 17일 목요일 · 375원 · ★ 80개\\n\\n어려운 이웃 겨울나기\\n\\n함께 마음을 모았어요\\n\\n실제 기부가 끝난 나눔만 정원에 피어나요.'}"
+  },
+  {
+   "name": "배포본 정원: 비교·순위 문구 없음",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 정원 뒤로 가기 → 소원함",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 아이 역할: 승인·반려·완료·환산/한도·항목 편집·독서 별·독서 프로젝트 모두 차단",
+   "ok": true,
+   "extra": "[('shareApprove', False, '나눔 승인은 부모님(자람교무실)만 할 수 있어요.'), ('shareReject', False, '나눔 승인·반려는 부모님(자람교무실)만 할 수 있어요.'), ('shareDone', False, '실제 기부 완료 기록은 부모님(자람교무실)만 할 수 있어요.'), ('shareCfgForm', False, '기부 환산·월 한도는 부모님(자람교무실)만 바꿀 수 있어요.'), ('shareItemForm', False, '나눔 항목은 부모님(자람교무실)만 정할 수 있어요.'), ('readCfgForm', False, '독서 별 포인트는 부모님(자람교무실)만 바꿀 수 있어요.'), ('bookProject', False, '독서 프로젝트는 부모님(자람교무실)만 만들"
+  },
+  {
+   "name": "배포본 아이 오늘: 책 읽기 카드에 '독서 별 5개' 표시",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본: 책 읽기 기록 → 오늘 독서 학습 완료·오늘 독서 별 5 + 학습 별 5",
+   "ok": true,
+   "extra": "(240, 230, {'id': 'mxqbgv96wkgyrt', 'key': 'read:day:mxqbgubhydkvkd:2026-12-17', 'child': 'mxqbgjtdvpypb0', 'kind': 'read', 'band': 0, 'amount': 5, 'title': '『몽실 언니』 오늘 독서', 'date': '2026-12-17', 'refId': 'mxqbgubhydkvkd', 'active': 1, 'u': 1797436810554})"
+  },
+  {
+   "name": "배포본: 같은 기록 재입력 중복 없음·같은 날 더 읽어도 독서 별 1회만",
+   "ok": true,
+   "extra": "{'g1': 0, 'g2': 15, 'before': {'aw': 11, 'e': 240, 'n': 1, 'np': 40}, 'npDelta': 0, 'e': 260, 'n': 1, 'dayN': 1, 'taskN': 1}"
+  },
+  {
+   "name": "배포본: 완독 → 완독 별 30개·성장기록 1건",
+   "ok": true,
+   "extra": "({'id': 'mxqbgvstfbkj9t', 'key': 'read:book:mxqbgubhydkvkd', 'child': 'mxqbgjtdvpypb0', 'kind': 'book', 'band': 0, 'amount': 30, 'title': '『몽실 언니』 완독', 'date': '2026-12-17', 'refId': 'mxqbgubhydkvkd', 'active': 1, 'u': 1797436811261}, 290, 260, 1)"
+  },
+  {
+   "name": "배포본: 완독 다시 기록해도 완독 별·기록 중복 없음",
+   "ok": true,
+   "extra": "{'e': 290, 'n': 1, 'notes': 1}"
+  },
+  {
+   "name": "배포본: 책으로 독서 프로젝트 등록 → 목표·읽기 교재 연결·진행률 0%",
+   "ok": true,
+   "extra": "{'g': {'id': 'mxqbgwz8fw6hss', 'u': 1797436812788, 'child': 'mxqbgjtdvpypb0', 'kind': '프로젝트', 'title': '『정글북』 독서 프로젝트', 'start': '2026-12-17', 'end': '2027-01-06', 'memo': '', 'bookId': 'mxqbgwcqzyrs7b'}, 'c': {'id': 'mxqbgwz9fn4mz3', 'u': 1797436812789, 'child': 'mxqbgjtdvpypb0', 'bookId': 'mxqbgwcqzyrs7b', 'type': '페이지형', 'subject': '독서', 'title': '정글북 읽기', 'status': '진행 중', 'finite': True, 'sta"
+  },
+  {
+   "name": "배포본 배움 여정: 독서 프로젝트 목표 25%·20/80 표시",
+   "ok": true,
+   "extra": "교재·목표\n시간표\n성장기록\n교재별 배움 여정\n교재별\n목표별\n과목\n전체 과목\n독서\n수학\n하는 곳\n전체\n가정\n학원\n교회\n학교\n프로젝트\n하민\nD-20\n『정글북』 독서 프로젝트\n『정글북』 · 12월 17일 ~ 목표일 1월 6일 · 교재 1개\n20 / 80\n25%\n하민독서📖 독서 프로젝트🎯 『정글북』 독서 프로젝트가정진행 중\n정글북 읽기\n20\n/ 80쪽\n25%\n새싹"
+  },
+  {
+   "name": "배포본 배움 여정 상세: 독서 목표·진행률·자람책장에서 보기",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 아이 역할: 독서 프로젝트 등록 차단",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 간결화(아이): 카드에 그림·교재명·범위·별·체크만·중복 분량/진도율/메타 없음",
+   "ok": true,
+   "extra": "{'rows': 3, 'extra': False, 'illus': 48, 'titleSize': 14, 'amtSize': 20, 'dot': 27, 'tick': 48, 'tickH': 48, 'bandH': 34, 'bandText': '보유 별 포인트\\n240개\\n소원함 ›', 'shelfHasStats': False, 'shelfText': '자람책장\\n읽는 중 1권\\n전체 ›\\n정글북\\n정글북\\n25%', 'header': '마음자람홈스쿨\\n자람교실', 'text': '자람교실 · 12월 17일 (목)\\n하민의 오늘\\n보유 별 포인트\\n240개\\n소원함 ›\\n자녀\\n하민\\n지우\\n오늘의 학습\\n+ 개인 학습\\n3/3 완료\\n\\n오늘 학습을 모두 마쳤어요! 보너스 별 10개를 받았어요.\\n\\n수학\\n"
+  },
+  {
+   "name": "배포본 간결화: 체크 원 24~28px·터치 48px 이상",
+   "ok": true,
+   "extra": "(27, 48, 48)"
+  },
+  {
+   "name": "배포본 간결화: 별 포인트 한 줄 칩(≤44px)·책장 홈 간결·헤더 슬로건 없음",
+   "ok": true,
+   "extra": "(34, False, '마음자람홈스쿨\\n자람교실')"
+  },
+  {
+   "name": "배포본 간결화(부모): 학습 카드 부가 정보 없음·그림 48px 이상",
+   "ok": true,
+   "extra": "{'rows': 3, 'extra': False, 'illus': 48, 'text': '자람교무실 · 12월 17일 (목)\\n오늘도 자라는 아이들\\n🔒\\n자람교무실을 잠가 둘까요?\\n부모님 PIN 네 자리를 정하면 아이는 교무실에 들어올 수 없어요.\\nPIN 정하기\\n오늘의 학습\\n자녀 선택\\n전체 아이\\n하민\\n지우\\n하민\\n240\\n지우\\n0\\n3/3\\n완료\\n채점 대기\\n0\\n확인 요청\\n0\\n남은 학습\\n0\\n🌱\\n하민\\n3/3\\n🌱\\n지우\\n0/0\\n아이들이 오늘 하는 학습\\n하민\\n수학\\n수학 기초\\n\\n1~2쪽\\n별 5개 받음\\n\\n채점\\n여정\\n하민\\n독서\\n몽실 언니 읽기\\n\\n10쪽\\n별 5개 + 독서 별 5개 받음\\n\\n채점\\n여정\\n하민\\n독서\\n정글북 읽기\\n\\n1~20쪽\\n별 5개"
+  },
+  {
+   "name": "배포본 iPhone 375 · iPad 768 가로 넘침 0",
+   "ok": true,
+   "extra": "{}"
+  },
+  {
+   "name": "배포본 모든 화면에서 깨진 이미지 0(정원 꽃·나비 포함)",
+   "ok": true,
+   "extra": "{}"
+  },
+  {
+   "name": "배포본: 바깥(Supabase) 요청 0 — '이 기기에만 쓰기' 로컬 전용",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "name": "배포본 콘솔 오류 0",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "name": "배포본 페이지 오류 0",
+   "ok": true,
+   "extra": "[]"
+  }
+ ],
+ "console": [],
+ "page_errors": [],
+ "requests": [
+  "http://127.0.0.1:54017/",
+  "http://127.0.0.1:54017/assets/styles.css",
+  "http://127.0.0.1:54017/assets/fonts/NanumSquareRoundR.woff2",
+  "http://127.0.0.1:54017/assets/fonts/NanumSquareRoundEB.woff2",
+  "http://127.0.0.1:54017/assets/app.js",
+  "http://127.0.0.1:54017/assets/views.js",
+  "http://127.0.0.1:54017/assets/forms.js",
+  "http://127.0.0.1:54017/assets/ai.js",
+  "http://127.0.0.1:54017/assets/icon-192.png",
+  "http://127.0.0.1:54017/assets/illus/menu-today.svg",
+  "http://127.0.0.1:54017/assets/illus/menu-journey.svg",
+  "http://127.0.0.1:54017/assets/illus/menu-books.svg",
+  "http://127.0.0.1:54017/assets/illus/menu-wish.svg",
+  "http://127.0.0.1:54017/assets/hero-parent-alpha.webp",
+  "http://127.0.0.1:54017/assets/fonts/NanumSquareRoundB.woff2",
+  "http://127.0.0.1:54017/assets/illus/rew-star.svg",
+  "http://127.0.0.1:54017/assets/pose-write-jarami.webp",
+  "http://127.0.0.1:54017/assets/illus/sub-math.svg",
+  "http://127.0.0.1:54017/assets/illus/rew-wishbox.svg",
+  "http://127.0.0.1:54017/assets/illus/rew-medal.svg",
+  "http://127.0.0.1:54017/assets/illus/rew-trophy.svg",
+  "http://127.0.0.1:54017/assets/illus/rew-gift.svg",
+  "http://127.0.0.1:54017/assets/illus/rew-snack.svg",
+  "http://127.0.0.1:54017/assets/illus/rew-movie.svg",
+  "http://127.0.0.1:54017/assets/illus/rew-play.svg",
+  "http://127.0.0.1:54017/assets/illus/rew-book.svg",
+  "http://127.0.0.1:54017/assets/illus/rew-trip.svg",
+  "http://127.0.0.1:54017/assets/illus/share-hands.svg",
+  "http://127.0.0.1:54017/assets/illus/share-donate.svg",
+  "http://127.0.0.1:54017/assets/illus/share-heart.svg",
+  "http://127.0.0.1:54017/assets/illus/grow-flower.svg",
+  "http://127.0.0.1:54017/assets/illus/grow-seed.svg",
+  "http://127.0.0.1:54017/assets/illus/grow-sprout.svg",
+  "http://127.0.0.1:54017/assets/illus/grow-leaf.svg",
+  "http://127.0.0.1:54017/assets/illus/share-meal.svg",
+  "http://127.0.0.1:54017/assets/illus/share-bookgift.svg",
+  "http://127.0.0.1:54017/assets/illus/share-earth.svg",
+  "http://127.0.0.1:54017/assets/illus/grow-bud.svg",
+  "http://127.0.0.1:54017/assets/illus/grow-fruit.svg",
+  "http://127.0.0.1:54017/assets/illus/garden-butterfly.svg",
+  "http://127.0.0.1:54017/assets/hero-parent-alpha.webp",
+  "http://127.0.0.1:54017/assets/illus/sub-math.svg",
+  "http://127.0.0.1:54017/assets/pose-write-jarami.webp",
+  "http://127.0.0.1:54017/assets/illus/sub-reading.svg",
+  "http://127.0.0.1:54017/assets/hero-student-alpha.webp",
+  "http://127.0.0.1:54017/assets/illus/mgr-bookshelf.svg",
+  "http://127.0.0.1:54017/assets/illus/mgr-calendar.svg",
+  "http://127.0.0.1:54017/assets/illus/grow-flower.svg",
+  "http://127.0.0.1:54017/assets/illus/grow-seed.svg",
+  "http://127.0.0.1:54017/assets/illus/grow-sprout.svg",
+  "http://127.0.0.1:54017/assets/illus/grow-leaf.svg",
+  "http://127.0.0.1:54017/assets/illus/grow-bud.svg",
+  "http://127.0.0.1:54017/assets/illus/grow-fruit.svg",
+  "http://127.0.0.1:54017/assets/hero-parent-alpha.webp",
+  "http://127.0.0.1:54017/assets/pose-write-jarami.webp",
+  "http://127.0.0.1:54017/",
+  "http://127.0.0.1:54017/assets/styles.css",
+  "http://127.0.0.1:54017/assets/fonts/NanumSquareRoundR.woff2",
+  "http://127.0.0.1:54017/assets/fonts/NanumSquareRoundEB.woff2",
+  "http://127.0.0.1:54017/assets/app.js",
+  "http://127.0.0.1:54017/assets/views.js",
+  "http://127.0.0.1:54017/assets/forms.js",
+  "http://127.0.0.1:54017/assets/ai.js",
+  "http://127.0.0.1:54017/assets/icon-192.png",
+  "http://127.0.0.1:54017/assets/illus/menu-today.svg",
+  "http://127.0.0.1:54017/assets/illus/menu-journey.svg",
+  "http://127.0.0.1:54017/assets/illus/menu-books.svg",
+  "http://127.0.0.1:54017/assets/illus/menu-wish.svg",
+  "http://127.0.0.1:54017/assets/hero-parent-alpha.webp",
+  "http://127.0.0.1:54017/assets/fonts/NanumSquareRoundB.woff2",
+  "http://127.0.0.1:54017/",
+  "http://127.0.0.1:54017/assets/styles.css",
+  "http://127.0.0.1:54017/assets/fonts/NanumSquareRoundR.woff2",
+  "http://127.0.0.1:54017/assets/fonts/NanumSquareRoundEB.woff2",
+  "http://127.0.0.1:54017/assets/app.js",
+  "http://127.0.0.1:54017/assets/views.js",
+  "http://127.0.0.1:54017/assets/forms.js",
+  "http://127.0.0.1:54017/assets/ai.js",
+  "http://127.0.0.1:54017/assets/fonts/NanumSquareRoundB.woff2",
+  "http://127.0.0.1:54017/assets/icon-192.png",
+  "http://127.0.0.1:54017/assets/illus/menu-today.svg",
+  "http://127.0.0.1:54017/assets/illus/menu-journey.svg",
+  "http://127.0.0.1:54017/assets/illus/menu-books.svg",
+  "http://127.0.0.1:54017/assets/illus/menu-wish.svg",
+  "http://127.0.0.1:54017/assets/illus/grow-sprout.svg",
+  "http://127.0.0.1:54017/assets/illus/sub-reading.svg",
+  "http://127.0.0.1:54017/assets/illus/grow-seed.svg",
+  "http://127.0.0.1:54017/assets/illus/grow-leaf.svg",
+  "http://127.0.0.1:54017/assets/illus/grow-bud.svg",
+  "http://127.0.0.1:54017/assets/illus/grow-fruit.svg",
+  "http://127.0.0.1:54017/assets/hero-parent-alpha.webp",
+  "http://127.0.0.1:54017/assets/illus/rew-star.svg",
+  "http://127.0.0.1:54017/assets/illus/sub-math.svg",
+  "http://127.0.0.1:54017/assets/pose-write-jarami.webp",
+  "http://127.0.0.1:54017/assets/illus/rew-wishbox.svg",
+  "http://127.0.0.1:54017/assets/illus/rew-medal.svg",
+  "http://127.0.0.1:54017/assets/illus/rew-trophy.svg",
+  "http://127.0.0.1:54017/assets/illus/grow-flower.svg",
+  "http://127.0.0.1:54017/assets/illus/share-donate.svg",
+  "http://127.0.0.1:54017/assets/illus/rew-gift.svg",
+  "http://127.0.0.1:54017/assets/illus/rew-snack.svg",
+  "http://127.0.0.1:54017/assets/illus/rew-movie.svg",
+  "http://127.0.0.1:54017/assets/illus/rew-play.svg",
+  "http://127.0.0.1:54017/assets/illus/rew-book.svg",
+  "http://127.0.0.1:54017/assets/illus/rew-trip.svg",
+  "http://127.0.0.1:54017/assets/illus/share-hands.svg",
+  "http://127.0.0.1:54017/assets/illus/share-heart.svg",
+  "http://127.0.0.1:54017/assets/illus/share-meal.svg",
+  "http://127.0.0.1:54017/assets/illus/share-bookgift.svg",
+  "http://127.0.0.1:54017/assets/illus/share-earth.svg",
+  "http://127.0.0.1:54017/assets/illus/garden-butterfly.svg",
+  "http://127.0.0.1:54017/assets/illus/mgr-bookshelf.svg",
+  "http://127.0.0.1:54017/assets/illus/mgr-calendar.svg",
+  "http://127.0.0.1:54017/assets/illus/grow-flower.svg",
+  "http://127.0.0.1:54017/assets/illus/grow-seed.svg",
+  "http://127.0.0.1:54017/assets/illus/grow-sprout.svg",
+  "http://127.0.0.1:54017/assets/illus/grow-leaf.svg",
+  "http://127.0.0.1:54017/assets/illus/grow-bud.svg",
+  "http://127.0.0.1:54017/assets/illus/grow-fruit.svg",
+  "http://127.0.0.1:54017/assets/reading-pair.webp",
+  "http://127.0.0.1:54017/assets/illus/rew-wishbox.svg",
+  "http://127.0.0.1:54017/assets/illus/rew-medal.svg",
+  "http://127.0.0.1:54017/assets/illus/rew-trophy.svg",
+  "http://127.0.0.1:54017/assets/illus/share-donate.svg",
+  "http://127.0.0.1:54017/assets/illus/rew-gift.svg",
+  "http://127.0.0.1:54017/assets/illus/rew-snack.svg",
+  "http://127.0.0.1:54017/assets/illus/rew-movie.svg",
+  "http://127.0.0.1:54017/assets/illus/rew-play.svg",
+  "http://127.0.0.1:54017/assets/illus/rew-book.svg",
+  "http://127.0.0.1:54017/assets/illus/rew-trip.svg",
+  "http://127.0.0.1:54017/assets/illus/share-hands.svg",
+  "http://127.0.0.1:54017/assets/illus/share-heart.svg",
+  "http://127.0.0.1:54017/assets/illus/share-meal.svg",
+  "http://127.0.0.1:54017/assets/illus/share-bookgift.svg",
+  "http://127.0.0.1:54017/assets/illus/share-earth.svg",
+  "http://127.0.0.1:54017/assets/illus/garden-butterfly.svg",
+  "http://127.0.0.1:54017/assets/hero-student-alpha.webp",
+  "http://127.0.0.1:54017/assets/illus/rew-star.svg",
+  "http://127.0.0.1:54017/assets/illus/sub-math.svg",
+  "http://127.0.0.1:54017/assets/illus/sub-reading.svg",
+  "http://127.0.0.1:54017/assets/illus/rew-wishbox.svg",
+  "http://127.0.0.1:54017/assets/illus/rew-medal.svg",
+  "http://127.0.0.1:54017/assets/illus/rew-trophy.svg",
+  "http://127.0.0.1:54017/assets/illus/rew-gift.svg",
+  "http://127.0.0.1:54017/assets/illus/rew-snack.svg",
+  "http://127.0.0.1:54017/assets/illus/rew-movie.svg",
+  "http://127.0.0.1:54017/assets/illus/rew-play.svg",
+  "http://127.0.0.1:54017/assets/illus/rew-book.svg",
+  "http://127.0.0.1:54017/assets/illus/rew-trip.svg",
+  "http://127.0.0.1:54017/assets/illus/share-hands.svg",
+  "http://127.0.0.1:54017/assets/illus/share-heart.svg",
+  "http://127.0.0.1:54017/assets/illus/share-meal.svg",
+  "http://127.0.0.1:54017/assets/illus/share-bookgift.svg",
+  "http://127.0.0.1:54017/assets/illus/share-earth.svg",
+  "http://127.0.0.1:54017/assets/illus/grow-sprout.svg",
+  "http://127.0.0.1:54017/assets/illus/grow-seed.svg",
+  "http://127.0.0.1:54017/assets/illus/grow-leaf.svg",
+  "http://127.0.0.1:54017/assets/illus/grow-bud.svg",
+  "http://127.0.0.1:54017/assets/illus/grow-fruit.svg",
+  "http://127.0.0.1:54017/assets/hero-parent-alpha.webp",
+  "http://127.0.0.1:54017/assets/pose-write-jarami.webp",
+  "http://127.0.0.1:54017/assets/illus/mgr-bookshelf.svg",
+  "http://127.0.0.1:54017/assets/illus/mgr-calendar.svg",
+  "http://127.0.0.1:54017/assets/reading-pair.webp",
+  "http://127.0.0.1:54017/assets/hero-student-alpha.webp",
+  "http://127.0.0.1:54017/assets/pose-write-jarami.webp"
+ ],
+ "shots": [
+  "screenshots/deploy-stage4-final-wish-parent-iphone.png",
+  "screenshots/deploy-stage4-final-share-parent-iphone.png",
+  "screenshots/deploy-stage4-final-share-ask-iphone.png",
+  "screenshots/deploy-stage4-final-garden-kid-iphone.png",
+  "screenshots/deploy-stage4-final-goal-view-iphone.png",
+  "screenshots/deploy-stage4-final-today-kid-iphone.png",
+  "screenshots/deploy-stage4-final-shelf-home-iphone.png",
+  "screenshots/deploy-stage4-final-today-parent-iphone.png",
+  "screenshots/deploy-stage4-final-today-parent-ipad.png",
+  "screenshots/deploy-stage4-final-wish-parent-ipad.png",
+  "screenshots/deploy-stage4-final-garden-kid-ipad.png"
+ ],
+ "sha256": {
+  "assets/app.js": "068c0fc3330e39137934ce9ada06bb9cdc2f31a44a947aa5763516da37f75c42",
+  "assets/views.js": "0918e179f996fe8ca02fc3f671058e1a1bbebe6615ea5eea1002fbf7d2a067ab",
+  "assets/forms.js": "14b248a3388820bd9371a69af9e1f608000b337a596f7cdc436b6ab9963fbe02",
+  "assets/styles.css": "ce529cd1728a15650874f0ec050315572a5aa0fca0f6dabd08f1587b4cc6eeea",
+  "index.html": "7442a4ab5b0d0a15adf267dcbee33272a610ca357025a669048c2f9b82e27c99",
+  "assets/illus/garden-butterfly.svg": "4c3ed586877e6f7f2d3a468017416f0398333eef28824e3c4a273d4f6d6c3c10"
+ }
+}
