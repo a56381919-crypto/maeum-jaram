@@ -1,0 +1,341 @@
+{
+ "step": [
+  {
+   "name": "배포본 app.js 가 저장소와 같음(SHA-256)",
+   "ok": true,
+   "extra": "https://maeum-jaram.vercel.app/"
+  },
+  {
+   "name": "배포본 코드·일러스트 모두 저장소와 같음",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "name": "직접 계산한 SHA-256 도 배포본과 일치(마음·격려 그림 포함)",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "name": "배포본이 6순위 코드를 불러옴",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "'이 기기에만 쓰기'(로컬 전용)으로 시작 — 가족 코드 없음",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 기본값: 마음·격려 빈 목록·리포트 기본 월간",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 점검 데이터 반영(교재 2·학습 4·책 1·마음 1·격려 1·기록 1·나눔 1)",
+   "ok": true,
+   "extra": "{'c': 2, 't': 4, 'b': 1, 'm': 1, 'ch': 1, 'n': 1, 's': 1}"
+  },
+  {
+   "name": "배포본 아이 오늘: 오늘 마음 1줄·격려 카드·고마워요",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 아이 오늘: 마음·격려 문구 표시",
+   "ok": true,
+   "extra": "자람교실 · 12월 17일 (목)\n하민의 오늘\n보유 별 포인트\n0개\n소원함 ›\n오늘 마음\n뿌듯해요\n수학 문제를 끝까지 풀었어요\n바꾸기\n자녀\n하민\n지우\n오늘의 학습\n+ 개인 학습\n0/0 완료\n\n오늘 계획된 공부가 없어"
+  },
+  {
+   "name": "배포본 아이: 고마워요 반응 저장",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 마음 고르기: 6가지 + 메모",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 아이: 오늘 마음 바꾸기(덮어쓰기)",
+   "ok": true,
+   "extra": "{'id': 'm1', 'u': 1797497689142, 'child': 'mxrbpn2t5ja25r', 'date': '2026-12-17', 'mood': 'tired', 'note': '수학 문제를 끝까지 풀었어요', 'by': 'student'}"
+  },
+  {
+   "name": "배포본 아이: 격려 작성 버튼 없음",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 아이: 격려 작성 호출 가드",
+   "ok": true,
+   "extra": "격려 메시지는 부모님(자람교무실)만 쓸 수 있어요."
+  },
+  {
+   "name": "배포본 부모 오늘: 아이들 마음 배지 2개",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 월간 지표(완료 3·마음 1·나눔 1·완독 0)",
+   "ok": true,
+   "extra": "{'완료 학습': '3', '학습한 날': '2', '받은 별': '15', '나눔': '1', '완독 도서': '0', '마음 기록': '1'}"
+  },
+  {
+   "name": "배포본 학기 리포트(3~8월/9~2월)",
+   "ok": true,
+   "extra": "{'kind': 'term', 'from': '2026-09-01', 'to': '2027-02-28', 'label': '2026학년도 2학기 (9~2월)', 'short': '학기', 'term': {'y': 2026, 'n': 2}}"
+  },
+  {
+   "name": "배포본 연간 리포트",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 자녀 필터: 그 아이 기록만",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 독서·교재 통계(읽은 쪽수·분야·과목)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 종류 필터(마음)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 종류 필터(격려)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 검색(몽실)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 사진 포트폴리오(사진 3장)",
+   "ok": true,
+   "extra": "3"
+  },
+  {
+   "name": "배포본 사진 크게 보기",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 부모: 격려 보내기",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 부모: 격려 고치기",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 부모: 격려 지우기",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 인쇄 설정 시트(기간·자녀·사진)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 인쇄물: 요약 지표·독서 통계·마음·격려·성장기록·사진",
+   "ok": true,
+   "extra": "마음자람홈스쿨 성장기록\n    월간 리포트 · 2026년 12월 (12월 1일 ~ 12월 31일) · 하민 · 지우 · 인쇄일 2026년 12월 17일 목요일\n    \n      완료 학습3개학습한 날2일받은 별15개\n      나눔1번완독 도서0권마음 기록1개\n      격려 메시지1개완주 교재0개배움 이야기1개\n    \n    아이별 요약\n    아이완"
+  },
+  {
+   "name": "배포본 인쇄 화면: 내비·본문 숨김, 인쇄물만",
+   "ok": true,
+   "extra": "{'header': 'none', 'nav': 'none', 'main': 'none', 'pv': 'block'}"
+  },
+  {
+   "name": "배포본 인쇄 PDF(A4)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 회귀: 하단 메뉴 4개·오늘 학습 카드",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 회귀: 배움 여정 탭 3개·교재 카드",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 회귀: 자람책장(읽는 중 1권)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "배포본 회귀: 소원함(나눔 항목 5종·정원)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "아이폰 375: 가로 넘침 0",
+   "ok": true,
+   "extra": "{'today': 0, 'today_broken': [], 'growth': 0, 'growth_broken': [], 'photos': 0, 'photos_broken': [], 'kid': 0, 'kid_broken': []}"
+  },
+  {
+   "name": "아이폰 375: 깨진 그림 0",
+   "ok": true,
+   "extra": "{'today': 0, 'today_broken': [], 'growth': 0, 'growth_broken': [], 'photos': 0, 'photos_broken': [], 'kid': 0, 'kid_broken': []}"
+  },
+  {
+   "name": "아이패드 768: 가로 넘침 0",
+   "ok": true,
+   "extra": "{'today': 0, 'today_broken': [], 'growth': 0, 'growth_broken': [], 'photos': 0, 'photos_broken': [], 'kid': 0, 'kid_broken': []}"
+  },
+  {
+   "name": "아이패드 768: 깨진 그림 0",
+   "ok": true,
+   "extra": "{'today': 0, 'today_broken': [], 'growth': 0, 'growth_broken': [], 'photos': 0, 'photos_broken': [], 'kid': 0, 'kid_broken': []}"
+  },
+  {
+   "name": "콘솔 오류 0 · 페이지 오류 0",
+   "ok": true,
+   "extra": "([], [])"
+  },
+  {
+   "name": "바깥 요청 0건(Supabase 쓰기·조회 없음)",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "name": "저장된 가족 코드 없음(서버에 아무것도 만들지 않음)",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "console": [],
+ "page_errors": [],
+ "requests": [
+  "http://127.0.0.1:49165/",
+  "http://127.0.0.1:49165/assets/styles.css",
+  "http://127.0.0.1:49165/assets/fonts/NanumSquareRoundR.woff2",
+  "http://127.0.0.1:49165/assets/fonts/NanumSquareRoundEB.woff2",
+  "http://127.0.0.1:49165/assets/app.js",
+  "http://127.0.0.1:49165/assets/views.js",
+  "http://127.0.0.1:49165/assets/forms.js",
+  "http://127.0.0.1:49165/assets/ai.js",
+  "http://127.0.0.1:49165/assets/icon-192.png",
+  "http://127.0.0.1:49165/assets/illus/menu-today.svg",
+  "http://127.0.0.1:49165/assets/illus/menu-journey.svg",
+  "http://127.0.0.1:49165/assets/illus/menu-books.svg",
+  "http://127.0.0.1:49165/assets/illus/menu-wish.svg",
+  "http://127.0.0.1:49165/assets/hero-parent-alpha.webp",
+  "http://127.0.0.1:49165/assets/fonts/NanumSquareRoundB.woff2",
+  "http://127.0.0.1:49165/assets/illus/rew-star.svg",
+  "http://127.0.0.1:49165/assets/pose-write-jarami.webp",
+  "http://127.0.0.1:49165/assets/illus/mood-proud.svg",
+  "http://127.0.0.1:49165/assets/illus/sub-math.svg",
+  "http://127.0.0.1:49165/assets/hero-student-alpha.webp",
+  "http://127.0.0.1:49165/assets/illus/cheer-note.svg",
+  "http://127.0.0.1:49165/assets/illus/mood-joy.svg",
+  "http://127.0.0.1:49165/assets/illus/mood-calm.svg",
+  "http://127.0.0.1:49165/assets/illus/mood-tired.svg",
+  "http://127.0.0.1:49165/assets/illus/mood-curious.svg",
+  "http://127.0.0.1:49165/assets/illus/mood-thanks.svg",
+  "http://127.0.0.1:49165/assets/illus/mgr-bookshelf.svg",
+  "http://127.0.0.1:49165/assets/illus/mgr-calendar.svg",
+  "http://127.0.0.1:49165/assets/illus/grow-flower.svg",
+  "http://127.0.0.1:49165/assets/reading-pair.webp",
+  "http://127.0.0.1:49165/assets/illus/sub-reading.svg",
+  "http://127.0.0.1:49165/assets/illus/mgr-checklist.svg",
+  "http://127.0.0.1:49165/assets/illus/mgr-pencil.svg",
+  "http://127.0.0.1:49165/assets/illus/share-donate.svg",
+  "http://127.0.0.1:49165/assets/hero-parent-alpha.webp",
+  "http://127.0.0.1:49165/assets/illus/rew-star.svg",
+  "http://127.0.0.1:49165/assets/pose-write-jarami.webp",
+  "http://127.0.0.1:49165/assets/illus/grow-seed.svg",
+  "http://127.0.0.1:49165/assets/illus/grow-sprout.svg",
+  "http://127.0.0.1:49165/assets/illus/grow-leaf.svg",
+  "http://127.0.0.1:49165/assets/illus/grow-bud.svg",
+  "http://127.0.0.1:49165/assets/illus/grow-fruit.svg",
+  "http://127.0.0.1:49165/assets/illus/sub-english.svg",
+  "http://127.0.0.1:49165/assets/illus/rew-wishbox.svg",
+  "http://127.0.0.1:49165/assets/illus/rew-star.svg",
+  "http://127.0.0.1:49165/assets/illus/rew-medal.svg",
+  "http://127.0.0.1:49165/assets/illus/share-donate.svg",
+  "http://127.0.0.1:49165/assets/illus/rew-gift.svg",
+  "http://127.0.0.1:49165/assets/illus/rew-snack.svg",
+  "http://127.0.0.1:49165/assets/illus/rew-movie.svg",
+  "http://127.0.0.1:49165/assets/illus/rew-play.svg",
+  "http://127.0.0.1:49165/assets/illus/rew-book.svg",
+  "http://127.0.0.1:49165/assets/illus/rew-trip.svg",
+  "http://127.0.0.1:49165/assets/illus/share-hands.svg",
+  "http://127.0.0.1:49165/assets/illus/share-heart.svg",
+  "http://127.0.0.1:49165/assets/illus/grow-flower.svg",
+  "http://127.0.0.1:49165/assets/illus/share-meal.svg",
+  "http://127.0.0.1:49165/assets/illus/share-bookgift.svg",
+  "http://127.0.0.1:49165/assets/illus/share-earth.svg",
+  "http://127.0.0.1:49165/assets/illus/grow-seed.svg",
+  "http://127.0.0.1:49165/assets/illus/grow-sprout.svg",
+  "http://127.0.0.1:49165/assets/illus/grow-leaf.svg",
+  "http://127.0.0.1:49165/assets/illus/grow-bud.svg",
+  "http://127.0.0.1:49165/assets/illus/grow-fruit.svg",
+  "http://127.0.0.1:49165/assets/hero-parent-alpha.webp",
+  "http://127.0.0.1:49165/assets/illus/mood-tired.svg",
+  "http://127.0.0.1:49165/assets/illus/sub-math.svg",
+  "http://127.0.0.1:49165/assets/pose-write-jarami.webp",
+  "http://127.0.0.1:49165/assets/illus/mgr-bookshelf.svg",
+  "http://127.0.0.1:49165/assets/illus/mgr-calendar.svg",
+  "http://127.0.0.1:49165/assets/illus/sub-reading.svg",
+  "http://127.0.0.1:49165/assets/illus/cheer-note.svg",
+  "http://127.0.0.1:49165/assets/illus/mgr-checklist.svg",
+  "http://127.0.0.1:49165/assets/illus/mgr-pencil.svg",
+  "http://127.0.0.1:49165/assets/hero-student-alpha.webp",
+  "http://127.0.0.1:49165/assets/illus/mgr-bookshelf.svg",
+  "http://127.0.0.1:49165/assets/illus/mgr-calendar.svg",
+  "http://127.0.0.1:49165/assets/illus/grow-flower.svg",
+  "http://127.0.0.1:49165/assets/reading-pair.webp",
+  "http://127.0.0.1:49165/assets/illus/sub-reading.svg",
+  "http://127.0.0.1:49165/assets/illus/cheer-note.svg",
+  "http://127.0.0.1:49165/assets/illus/mgr-checklist.svg",
+  "http://127.0.0.1:49165/assets/illus/mgr-pencil.svg",
+  "http://127.0.0.1:49165/assets/illus/share-donate.svg",
+  "http://127.0.0.1:49165/assets/hero-student-alpha.webp"
+ ],
+ "shots": [
+  "screenshots/deploy-stage6-today-kid-iphone.png",
+  "screenshots/deploy-stage6-today-parent-iphone.png",
+  "screenshots/deploy-stage6-growth-month-iphone.png",
+  "screenshots/deploy-stage6-photo-big-iphone.png",
+  "screenshots/deploy-stage6-print-iphone.png",
+  "screenshots/deploy-stage6-today-iphone.png",
+  "screenshots/deploy-stage6-growth-iphone.png",
+  "screenshots/deploy-stage6-portfolio-iphone.png",
+  "screenshots/deploy-stage6-today-kid-iphone.png",
+  "screenshots/deploy-stage6-today-ipad.png",
+  "screenshots/deploy-stage6-growth-ipad.png",
+  "screenshots/deploy-stage6-portfolio-ipad.png",
+  "screenshots/deploy-stage6-today-kid-ipad.png"
+ ],
+ "sha256": {
+  "assets/app.js": "0b7bf5a8765dc84d6002794c4190fe46002970716d2e7a918a15eb6820e9644c",
+  "assets/views.js": "b13810c9335a7b9cc8a1e2c41ff35d56f00a88075fc3231a8008d2a899c72c36",
+  "assets/forms.js": "9bbc1e70643ebb79e998033cdc7c9ed9f99d81bfcc9a4d704c5e6429e8846bc8",
+  "assets/styles.css": "7733ef6233d10fdadedd972046df7eed7852efa99fcb878e91df3be8b01baa99",
+  "index.html": "7442a4ab5b0d0a15adf267dcbee33272a610ca357025a669048c2f9b82e27c99",
+  "assets/illus/mood-proud.svg": "fa9740710561a75391035c2f780d12261abf10225d4e9f57e94f32905fd9243b",
+  "assets/illus/mood-joy.svg": "f1437dfb698b0591053a12617da1d460b4692119d946a210cfb433c9d65f45cc",
+  "assets/illus/mood-calm.svg": "785bd718afe9395b606b7532b7419b25d8e5379bf81e81a6a8c0d97ed1de6fed",
+  "assets/illus/mood-tired.svg": "570ba231d30aeb0274a37c96e3d64705122fee59ebf61840c1f987dc0b96be8e",
+  "assets/illus/mood-curious.svg": "54361e4d619ea5a7038abc80e32dcc604fe141ef214b144c4a7493bb5a2dfa7c",
+  "assets/illus/mood-thanks.svg": "1530bf4fb1d6cc7da2e176acf4cb51fe5d7cee9b274e1121c8982da68dac7d19",
+  "assets/illus/cheer-note.svg": "aabcb0d709769d0a07e452e6575c09ce04e805739be5e924d1288751066a4ea7"
+ },
+ "summary": {
+  "passed": 43,
+  "total": 43
+ }
+}
