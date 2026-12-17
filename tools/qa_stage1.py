@@ -228,7 +228,9 @@ with sync_playwright() as p:
     ok("배움 여정 → 시간표(일/주/월간)", "시간표" in txt(page) and "월간" in txt(page) and "일간" in txt(page))
     page.click('.journey-tabs button:nth-child(3)')
     page.wait_for_timeout(350)
-    ok("배움 여정 → 성장기록(주간 리포트·채점 기록·시험 결과)", all(x in txt(page) for x in ["성장기록", "주간 배움 리포트", "채점 기록", "시험 결과"]))
+    # 6순위에서 주간 리포트가 '주간/월간/학기/연간' 기간 리포트로 넓어지고, 채점·시험은 보기 탭으로 모였다
+    ok("배움 여정 → 성장기록(기간 리포트·채점·시험)", all(x in txt(page) for x in ["성장기록", "주간", "월간", "학기", "연간"])
+       and bool(page.evaluate("!!document.querySelector('.rp-card') && [...document.querySelectorAll('.grow-views button')].some(b => b.innerText.includes('채점'))")))
     page.click('#nav button:nth-child(3)')
     page.wait_for_timeout(400)
     ok("자람책장 탭 → 책장 화면", js(page, "UI.page") == "books" and "자람책장" in txt(page) and "아직 책장이 비어 있어요" in txt(page))

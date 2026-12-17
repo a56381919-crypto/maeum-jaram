@@ -2194,3 +2194,195 @@ button.primary{background:#3E3329;border-color:#3E3329;color:#FFFDF6}
 }
 .study-row .study-move{grid-area:auto;position:absolute;left:6px;bottom:4px;z-index:2;background:#FFFDF8;border-radius:999px;padding:2px 4px}
 .study-row .study-move .mv{min-width:34px;min-height:34px}
+
+/* ================================================================
+   6순위 — 성장 리포트 · 오늘의 마음 · 격려 메시지 · 사진 포트폴리오
+   (기존 카드 톤 그대로: #FFFDF8 바탕 · 1~1.5px 베이지 테두리 · 손그림 일러스트)
+   ================================================================ */
+
+/* ---------- 오늘의 마음 ---------- */
+.mood-line{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:7px 11px;margin-top:10px;
+  background:var(--paper);border:1.5px solid #E6DECB;border-radius:16px;box-shadow:0 2px 0 rgba(48,48,48,.05);min-height:52px}
+.mood-line:hover{background:#FFF9EC}
+.mood-line .illus-md{width:34px;height:34px}
+.mood-line-body{display:grid;gap:1px;min-width:0;flex:1}
+.mood-line-body small{font-size:11px;font-weight:800;color:#8A8377;letter-spacing:.02em}
+.mood-line-body b{font-size:14.5px;font-weight:800;letter-spacing:-.02em}
+.mood-line-body em{font-size:12px;color:var(--muted);font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mood-line-go{font-size:12px;font-weight:800;color:#2C5F87;background:#EAF4FB;border-radius:999px;padding:3px 9px;flex:none}
+.mood-line.on .mood-line-go{color:#5A4610;background:#FFF3C4}
+.mood-strip{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;padding:6px 10px;background:var(--paper);
+  border:1.5px solid #E6DECB;border-radius:14px}
+.mood-strip-label{font-size:11px;font-weight:800;color:#8A8377;letter-spacing:.02em;flex:none}
+.mood-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;border:1.5px solid #E6DECB;
+  background:#FFFDF8;font-size:12.5px;font-weight:700;box-shadow:none;min-height:34px}
+.mood-chip.on{background:#FFFBEF;border-color:#EBD79F}
+.mood-chip .illus-xs{width:20px;height:20px}
+.mood-chip b{font-weight:800}
+.mood-chip span{color:#6E6A61;font-size:12px}
+.mood-strip .mood-chip.on span{color:#4A4740}
+.mood-field{border:0;padding:0;margin:4px 0 10px}
+.mood-field legend{font-size:13px;font-weight:800;margin-bottom:6px}
+.mood-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.mood-opt{display:grid;justify-items:center;gap:3px;padding:9px 4px 8px;border:1.5px solid #E6DECB;border-radius:14px;background:#FFFDF8;cursor:pointer;text-align:center}
+.mood-opt input{position:absolute;opacity:0;width:1px;height:1px}
+.mood-opt .illus-md{width:34px;height:34px}
+.mood-opt span{font-size:12px;font-weight:800;letter-spacing:-.02em}
+.mood-opt:has(input:checked){background:#FFF6DA;border-color:#E5C878;box-shadow:0 2px 0 rgba(48,48,48,.08)}
+.mood-opt:has(input:focus-visible){outline:3px solid var(--blue2);outline-offset:2px}
+
+/* ---------- 격려 메시지 ---------- */
+.cheer-card{background:#FFF9EC;border:1.5px solid #EFE0BD;border-radius:18px;padding:12px 14px;box-shadow:0 2px 0 rgba(48,48,48,.05)}
+.cheer-card.new{background:#FFF6DA;border-color:#E5C878}
+.cheer-head{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#7A5B22}
+.cheer-head .illus-sm{width:30px;height:30px}
+.cheer-text{font-size:14.5px;line-height:1.62;margin-top:5px;letter-spacing:-.01em;color:#3B3225}
+.cheer-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap}
+.cheer-foot .pills{margin:0}
+.cheer-small{font-size:13px;margin-top:3px;line-height:1.55}
+
+/* ---------- 성장 리포트 카드 ---------- */
+.rp-card{background:var(--paper);border:1.5px solid #E6DECB;border-radius:20px;padding:12px 14px 14px;box-shadow:0 2px 0 rgba(48,48,48,.05);margin-top:14px}
+.rp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.rp-head .rp-tabs{margin-right:auto}
+.rp-tabs{display:flex;gap:4px;background:#F4EFE3;border-radius:12px;padding:3px}
+.rp-tabs button{padding:5px 12px;font-size:12.5px;font-weight:800;border:0;background:transparent;border-radius:9px;box-shadow:none;color:#6E6A61}
+.rp-tabs button.on{background:var(--paper);color:var(--ink);box-shadow:0 1px 0 rgba(48,48,48,.10)}
+.rp-child{font-size:11.5px;font-weight:800;color:#8A8377;display:inline-flex;align-items:center;gap:4px}
+.rp-child select{font-size:12.5px;padding:4px 8px;border-radius:10px;border:1.5px solid #E6DECB;background:#FFFDF8;min-height:34px}
+.rp-period{display:flex;align-items:center;gap:6px;margin:9px auto 0;max-width:480px}
+.rp-nav{width:32px;min-width:32px;height:34px;padding:0;border-radius:11px;border:1.5px solid #E6DECB;background:#FFFDF8;font-size:17px;font-weight:800;line-height:1}
+.rp-period-label{flex:1;min-width:0;display:grid;gap:0;text-align:center}
+.rp-period-label small{font-size:10.5px;font-weight:800;color:#8A8377;letter-spacing:.04em}
+.rp-period-label b{font-size:15px;font-weight:800;letter-spacing:-.03em}
+.rp-period-label em{font-size:11px;font-style:normal;color:var(--muted)}
+.rp-now{font-size:11.5px;padding:5px 8px;color:#2C5F87;white-space:nowrap;border:1.5px dashed #CFDCE6;background:#F7FBFE;box-shadow:none}
+.rp-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.rp-metric{background:#FFFCF3;border:1.5px solid #EFE7D6;border-radius:14px;padding:7px 8px;display:grid;gap:0;min-width:0}
+.rp-metric small{font-size:10.5px;font-weight:800;color:#8A8377;letter-spacing:.02em}
+.rp-metric b{font-size:19px;font-weight:800;letter-spacing:-.04em;line-height:1.2}
+.rp-metric b span{font-size:11px;font-weight:800;color:#6E6A61;margin-left:2px}
+.rp-metric em{font-size:10.5px;font-style:normal;font-weight:800;color:#2F5E3A}
+.rp-mini{display:flex;flex-wrap:wrap;gap:3px;margin-top:8px}
+.rp-kids{display:grid;gap:5px;margin-top:10px;padding-top:8px;border-top:1.5px dashed #E2DAC8}
+.rp-kid-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;font-size:12px}
+.rp-kid-row .who{font-weight:800}
+.rp-kid-row small{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.rp-moods{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.rp-mood{display:inline-flex;align-items:center;gap:4px;background:#FFFCF3;border:1.5px solid #EFE7D6;border-radius:999px;padding:2px 9px 2px 4px;font-size:11.5px;font-weight:700}
+.rp-mood .illus-xs{width:19px;height:19px}
+.rp-mood b{font-weight:800;color:#5A4610}
+
+/* ---------- 독서 · 교재 통계 ---------- */
+.stat-card{display:grid;gap:12px}
+.stat-block h3{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:800}
+.stat-block h3 small{font-size:11.5px;font-weight:800;color:#6E6A61;letter-spacing:0}
+.stat-block h3 .illus-sm{width:26px;height:26px}
+.stat-sub{font-size:11.5px;margin-top:2px}
+.stat-bar{display:grid;grid-template-columns:minmax(48px,26%) minmax(0,1fr) auto;align-items:center;gap:6px;font-size:11.5px;margin-top:5px}
+.stat-bar > span:first-child{font-weight:700;color:#4A4740;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stat-track{height:9px;background:#F1EBDE;border-radius:999px;overflow:hidden}
+.stat-track i{display:block;height:100%;background:var(--yellow);border-radius:999px}
+.stat-bar b{font-weight:800;min-width:16px;text-align:right}
+.stat-bars{margin-top:8px;padding-top:6px;border-top:1.5px dashed #E2DAC8}
+.stat-books{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:3px}
+.stat-books li{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;font-size:12px}
+.stat-books li b{font-weight:800;letter-spacing:-.02em}
+.stat-books li small{font-size:11px;color:var(--muted)}
+.stat-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:7px}
+.stat-table th{background:#F7F2E6;font-size:11px;font-weight:800;color:#5F584C;text-align:left;padding:4px 6px;border-bottom:1.5px solid #E6DECB}
+.stat-table td{padding:4px 6px;border-bottom:1px dashed #E2DAC8}
+.stat-table td b{font-weight:800}
+
+/* ---------- 필터 · 보기 전환 ---------- */
+.grow-filters{margin-top:14px;display:grid;gap:7px}
+.grow-filter-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.grow-period{font-size:11.5px;font-weight:800;color:#8A8377;display:inline-flex;align-items:center;gap:4px}
+.grow-period select{font-size:12.5px;padding:4px 8px;border-radius:10px;border:1.5px solid #E6DECB;background:#FFFDF8;min-height:34px}
+.grow-filter-row .find{flex:1;min-width:150px}
+.grow-filter-row .find input{width:100%}
+.grow-kind-row{display:flex;gap:4px;flex-wrap:wrap;padding-bottom:2px}
+.gk{flex:none;padding:5px 11px;font-size:12px;font-weight:800;border-radius:999px;border:1.5px solid #E6DECB;background:#FFFDF8;box-shadow:none;color:#5F584C;min-height:34px}
+.gk.on{background:#FFF3C4;border-color:#E5C878;color:#5A4610}
+.grow-views{margin-top:10px;flex-wrap:wrap}
+
+/* ---------- 모아 보기 타임라인 ---------- */
+.tl-list{display:grid;gap:7px}
+.tl-month{font-size:11.5px;font-weight:800;color:#8A8377;letter-spacing:.02em;margin-top:4px;padding-left:2px}
+.tl-item{display:grid;grid-template-columns:36px minmax(0,1fr);gap:9px;padding:9px 11px;background:var(--paper);
+  border:1.5px solid #EBE3D3;border-radius:16px;box-shadow:0 1px 0 rgba(48,48,48,.04)}
+.tl-item.mood{background:#FFFBF4}
+.tl-item.cheer{background:#FFF9EC;border-color:#EFE0BD}
+.tl-item.share{background:#F7FCF7;border-color:#DDEEDF}
+.tl-ic{width:36px;height:36px;display:grid;place-items:center}
+.tl-ic .illus-sm{width:32px;height:32px}
+.tl-body{min-width:0}
+.tl-meta{display:flex;align-items:center;gap:4px;flex-wrap:wrap;row-gap:3px}
+.tl-meta .chip{margin:0}
+.tl-meta small{font-size:11px;color:var(--muted)}
+.tl-meta .tl-won{font-weight:800;color:#2F5E3A}
+.tl-body h3{font-size:13.5px;font-weight:800;margin-top:2px;letter-spacing:-.02em;overflow-wrap:anywhere}
+.tl-text{font-size:12.5px;color:#4A4740;margin-top:2px;line-height:1.55;overflow-wrap:anywhere}
+.tl-item .shot{max-width:120px;max-height:96px;margin-top:6px}
+.tl-acts{margin-left:auto;display:flex;gap:2px;justify-content:flex-end;flex-wrap:wrap}
+.tl-acts button{min-height:28px;padding:2px 7px;font-size:11.5px;border-radius:9px;color:#4A6E8A;font-weight:800}
+
+/* ---------- 사진 포트폴리오 ---------- */
+.pf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pf-card{display:grid;gap:5px;padding:6px;background:var(--paper);border:1.5px solid #EBE3D3;border-radius:16px;
+  box-shadow:0 1px 0 rgba(48,48,48,.05);text-align:left;overflow:hidden}
+.pf-card:hover{background:#FFFCF3}
+.pf-img{display:block;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#F4EEE3}
+.pf-card .pf-shot{width:100%;height:100%;object-fit:cover;display:block;border:0;border-radius:0;margin:0;max-width:none;max-height:none}
+.pf-cap{display:grid;gap:1px;min-width:0;padding:0 2px 2px}
+.pf-cap b{font-size:12.5px;font-weight:800;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-cap small{font-size:10.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-big{margin:0;display:grid;gap:8px}
+.pf-big-shot{width:100%;max-height:56vh;object-fit:contain;background:#F4EEE3;border-radius:14px;border:1.5px solid #E6DECB}
+.pf-big figcaption{display:grid;gap:3px;font-size:13px}
+.pf-big figcaption b{font-weight:800}
+.pf-big figcaption small{color:var(--muted);font-size:12px}
+.pf-big figcaption p{font-size:12.5px;line-height:1.55;color:#4A4740}
+
+@media (min-width:620px){
+  .rp-metrics{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .stat-card{grid-template-columns:1fr 1fr;gap:18px}
+  .pf-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tl-item{grid-template-columns:36px minmax(0,1fr);align-items:start}
+}
+
+/* 인쇄 — 고른 기간·자녀의 리포트. 표·카드가 페이지 경계에서 어색하게 잘리지 않게 */
+@media print{
+  @page{size:A4;margin:13mm 12mm}
+  .no-print,.no-print *{display:none!important}
+  body{background:#fff}
+  #printView{font-size:10.5pt;line-height:1.45}
+  #printView h1{font-size:18pt;margin:0 0 1.5mm}
+  #printView h2{font-size:12pt;margin:6mm 0 2mm;border-bottom:.4mm solid #C9BEAE;padding-bottom:.8mm;page-break-after:avoid}
+  #printView .p-sub{font-size:9pt;color:#5A5048;margin-bottom:4mm}
+  #printView table{width:100%;border-collapse:collapse;font-size:9pt;margin-bottom:2mm}
+  #printView thead{display:table-header-group}
+  #printView tr{page-break-inside:avoid;page-break-after:auto}
+  #printView th,#printView td{border:.3mm solid #D8CFC2;padding:1.3mm 1.8mm;vertical-align:top;text-align:left}
+  #printView td:first-child{white-space:nowrap}
+  #printView th{background:#F6F1E7;font-weight:700}
+  #printView td b{font-weight:700}
+  #printView .p-entry{page-break-inside:avoid}
+  #printView .p-dim{color:#6B6156;font-size:8.5pt}
+  #printView img{max-width:34mm;max-height:26mm;border-radius:1mm}
+  #printView .p-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6mm;margin-bottom:4mm}
+  #printView .p-metric{border:.3mm solid #D8CFC2;border-radius:1.5mm;padding:1.6mm 2mm;background:#FCFAF4;page-break-inside:avoid}
+  #printView .p-metric small{display:block;font-size:8pt;color:#6B6156}
+  #printView .p-metric b{font-size:12pt;font-weight:700}
+  #printView .p-metric b span{font-size:8.5pt;margin-left:.6mm;font-weight:700;color:#5A5048}
+  #printView .p-moods{margin:0 0 2mm;font-size:9pt}
+  #printView .p-mood{display:inline-block;border:.3mm solid #D8CFC2;border-radius:1mm;padding:.4mm 1.6mm;margin:0 1mm 1mm 0;background:#FCFAF4}
+  #printView .p-photos{display:grid;grid-template-columns:repeat(4,1fr);gap:2mm}
+  #printView .p-photo{margin:0;page-break-inside:avoid;border:.3mm solid #D8CFC2;border-radius:1.5mm;padding:1.4mm;background:#FCFAF4}
+  #printView .p-photo img{width:100%;height:30mm;object-fit:cover;max-width:none;max-height:none;border-radius:1mm}
+  #printView .p-photo figcaption{display:grid;gap:.4mm;margin-top:.8mm}
+  #printView .p-photo figcaption b{font-size:8pt;font-weight:700;overflow:hidden;display:block}
+  #printView .p-photo figcaption small{font-size:7pt;color:#6B6156}
+  #printView .p-foot{margin-top:6mm;color:#7A6E60;font-size:8.5pt}
+  .rp-card,.stat-card,.tl-item,.pf-card{page-break-inside:avoid}
+}

@@ -748,6 +748,97 @@ function noteSheet(id) {
     (id ? `<div class="dialog-foot" style="justify-content:flex-start"><button type="button" class="danger sm" data-a="deleteNote" data-id="${E(id)}">이 기록 삭제</button></div>` : ''),
     '저장', 'note', { onMount: d => { const f = d.querySelector('form'); if (id) f.dataset.id = id; } });
 }
+/* ---------- 6순위: 오늘의 마음 · 격려 메시지 · 인쇄 ---------- */
+function moodSheet(childId) {
+  const child = childId || (!isParent() ? UI.studentId : (UI.homeChild || (S.kids[0] && S.kids[0].id) || ''));
+  if (!isParent() && child !== UI.studentId) { toast('내 마음만 남길 수 있어요.'); return; }
+  const k = kidOf(child);
+  const m = moodOf(child);
+  const opts = MOODS.map(([key, label, icon]) => `<label class="mood-opt">
+      <input type="radio" name="mood" value="${key}"${m && m.mood === key ? ' checked' : ''}>
+      ${illusImg(icon, 'illus-md', label)}<span>${E(label)}</span></label>`).join('');
+  openSheet(`${k ? k.name : ''}의 오늘 마음`, `<form data-form="mood" novalidate>
+      ${isParent() && S.kids.length > 1
+        ? selF('아이', 'child', people(), child)
+        : `<input type="hidden" name="child" value="${E(child)}">`}
+      <fieldset class="mood-field"><legend>오늘 기분은 어땠나요?</legend><div class="mood-pick">${opts}</div></fieldset>
+      <label>한 줄 메모 (선택)<input type="text" name="note" maxlength="60" value="${E(m ? m.note : '')}" placeholder="예: 수학 문제를 끝까지 풀었어요"></label>
+      <p class="form-err" role="alert"></p>
+      <div class="dialog-foot">
+        <button type="button" data-a="close">취소</button>
+        ${m ? `<button type="button" class="danger sm" data-a="moodDelete" data-id="${E(child)}">오늘 마음 지우기</button>` : ''}
+        <button type="submit" class="primary">저장</button>
+      </div></form>`, { wide: true, noFocus: true });
+}
+FORMS.mood = f => runForm(f, async (fd) => {
+  const child = val(fd, 'child');
+  const moodKey = String(fd.get('mood') || '');
+  need(moodKey, '오늘의 마음을 골라 주세요.');
+  setMood(child, moodKey, val(fd, 'note'));
+  save({ keepScroll: true });
+  toast('오늘의 마음을 남겼어요. 들여다봐 줘서 고마워요.');
+});
+function cheerFormSheet(id = '') {
+  const cur = id ? cheerList().find(c => c.id === id) : null;
+  const child = cur ? cur.child : (UI.rpChild || (S.kids[0] && S.kids[0].id) || '');
+  formSheet(cur ? '격려 메시지 고치기' : '격려 메시지 보내기',
+    selF('아이', 'child', people(true), child) +
+    `<label>격려 한마디<textarea name="text" maxlength="300" rows="4" placeholder="예: 오늘 끝까지 해낸 너를 응원해. 엄마가 다 봤어.">${E(cur ? cur.text : '')}</textarea></label>` +
+    fld('날짜', 'date', cur ? cur.date : TODAY(), 'date') +
+    `<p class="note">격려 메시지는 부모님만 쓰고 고칠 수 있어요. 아이의 오늘 화면에 가장 최근 한마디가 따뜻하게 보여요.</p>`,
+    cur ? '고치기' : '보내기', 'cheer', { wide: true, onMount: d => { if (cur) d.querySelector('form').dataset.id = cur.id; } });
+}
+FORMS.cheer = f => runForm(f, async (fd) => {
+  const id = f.dataset.id || '';
+  saveCheer({ id, child: val(fd, 'child'), text: val(fd, 'text'), date: val(fd, 'date') || TODAY() });
+  save({ keepScroll: true });
+  toast(id ? '격려 메시지를 고쳤어요.' : '격려 메시지를 보냈어요. 아이의 오늘 화면에 보여요.');
+});
+function cheerManageSheet() {
+  parentOnly(() => {
+    const list = cheerFor('');
+    openSheet('격려 메시지', `<p class="muted" style="font-size:13px">아이의 오늘 화면에 가장 최근 격려가 따뜻하게 보여요. 부모님만 쓰고 고치고 지울 수 있어요.</p>
+      <div class="pills" style="margin-top:10px">${btn('+ 격려 메시지 쓰기', 'cheerForm', '', 'primary sm')}</div>
+      <div class="card" style="box-shadow:none;margin-top:12px">${list.length ? list.slice(0, 40).map(c => `<div class="row"><div style="flex:1;min-width:0">
+        ${chip(kidName(c.child), 'line')}<small class="muted">${E(fmtMD(c.date))}${c.readAt ? ' · 읽음' : ' · 새 메시지'}${c.thanksAt ? ' · 고마워요' : ''}</small>
+        <p class="cheer-small">${E(c.text)}</p></div>
+        <div class="actions">${btn('수정', 'cheerForm', c.id, 'sm soft')}${btn('삭제', 'cheerDelete', c.id, 'sm ghost')}</div></div>`).join('') : emptyBox('아직 보낸 격려가 없어요.')}</div>`, { wide: true });
+  }, '격려 메시지는 부모님(자람교무실)만 볼 수 있어요.');
+}
+function cheerListSheet() {
+  const id = isParent() ? (UI.rpChild || '') : UI.studentId;
+  const list = cheerFor(id);
+  let changed = false;
+  list.forEach(c => { if (!c.readAt) { markCheerRead(c); changed = true; } });
+  if (changed) save({ keepScroll: true });
+  openSheet('격려 메시지', `<p class="muted" style="font-size:13px">부모님이 남긴 격려를 모았어요.</p>
+    <div class="card" style="box-shadow:none;margin-top:12px">${list.length ? list.map(c => `<div class="row"><div style="flex:1;min-width:0">
+      ${chip(kidName(c.child), 'line')}<small class="muted">${E(fmtMD(c.date))}${c.thanksAt ? ' · 고마워요' : ''}</small>
+      <p class="cheer-small">${E(c.text)}</p></div>
+      ${!isParent() && !c.thanksAt ? `<div class="actions">${btn('고마워요 ♥', 'cheerThanks', c.id, 'sm butter')}</div>` : ''}</div>`).join('') : emptyBox('아직 격려 메시지가 없어요.')}</div>`, { wide: true });
+}
+function printSheet() {
+  const range = reportRange(UI.rpKind || 'month', UI.rpAnchor || TODAY());
+  formSheet('인쇄 · PDF',
+    `<p class="muted" style="font-size:13px">${E(range.short)} 리포트 · ${E(range.label)} (${E(fmtMD(range.from))}~${E(fmtMD(range.to))}) 기록을 A4로 깔끔하게 인쇄해요.</p>` +
+    `<div class="cols">${selF('기간', 'kind', REPORT_KINDS, UI.rpKind || 'month')}${isParent()
+      ? selF('자녀', 'child', [['', '가족 전체']].concat(S.kids.map(k => [k.id, k.name])), UI.rpChild || '')
+      : `<input type="hidden" name="child" value="${E(UI.studentId || '')}">`}</div>` +
+    `<fieldset><legend>함께 넣을 내용</legend><div class="checks"><label><input type="checkbox" name="photos" ${UI.printPhotos !== false ? 'checked' : ''}>사진 포트폴리오</label></div></fieldset>` +
+    `<p class="note">인쇄 화면에서 ‘PDF로 저장’을 고르면 파일로도 남길 수 있어요.</p>`,
+    '인쇄 미리보기', 'print', { wide: true, noFocus: true });
+}
+FORMS.print = f => runForm(f, async (fd) => {
+  const kind = String(fd.get('kind') || '');
+  UI.rpKind = REPORT_KINDS.some(k => k[0] === kind) ? kind : (UI.rpKind || 'month');
+  UI.rpAnchor = TODAY();
+  if (isParent()) UI.rpChild = String(fd.get('child') || '');
+  UI.printPhotos = !!fd.get('photos');
+  saveLocalOnly();
+  render({ keepScroll: true });
+  setTimeout(() => doPrint(), 260);
+});
+
 function kidSheet(id) {
   const k = (id && kidOf(id)) || { name: '', grade: '', photo: '' };
   formSheet(id ? '아이 정보 고치기' : '아이 더하기',
@@ -2840,7 +2931,8 @@ const ACTIONS = {
   pickDay: id => { UI.day = id; saveLocalOnly(); render(); },
   openDay: id => { UI.day = id; UI.view = 'day'; saveLocalOnly(); render({ keepScroll: true }); },
   week: n => { UI.week = addD(UI.week, 7 * Number(n)); saveLocalOnly(); render(); },
-  print: () => doPrint(),
+  print: () => printSheet(),
+  printNow: () => doPrint(),
   courseForm: id => courseForm(id),
   courseMenu: id => courseMenuSheet(courseOf(id)),
   copyCourse: id => copyPlanSheet(id),
@@ -3130,6 +3222,52 @@ const ACTIONS = {
   deleteBreak: id => { removeRec('breaks', id); toast('휴일을 지웠어요.'); save(); },
   noteForm: id => noteSheet(id),
   deleteNote: id => confirmDialog('기록을 지울까요?', '고른 기록만 지워져요.', '지우기', () => { removeRec('notes', id); toast('기록을 지웠어요.'); save(); }, true),
+  /* ---- 6순위: 성장 리포트 · 마음 · 격려 · 포트폴리오 ---- */
+  rpKind: id => {
+    UI.rpKind = REPORT_KINDS.some(k => k[0] === id) ? id : 'month';
+    UI.rpAnchor = TODAY();
+    saveLocalOnly(); render({ keepScroll: true });
+  },
+  rpPrev: () => { rpShift(-1); saveLocalOnly(); render({ keepScroll: true }); },
+  rpNext: () => { rpShift(1); saveLocalOnly(); render({ keepScroll: true }); },
+  rpToday: () => { UI.rpAnchor = TODAY(); saveLocalOnly(); render({ keepScroll: true }); },
+  gKind: id => { UI.gKind = GKINDS.some(k => k[0] === id) ? id : 'all'; saveLocalOnly(); render({ keepScroll: true }); },
+  gView: id => { UI.gView = GVIEWS.some(v => v[0] === id) ? id : 'list'; saveLocalOnly(); render({ keepScroll: true }); },
+  moodForm: id => moodSheet(id || (isParent() ? (UI.homeChild || '') : UI.studentId)),
+  moodDelete: id => {
+    const child = id || (isParent() ? (UI.homeChild || '') : UI.studentId);
+    if (!moodOf(child)) { closeSheet(); return; }
+    confirmDialog('오늘 마음을 지울까요?', '오늘 남긴 마음만 지워요. 지난 날의 마음 기록은 그대로 남아요.', '지우기', () => {
+      try { removeMood(child); toast('오늘 마음을 지웠어요.'); save(); } catch (e) { toast(e.message); }
+    }, true);
+  },
+  cheerForm: id => parentOnly(() => cheerFormSheet(id || ''), '격려 메시지는 부모님(자람교무실)만 쓸 수 있어요.'),
+  cheerDelete: id => parentOnly(() => {
+    const c = cheerList().find(x => x.id === id);
+    if (!c) return;
+    confirmDialog('격려 메시지를 지울까요?', `「${c.text.slice(0, 40)}${c.text.length > 40 ? '…' : ''}」 메시지를 지워요. 되돌릴 수 없어요.`, '지우기', () => {
+      try { deleteCheer(id); toast('격려 메시지를 지웠어요.'); save(); } catch (e) { toast(e.message); }
+    }, true);
+  }, '격려 메시지는 부모님(자람교무실)만 지울 수 있어요.'),
+  cheerThanks: id => {
+    const c = cheerList().find(x => x.id === id);
+    if (!c) return;
+    if (!isParent() && c.child && c.child !== UI.studentId) { toast('내게 온 격려에만 마음을 전할 수 있어요.'); return; }
+    thankCheer(c);
+    toast('고마운 마음을 전했어요. ♥');
+    save({ keepScroll: true });
+  },
+  cheerList: () => cheerListSheet(),
+  cheerManage: () => cheerManageSheet(),
+  photoOpen: id => photoBigSheet(id),
+  gotoDay: id => {
+    const [date, child] = String(id || '').split('|');
+    if (!date) return;
+    closeSheet();
+    UI.page = ''; UI.tab = 2; UI.view = 'day'; UI.day = date;
+    if (isParent() && child) UI.filter = child;
+    saveLocalOnly(); render({ keepScroll: false });
+  },
   /* ---- 자람책장 ---- */
   openBooks: () => { UI.page = 'books'; UI.bkQuery = ''; saveLocalOnly(); render({ keepScroll: false }); },
   closeBooks: () => { UI.page = ''; saveLocalOnly(); render({ keepScroll: false }); },

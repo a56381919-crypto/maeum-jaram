@@ -873,6 +873,8 @@ with sync_playwright() as p:
     ok("교육과정·교재 카드 회귀", "검정고시 수학" in txt(page))
     ok("교육과정 검색 회귀", js(page, "(() => { UI.courseQuery='검정'; render({keepScroll:true}); const t = document.getElementById('main').innerText; UI.courseQuery=''; render(); return t.includes('검정고시 수학') && !t.includes('초등 수학 4-1'); })()"))
     js(page, "UI.tab=3; render({keepScroll:false})")
+    page.wait_for_timeout(300)
+    js(page, "ACTIONS.gView('marks')")
     page.wait_for_timeout(400)
     ok("성장기록 채점 기록 회귀", "채점 기록 1" in txt(page))
 

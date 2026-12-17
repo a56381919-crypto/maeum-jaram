@@ -401,7 +401,10 @@ with sync_playwright() as p:
 
     # ---------- (3)(4)(5) 시험 결과 ----------
     js(page, "UI.role='parent'; UI.studentId=''; UI.device='parent'; UI.tab=3; UI.growQuery=''; saveLocalOnly(); render({keepScroll:false})")
-    page.wait_for_timeout(500)
+    page.wait_for_timeout(400)
+    # 6순위: 채점·시험 기록은 성장기록 안 '채점 · 시험' 보기로 모였다
+    js(page, "ACTIONS.gView('marks')")
+    page.wait_for_timeout(400)
     gv = js(page, """() => ({ text: document.getElementById('main').innerText,
         add: !!document.querySelector('[data-a=examForm]'),
         graded: document.querySelectorAll('[data-a=gradeResult]').length })""")
@@ -514,7 +517,9 @@ with sync_playwright() as p:
 
     # 성장기록·목표 상세에서 시험 결과
     js(page, "UI.tab=3; render({keepScroll:false})")
-    page.wait_for_timeout(450)
+    page.wait_for_timeout(300)
+    js(page, "ACTIONS.gView('marks')")
+    page.wait_for_timeout(400)
     gv2 = js(page, """() => ({ text: document.getElementById('main').innerText,
         rows: document.querySelectorAll('[data-a=examDetail]').length })""")
     ok("성장기록 '시험 결과 2'", "시험 결과 2" in gv2["text"] and gv2["rows"] == 2, gv2["text"][:300])

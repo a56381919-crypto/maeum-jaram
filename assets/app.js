@@ -546,6 +546,208 @@ function syncAllPoints() {
   syncReadingAllPoints();
 }
 
+/* ---------- 6순위: 마음 기록 · 격려 메시지 · 성장 리포트 ----------
+   - 오늘의 마음은 아이(또는 부모)가 하루 한 번 가볍게 고르는 기분이에요. 같은 날 다시 고르면 덮어써요.
+   - 격려 메시지는 부모님(자람교무실)만 쓰고 고치고 지울 수 있어요. 아이는 읽고 '고마워요'만 남겨요.
+   - 리포트 기간은 주간/월간/학기/연간이고, 학기는 3~8월(1학기) · 9~2월(2학기)이에요. */
+const MOODS = [
+  ['proud', '뿌듯해요', 'mood-proud'],
+  ['joy', '즐거워요', 'mood-joy'],
+  ['calm', '차분해요', 'mood-calm'],
+  ['tired', '조금 힘들어요', 'mood-tired'],
+  ['curious', '궁금해요', 'mood-curious'],
+  ['thanks', '감사해요', 'mood-thanks']
+];
+const MOOD_KEYS = MOODS.map(m => m[0]);
+const MOOD_BY_KEY = {};
+MOODS.forEach(([key, label, icon]) => { MOOD_BY_KEY[key] = { key, label, icon }; });
+const moodDef = k => MOOD_BY_KEY[k] || MOOD_BY_KEY.calm;
+const moodList = () => (S && Array.isArray(S.moods) ? S.moods : []);
+const cheerList = () => (S && Array.isArray(S.cheers) ? S.cheers : []);
+/* 그 아이·그 날의 마음 한 줄 (없으면 null) */
+const moodOf = (child, date) => moodList().find(m => (m.child || '') === (child || '') && m.date === (date || TODAY())) || null;
+const moodCount = (child, range) => moodList().filter(m => (!child || m.child === child) && (!range || (m.date >= range.from && m.date <= range.to))).length;
+/* 마음 남기기 — 같은 날 다시 고르면 덮어쓰고, 아이는 자기 마음만 남길 수 있어요 */
+function setMood(child, key, note, date) {
+  if (!MOOD_KEYS.includes(key)) throw new Error('오늘의 마음을 골라 주세요.');
+  if (!isParent() && (child || '') !== (UI.studentId || '')) throw new Error('내 마음만 남길 수 있어요.');
+  const d = date || TODAY();
+  let rec = moodOf(child, d);
+  if (rec) {
+    rec.mood = key;
+    if (note != null) rec.note = String(note).slice(0, 200);
+    rec.by = isParent() ? 'parent' : 'student';
+    rec.u = Date.now();
+  } else {
+    rec = { id: UID(), u: Date.now(), child: child || '', date: d, mood: key, note: String(note || '').slice(0, 200), by: isParent() ? 'parent' : 'student' };
+    S.moods.push(rec);
+  }
+  return rec;
+}
+function removeMood(child, date) {
+  const rec = moodOf(child, date || TODAY());
+  if (!rec) return false;
+  if (!isParent() && rec.child !== UI.studentId) throw new Error('내 마음만 지울 수 있어요.');
+  removeRec('moods', rec.id);
+  return true;
+}
+/* 격려 메시지 — 최근 것부터. 부모만 쓰고 고치고 지운다 */
+function cheerFor(child, limit = 0) {
+  const list = cheerList().filter(c => !child || !c.child || c.child === child)
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)) || (Number(b.u) || 0) - (Number(a.u) || 0));
+  return limit ? list.slice(0, limit) : list;
+}
+function cheerUnread(child) { return cheerFor(child).filter(c => !c.readAt).length; }
+function saveCheer(o = {}) {
+  if (!isParent()) throw new Error('격려 메시지는 부모님(자람교무실)만 쓸 수 있어요.');
+  const text = String(o.text || '').trim();
+  if (!text) throw new Error('격려 메시지를 적어 주세요.');
+  const child = o.child || '';
+  if (o.id) {
+    const cur = cheerList().find(c => c.id === o.id);
+    if (!cur) throw new Error('격려 메시지를 찾지 못했어요.');
+    Object.assign(cur, { child, text: text.slice(0, 300), date: o.date || cur.date, u: Date.now() });
+    return cur;
+  }
+  const rec = { id: UID(), u: Date.now(), child, text: text.slice(0, 300), date: o.date || TODAY(), author: 'parent', readAt: 0, thanksAt: 0 };
+  S.cheers.push(rec);
+  return rec;
+}
+function deleteCheer(id) {
+  if (!isParent()) throw new Error('격려 메시지는 부모님(자람교무실)만 지울 수 있어요.');
+  if (!cheerList().some(c => c.id === id)) return false;
+  removeRec('cheers', id);
+  return true;
+}
+const markCheerRead = c => (c && !c.readAt ? (c.readAt = Date.now(), c.u = Date.now(), c) : c);
+const thankCheer = c => {
+  if (!c) return c;
+  if (!c.readAt) c.readAt = Date.now();
+  if (!c.thanksAt) c.thanksAt = Date.now();
+  c.u = Date.now();
+  return c;
+};
+
+/* ---------- 성장 리포트 기간 — 주간 · 월간 · 학기 · 연간 ---------- */
+const REPORT_KINDS = [['week', '주간'], ['month', '월간'], ['term', '학기'], ['year', '연간']];
+const monthLastDay = (y, m) => new Date(y, m, 0).getDate();
+/* 3~8월은 그 해 1학기, 9~12월은 그 해 2학기, 1~2월은 지난해 2학기 */
+function termOf(date) {
+  const y = Number(String(date).slice(0, 4)), m = Number(String(date).slice(5, 7));
+  if (m >= 3 && m <= 8) return { y, n: 1 };
+  if (m >= 9) return { y, n: 2 };
+  return { y: y - 1, n: 2 };
+}
+function reportRange(kind, anchor) {
+  const a = anchor || TODAY();
+  const y = Number(a.slice(0, 4)), m = Number(a.slice(5, 7));
+  if (kind === 'week') {
+    const f = weekStart(a), t = addD(f, 6);
+    return { kind, from: f, to: t, label: `${fmtMD(f)} ~ ${fmtMD(t)}`, short: '주간' };
+  }
+  if (kind === 'month') {
+    return { kind, from: `${y}-${pad2(m)}-01`, to: `${y}-${pad2(m)}-${pad2(monthLastDay(y, m))}`, label: `${y}년 ${m}월`, short: '월간' };
+  }
+  if (kind === 'term') {
+    const tt = termOf(a);
+    const from = tt.n === 1 ? `${tt.y}-03-01` : `${tt.y}-09-01`;
+    const to = tt.n === 1 ? `${tt.y}-08-31` : `${tt.y + 1}-02-${pad2(monthLastDay(tt.y + 1, 2))}`;
+    return { kind, from, to, label: `${tt.y}학년도 ${tt.n}학기 (${tt.n === 1 ? '3~8월' : '9~2월'})`, short: '학기', term: tt };
+  }
+  return { kind: 'year', from: `${y}-01-01`, to: `${y}-12-31`, label: `${y}년`, short: '연간' };
+}
+/* 목록용 — '전체'는 기간 제한 없음 */
+const rangeOfKind = (kind, anchor) => (!kind || kind === 'all') ? null : reportRange(kind, anchor);
+function rpShift(n) {
+  const kind = UI.rpKind || 'month', a = UI.rpAnchor || TODAY();
+  const y = Number(a.slice(0, 4)), m = Number(a.slice(5, 7));
+  if (kind === 'week') UI.rpAnchor = addD(a, 7 * Number(n));
+  else if (kind === 'month') { const d = new Date(y, m - 1 + Number(n), 1); UI.rpAnchor = ymd(d); }
+  else if (kind === 'term') {
+    const tt = termOf(a);
+    UI.rpAnchor = Number(n) > 0
+      ? (tt.n === 1 ? `${tt.y}-09-01` : `${tt.y + 1}-03-01`)
+      : (tt.n === 1 ? `${tt.y - 1}-09-01` : `${tt.y}-03-01`);
+  } else UI.rpAnchor = `${y + Number(n)}-01-01`;
+}
+/* 교재를 끝낸 날 — 남은 분량이 없고 마지막 학습을 마친 날 */
+function courseDoneOn(p) {
+  if (!p) return '';
+  const ts = tasksOf(p).filter(t => t.status === 'done');
+  if (!ts.length) return '';
+  const done = p.finite && Number(p.total) > 0 ? doneQty(p) >= Number(p.total) : false;
+  if (!done && p.status !== '완료') return '';
+  return ts.map(t => t.date).sort().pop() || '';
+}
+/* 리포트·목록에서 쓰는 자녀 조건 — 자녀를 고르지 않으면 온 가족(가족 공통 포함) */
+const childPass = child => c => (!child || !c || c === child);
+function reportStats(range, child) {
+  const pass = childPass(child);
+  const inR = d => !range || (!!d && d >= range.from && d <= range.to);
+  const tasks = S.tasks.filter(t => live(t) && pass(t.child) && inR(t.date));
+  const done = tasks.filter(t => t.status === 'done');
+  const days = Array.from(new Set(done.map(t => t.date))).sort();
+  const stars = sum(pointAwardList().filter(a => a.active && pass(a.child) && inR(a.date)), a => Number(a.amount) || 0);
+  const shareDone = shareReqList().filter(r => r.status === 'done' && pass(r.child) && inR(r.realDate || ymd(new Date(Number(r.doneAt) || Date.now()))));
+  const booksDone = S.books.filter(b => b.status === '완독' && pass(b.child) && inR(b.finished))
+    .sort((a, b) => String(b.finished || '').localeCompare(String(a.finished || '')));
+  /* 읽은 쪽수 — 책 읽기 교재(책장에 이어진 책)와 독서 과목의 쪽 학습 기록을 더한다.
+     쪽 기록 없이 기간에 완독한 책은 그 책의 전체 쪽수로 센다. */
+  const bookTaskDone = done.filter(t => {
+    const p = courseOf(t.course);
+    if (!p || typeUnit(p) !== '쪽') return false;
+    return !!p.bookId || p.subject === '독서';
+  });
+  const countedBooks = new Set(bookTaskDone.map(t => (courseOf(t.course) || {}).bookId).filter(Boolean));
+  const pagesRead = sum(bookTaskDone, t => t.actual)
+    + sum(booksDone.filter(b => !countedBooks.has(b.id) && Number(b.pages) > 0), b => b.pages);
+  const moodsIn = moodList().filter(m => pass(m.child) && inR(m.date));
+  const cheersIn = cheerList().filter(c => pass(c.child) && inR(c.date));
+  const stories = S.notes.filter(n => n.kind !== '하루 인사' && pass(n.child) && inR(n.date));
+  const finishedCourses = S.courses.filter(p => pass(p.child) && inR(courseDoneOn(p)));
+  const gradedIn = S.tasks.filter(t => t.gradeStatus === 'done' && pass(t.child) && inR(String(t.gradedAt || t.date).slice(0, 10)));
+  const examsIn = S.exams.filter(e => pass(e.child) && inR(e.date));
+  const photos = [];
+  stories.forEach(n => { if (n.photo) photos.push(n.photo); });
+  done.forEach(t => { if (t.photo) photos.push(t.photo); if (t.gradePhoto) photos.push(t.gradePhoto); });
+  S.exams.filter(e => pass(e.child) && inR(e.date) && e.photo).forEach(e => photos.push(e.photo));
+  return {
+    range, child, tasks, done, days, stars, shareDone, booksDone, pagesRead,
+    moods: moodsIn, cheers: cheersIn, stories, finishedCourses, gradedIn, examsIn, photos,
+    moodCounts: MOODS.map(([key, label, icon]) => ({ key, label, icon, n: moodsIn.filter(m => m.mood === key).length })),
+    shareWonTotal: sum(shareDone, shareReqWon)
+  };
+}
+/* 과목별 완료 통계 — 완료 학습·분량·학습 일수 */
+function subjectStats(range, child) {
+  const pass = childPass(child);
+  const inR = d => !range || (!!d && d >= range.from && d <= range.to);
+  const map = new Map();
+  S.tasks.filter(t => live(t) && pass(t.child) && inR(t.date)).forEach(t => {
+    const subj = taskSubject(t) || '기타';
+    const g = map.get(subj) || { subj, done: 0, total: 0, amount: 0, days: new Set() };
+    g.total++;
+    if (t.status === 'done') { g.done++; g.amount += Number(t.actual) || 0; g.days.add(t.date); }
+    map.set(subj, g);
+  });
+  return Array.from(map.values()).map(g => ({ subj: g.subj, done: g.done, total: g.total, amount: g.amount, days: g.days.size }))
+    .sort((a, b) => b.done - a.done || b.total - a.total || a.subj.localeCompare(b.subj));
+}
+/* 완독 도서 분야 — 기간에 완독한 책이 없으면 책장 전체(읽는 중 + 완독)로 보여 준다 */
+function bookCategoryStats(range, child) {
+  const pass = childPass(child);
+  const inR = d => !range || (!!d && d >= range.from && d <= range.to);
+  const doneBooks = S.books.filter(b => b.status === '완독' && pass(b.child) && inR(b.finished));
+  const base = doneBooks.length ? doneBooks : S.books.filter(b => pass(b.child) && b.status !== '읽을 예정');
+  const map = new Map();
+  base.forEach(b => { const c = (b.category || '기타').trim() || '기타'; map.set(c, (map.get(c) || 0) + 1); });
+  return {
+    doneBooks, scope: doneBooks.length ? '이 기간에 완독' : '책장 전체',
+    total: base.length,
+    list: Array.from(map.entries()).map(([cat, n]) => ({ cat, n })).sort((a, b) => b.n - a.n || a.cat.localeCompare(b.cat))
+  };
+}
+
 /* ---------- 저장 키 · 서버 ---------- */
 const LKEY = 'mj-v3-data';
 const LUI = 'mj-v3-local';
@@ -561,11 +763,12 @@ function blankState() {
     pointsEnabled: true, pointCfg: { ...POINT_DEFAULT },
     pointAwards: [], wishes: [], wishReqs: [], wishSeed: false,
     readCfg: { ...READ_DEFAULT }, shareCfg: { ...SHARE_DEFAULT }, shareItems: [], shareReqs: [], shareSeed: false,
+    moods: [], cheers: [],
     pin: { on: false, hash: '' },
     tombstones: {}, stamp: Date.now()
   };
 }
-const COLLECTIONS = ['kids', 'courses', 'goals', 'exams', 'tasks', 'events', 'notes', 'requests', 'breaks', 'books', 'aiDocs', 'favs', 'pointAwards', 'wishes', 'wishReqs', 'shareItems', 'shareReqs'];
+const COLLECTIONS = ['kids', 'courses', 'goals', 'exams', 'tasks', 'events', 'notes', 'requests', 'breaks', 'books', 'aiDocs', 'favs', 'pointAwards', 'wishes', 'wishReqs', 'shareItems', 'shareReqs', 'moods', 'cheers'];
 
 let S = null;
 let UI = {
@@ -573,6 +776,7 @@ let UI = {
   tab: 0, page: '', day: TODAY(), view: 'week', layout: 'calendar',
   filter: '', subject: '', place: '', phase: '진행 중', week: weekStart(TODAY()), goalView: 'course', projectId: '', cardTools: false,
   bkChild: '', bkStatus: '전체', bkQuery: '', courseQuery: '', growQuery: '', homeChild: '', celebrate: '', gardenKid: '',
+  rpKind: 'month', rpAnchor: TODAY(), rpChild: '', gPeriod: 'month', gKind: 'all', gView: 'list', printPhotos: true, cheerChild: '',
   sync: 'off', at: 0, busy: false
 };
 const isParent = () => UI.role === 'parent';
@@ -748,6 +952,18 @@ function normalize(d) {
       approvedAt: Number(r.approvedAt) || 0, doneAt: Number(r.doneAt) || 0, u: Number(r.u) || Date.now()
     };
   });
+  // 6순위 — 오늘의 마음 · 격려 메시지. 없던 예전 데이터도 빈 기록으로 그대로 이어진다
+  out.moods = (Array.isArray(out.moods) ? out.moods : []).filter(m => m && m.id).map(m => ({
+    ...m, id: String(m.id), child: m.child || '', date: m.date || TODAY(),
+    mood: MOOD_KEYS.includes(m.mood) ? m.mood : 'calm',
+    note: String(m.note || '').slice(0, 200),
+    by: m.by === 'parent' ? 'parent' : 'student', u: Number(m.u) || Date.now()
+  }));
+  out.cheers = (Array.isArray(out.cheers) ? out.cheers : []).filter(c => c && c.id).map(c => ({
+    ...c, id: String(c.id), child: c.child || '', text: String(c.text || '').slice(0, 300),
+    date: c.date || TODAY(), author: 'parent',
+    readAt: Number(c.readAt) || 0, thanksAt: Number(c.thanksAt) || 0, u: Number(c.u) || Date.now()
+  }));
   return out;
 }
 function saveLocalOnly() {

@@ -7,6 +7,8 @@ function openSheet(title, html, opts = {}) {
     <div class="sheet-head"><h2 id="sheetTitle">${E(title)}</h2><button type="button" class="icon-btn" data-a="close" aria-label="닫기">✕</button></div>
     ${html}</div>`;
   if (!d.open) d.showModal();
+  /* 초점을 일부러 두지 않는 시트는 닫기 버튼에 파란 테두리가 남지 않게 한다 */
+  if (opts.noFocus) { try { const a = document.activeElement; if (a && d.contains(a) && a.blur) a.blur(); } catch (e) { } }
   if (opts.onMount) opts.onMount(d);
   /* 시트 안의 사진(오답 사진·표지)도 사진 보관함에서 바로 불러온다 */
   setTimeout(() => { if (typeof loadPhotos === 'function') loadPhotos(); }, 80);
@@ -275,6 +277,7 @@ function homeParent() {
           <span class="avatar">${k.photo ? photoTag(k.photo, '', '아이 사진') : '🌱'}</span><b>${E(k.name)}</b><small>${n}/${all.length}</small></button>`;
       }).join('')}</div>
     </section>
+    ${moodStrip()}
     ${pendingWish.length ? `<section class="section">${sectionHead(`소원 승인을 기다려요 ${pendingWish.length}`, btn('소원함 보기', 'openWish', '', 'sm soft'))}
       <div class="card wish-reqs">${pendingWish.slice(0, 3).map(r => wishReqRow(r, true)).join('')}</div></section>` : ''}
     ${shown.length ? `<section class="section">${sectionHead('아이들이 오늘 하는 학습')}
@@ -299,7 +302,7 @@ function homeParent() {
       <p class="muted" style="margin:4px 0 10px">아이의 교재나 활동을 등록하면 학습 요일과 목표일에 맞춰 오늘 할 만큼을 자동으로 나눠 드려요.</p>
       <div class="pills">${btn('+ 첫 교재·활동 등록', 'courseForm', '', 'primary sm')}${btn('가족 코드 공유', 'codeSheet', '', 'sm')}</div></div></section>`}
     <section class="section">${sectionHead('바로 하기')}
-      <div class="pills">${btn('+ 교재·활동', 'courseForm', '', 'primary')}${btn('+ 교육 목표', 'goalForm', '')}${btn('목표 템플릿', 'goalTemplate', '')}${btn('+ 시험 결과', 'examForm', '')}${btn('+ 책 등록', 'bookForm', '', '')}${btn('+ 성장기록', 'noteForm', '')}${btn('+ 휴일·방학', 'breakForm', '')}${btn('성장기록 인쇄', 'print', '', '')}</div></section>`;
+      <div class="pills">${btn('+ 교재·활동', 'courseForm', '', 'primary')}${btn('+ 교육 목표', 'goalForm', '')}${btn('목표 템플릿', 'goalTemplate', '')}${btn('+ 시험 결과', 'examForm', '')}${btn('+ 책 등록', 'bookForm', '', '')}${btn('+ 성장기록', 'noteForm', '')}${btn('+ 격려 메시지', 'cheerForm', '')}${btn('+ 휴일·방학', 'breakForm', '')}${btn('성장기록 인쇄', 'print', '', '')}</div></section>`;
 }
 /* 채점 대기 · 확인 요청 — 부모가 할 일만 모아 카드로 */
 function relevantQueue(queue, waiting) {
@@ -340,6 +343,7 @@ function homeStudent() {
       <span class="star-band-body"><small>보유 별 포인트</small><b>${pointBalance(k.id)}<em>개</em></b></span>
       <span class="star-band-go">소원함 <span aria-hidden="true">›</span></span>
     </button>` : ''}
+    ${moodLine(k)}
     <div class="study-tools">
       ${canEditPlans() ? btn('＋ 학습계획', 'quickPlan', '', 'sm primary') : ''}
       ${canEditPlans() ? `<button type="button" class="sm ghost" data-a="editCards" aria-pressed="${UI.cardTools ? 'true' : 'false'}">${UI.cardTools ? '순서 정리 끝' : '순서 바꾸기'}</button>` : ''}
@@ -357,6 +361,7 @@ function homeStudent() {
         ${myReq ? `<p class="study-req-line">${chip('도움 요청 ' + myReq, 'line')}<small class="muted">부모님이 확인하고 있어요</small></p>` : ''}
         <div class="study-list">${ts.length ? shownTs.map((t, i) => studentTaskCard(t, i, shownTs)).join('') : `<div class="study-empty"><img class="empty-art" src="assets/pose-write-jarami.webp" alt="">${emptyBox('오늘 계획된 공부가 없어요. 여유롭게 쉬어 가도 좋아요.')}</div>`}</div>
       </div></section>
+    ${cheerCardStudent(k)}
     ${bookShortcut()}
     ${studentGradeSection(k)}
     ${studentGoalSection(k)}
@@ -736,14 +741,17 @@ function dayDetail(d) {
 }
 
 /* ---------- 성장기록 ---------- */
-function storyItems() {
-  return S.notes.filter(n => n.kind !== '하루 인사' && mine(n.child))
+function storyItems(child = null, range = null) {
+  const pass = child === null ? (c => mine(c)) : childPass(child);
+  return S.notes.filter(n => n.kind !== '하루 인사' && pass(n.child) && (!range || (n.date >= range.from && n.date <= range.to)))
     .slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
 }
-function studyGroups() {
+function studyGroups(child = null, range = null) {
+  const pass = child === null ? (c => mine(c)) : childPass(child);
   const map = new Map();
   for (const t of S.tasks) {
-    if (!(t.actual > 0) || !mine(t.child) || !live(t)) continue;
+    if (!(t.actual > 0) || !pass(t.child) || !live(t)) continue;
+    if (range && (t.date < range.from || t.date > range.to)) continue;
     const p = courseOf(t.course); if (!p) continue;
     if (!map.has(p.id)) map.set(p.id, { p, items: [] });
     map.get(p.id).items.push(t);
@@ -766,37 +774,353 @@ function growthAiSection() {
       <p class="muted">${E([fmtMD(d.date), d.data && d.data.questions ? `${d.data.questions.length}문제` : ''].filter(Boolean).join(' · '))}</p>
     </div><div class="actions">${btn('보기', 'aiDoc', d.kind + ':' + d.id, 'sm soft')}</div></div>`).join('')}</div></section>`;
 }
-function growthView() {
-  const from = UI.week, to = addD(from, 6);
-  const report = S.tasks.filter(t => t.date >= from && t.date <= to && live(t) && mine(t.child));
-  const gq = (UI.growQuery || '').trim().toLowerCase();
-  const hit = parts => !gq || parts.filter(Boolean).join(' ').toLowerCase().includes(gq);
-  const stories = storyItems().filter(n => hit([n.title, n.text, n.kind, kidName(n.child), n.date]));
-  const groups = studyGroups().filter(g => hit([g.p.title, g.p.subject, g.p.memo, kidName(g.p.child), (g.items || []).map(t => t.label).join(' ')]));
-  const graded = S.tasks.filter(t => t.gradeStatus === 'done' && mine(t.child))
+
+/* ---------- 6순위: 성장 리포트 · 마음 · 격려 · 포트폴리오 ---------- */
+const GKINDS = [['all', '전체'], ['study', '학습'], ['read', '독서'], ['after', '독후활동'], ['mood', '마음'], ['cheer', '격려'], ['share', '나눔'], ['photo', '사진'], ['story', '배움 이야기']];
+const GVIEWS = [['list', '모아 보기'], ['photos', '사진 포트폴리오'], ['marks', '채점 · 시험']];
+/* 지금 화면에서 고른 자녀 — 아이 기기에서는 늘 자기 자신 */
+const reportKid = () => isParent() ? (UI.rpChild || '') : (UI.studentId || '');
+const growthListRange = () => rangeOfKind(UI.gPeriod, UI.rpAnchor || TODAY());
+
+/* 오늘의 마음 — 아이 화면의 한 줄, 부모 화면의 미니 배지 */
+function moodLine(k) {
+  if (!k) return '';
+  const m = moodOf(k.id), d = m ? moodDef(m.mood) : null;
+  return `<button type="button" class="mood-line ${m ? 'on' : ''}" data-a="moodForm" data-id="${E(k.id)}" aria-label="오늘 마음 ${d ? E(d.label) : '남기기'}">
+    ${illusImg(d ? d.icon : 'mood-calm', 'illus-md', d ? d.label : '마음')}
+    <span class="mood-line-body"><small>오늘 마음</small><b>${d ? E(d.label) : '오늘 마음을 남겨 볼까요?'}</b>${m && m.note ? `<em>${E(m.note)}</em>` : ''}</span>
+    <span class="mood-line-go">${m ? '바꾸기' : '남기기'}</span>
+  </button>`;
+}
+function moodStrip() {
+  if (!S.kids.length) return '';
+  return `<div class="mood-strip" aria-label="아이들의 오늘 마음">
+    <span class="mood-strip-label">오늘 마음</span>
+    ${S.kids.map(k => {
+      const m = moodOf(k.id), d = m ? moodDef(m.mood) : null;
+      return `<button type="button" class="mood-chip ${m ? 'on' : ''}" data-a="moodForm" data-id="${E(k.id)}">
+        ${d ? illusImg(d.icon, 'illus-xs', d.label) : ''}<b>${E(k.name)}</b><span>${d ? E(d.label) : '남기기'}</span></button>`;
+    }).join('')}
+  </div>`;
+}
+/* 아이 화면 — 부모님이 남긴 격려 한마디 (가장 최근 것 하나만 따뜻하게) */
+function cheerCardStudent(k) {
+  const id = k ? k.id : UI.studentId;
+  const list = cheerFor(id);
+  if (!list.length) return '';
+  const latest = list[0];
+  const unread = !latest.readAt;
+  return `<section class="section cheer-section">
+    <article class="cheer-card ${unread ? 'new' : ''}">
+      <div class="cheer-head">${illusImg('cheer-note', 'illus-sm', '격려')}<b>부모님의 격려</b>${unread ? '<em class="mini-chip">새 격려</em>' : ''}</div>
+      <p class="cheer-text">${E(latest.text)}</p>
+      <div class="cheer-foot">
+        <small class="muted">${E(fmtMD(latest.date))}${latest.thanksAt ? ' · 고마워요 했어요' : ''}</small>
+        <div class="pills">
+          <button type="button" class="sm ${latest.thanksAt ? 'soft' : 'butter'}" data-a="cheerThanks" data-id="${E(latest.id)}" ${latest.thanksAt ? 'disabled' : ''}>${latest.thanksAt ? '고마워요 했어요 ♥' : '고마워요 ♥'}</button>
+          ${list.length > 1 ? btn(`지난 격려 ${list.length - 1}`, 'cheerList', '', 'sm ghost') : ''}
+        </div>
+      </div>
+    </article></section>`;
+}
+
+/* 리포트 카드 — 기간 고르기 · 아이별 진행 · 요약 지표 · 마음 분포 */
+function reportCard(range, st) {
+  const parent = isParent();
+  const kids = S.kids.filter(k => mine(k.id));
+  const showKids = parent && !UI.rpChild && kids.length;
+  /* 지금 기간을 보고 있으면 '이번 기간' 버튼은 숨김 */
+  const cur = reportRange(UI.rpKind || 'month', TODAY());
+  const isNow = cur.from === range.from && cur.to === range.to;
+  return `<section class="section rp-card no-break">
+    <div class="rp-head no-print">
+      <div class="rp-tabs" role="tablist" aria-label="리포트 기간">${REPORT_KINDS.map(([k, l]) =>
+        `<button type="button" role="tab" aria-selected="${(UI.rpKind || 'month') === k}" data-a="rpKind" data-id="${k}" class="${(UI.rpKind || 'month') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      ${parent ? `<label class="rp-child">자녀<select data-u="rpChild" aria-label="리포트 자녀">${[['', '가족 전체']].concat(S.kids.map(k => [k.id, k.name])).map(([v, t]) =>
+        `<option value="${E(v)}"${(UI.rpChild || '') === v ? ' selected' : ''}>${E(t)}</option>`).join('')}</select></label>` : ''}
+    </div>
+    <div class="rp-period">
+      <button type="button" class="rp-nav no-print" data-a="rpPrev" aria-label="이전 기간">‹</button>
+      <div class="rp-period-label"><small>${E(range.short)} 리포트</small><b>${E(range.label)}</b><em>${E(`${fmtMD(range.from)} ~ ${fmtMD(range.to)}`)}</em></div>
+      <button type="button" class="rp-nav no-print" data-a="rpNext" aria-label="다음 기간">›</button>
+      ${isNow ? '' : `<button type="button" class="sm ghost no-print rp-now" data-a="rpToday">이번 기간</button>`}
+    </div>
+    <div class="rp-metrics">
+      <div class="rp-metric"><small>완료 학습</small><b>${st.done.length}<span>개</span></b></div>
+      <div class="rp-metric"><small>학습한 날</small><b>${st.days.length}<span>일</span></b></div>
+      <div class="rp-metric"><small>받은 별</small><b>${st.stars}<span>개</span></b></div>
+      <div class="rp-metric"><small>나눔</small><b>${st.shareDone.length}<span>번</span></b>${st.shareWonTotal ? `<em>${fmtNum(st.shareWonTotal)}원</em>` : ''}</div>
+      <div class="rp-metric"><small>완독 도서</small><b>${st.booksDone.length}<span>권</span></b></div>
+      <div class="rp-metric"><small>마음 기록</small><b>${st.moods.length}<span>개</span></b></div>
+    </div>
+    <div class="rp-mini">
+      <span>${chip(`격려 ${st.cheers.length}`, st.cheers.length ? 'pink' : 'line')}</span>
+      <span>${chip(`배움 이야기 ${st.stories.length}`, 'butter')}</span>
+      <span>${chip(`완주 교재 ${st.finishedCourses.length}`, st.finishedCourses.length ? 'sage' : 'line')}</span>
+      <span>${chip(`채점 ${st.gradedIn.length}`, 'line')}</span>
+    </div>
+    ${showKids ? `<div class="rp-kids">${kids.map(k => {
+      const ts = S.tasks.filter(t => live(t) && (t.child === k.id || !t.child) && t.date >= range.from && t.date <= range.to);
+      const n = ts.filter(t => t.status === 'done').length;
+      return `<div class="rp-kid-row"><span class="who">${E(k.name)}</span><span class="grow">${bar(n, ts.length, 'butter')}</span><small>${n} / ${ts.length} 완료</small></div>`;
+    }).join('')}</div>` : ''}
+    ${st.moods.length ? `<div class="rp-moods">${st.moodCounts.filter(m => m.n).map(m =>
+      `<span class="rp-mood">${illusImg(m.icon, 'illus-xs', m.label)}<span>${E(m.label)}</span><b>${m.n}</b></span>`).join('')}</div>` : ''}
+  </section>`;
+}
+
+/* 독서 · 교재 통계 */
+function statsCard(range, st) {
+  const sub = subjectStats(range, st.child);
+  const cats = bookCategoryStats(range, st.child);
+  const maxN = Math.max(1, ...cats.list.map(c => c.n));
+  const maxDone = Math.max(1, ...sub.map(s => s.done));
+  return `<section class="section no-break">
+    ${sectionHead('독서 · 교재 통계', `<span class="muted" style="font-size:12px">${E(range.label)}</span>`)}
+    <div class="card stat-card">
+      <div class="stat-block">
+        <h3>${illusImg('sub-reading', 'illus-sm', '독서')}독서 <small>${st.booksDone.length}권 완독 · ${fmtNum(st.pagesRead)}쪽 읽음</small></h3>
+        <p class="muted stat-sub">분야별 · ${E(cats.scope)}</p>
+        ${cats.list.length ? cats.list.slice(0, 6).map(c =>
+          `<div class="stat-bar"><span>${E(c.cat)}</span><span class="stat-track"><i style="width:${Math.round(c.n / maxN * 100)}%"></i></span><b>${c.n}</b></div>`).join('')
+          : '<p class="empty">아직 책장에 담긴 책이 없어요.</p>'}
+        ${st.booksDone.length ? `<ul class="stat-books">${st.booksDone.slice(0, 6).map(b =>
+          `<li><b>${E(b.title)}</b><small>${E(fmtMD(b.finished))}${b.category ? ' · ' + E(b.category) : ''}</small></li>`).join('')}</ul>` : ''}
+      </div>
+      <div class="stat-block">
+        <h3>${illusImg('mgr-bookshelf', 'illus-sm', '교재')}교재 · 과목 <small>${st.finishedCourses.length}개 완주</small></h3>
+        ${sub.length ? `<table class="stat-table"><thead><tr><th>과목</th><th>완료</th><th>분량</th><th>날</th></tr></thead><tbody>
+          ${sub.slice(0, 8).map(s => `<tr><td>${E(s.subj)}</td><td><b>${s.done}</b>/${s.total}</td><td>${fmtNum(s.amount)}</td><td>${s.days}</td></tr>`).join('')}</tbody></table>`
+          : '<p class="empty">이 기간에 학습 기록이 없어요.</p>'}
+        ${sub.length ? `<div class="stat-bars">${sub.slice(0, 6).map(s =>
+          `<div class="stat-bar"><span>${E(s.subj)}</span><span class="stat-track"><i style="width:${Math.round(s.done / maxDone * 100)}%"></i></span><b>${s.done}</b></div>`).join('')}</div>` : ''}
+        ${st.finishedCourses.length ? `<p class="muted stat-sub">완주 · ${st.finishedCourses.slice(0, 4).map(p => E(p.title)).join(', ')}${st.finishedCourses.length > 4 ? ' 외' : ''}</p>` : ''}
+      </div>
+    </div>
+  </section>`;
+}
+
+/* 필터 — 기간 · 종류 · 자녀 · 찾기 */
+function growthFilterBar(listRange) {
+  return `<div class="grow-filters no-print">
+    <div class="grow-filter-row">
+      <label class="grow-period">기간<select data-u="gPeriod" aria-label="기록 기간">
+        ${[['all', '전체'], ['week', '이번 주'], ['month', '이번 달'], ['term', '이 학기'], ['year', '올해']].map(([v, t]) =>
+          `<option value="${v}"${(UI.gPeriod || 'month') === v ? ' selected' : ''}>${E(t)}</option>`).join('')}
+      </select></label>
+      <label class="find"><input type="search" data-u="growQuery" value="${E(UI.growQuery || '')}" placeholder="기록·교재·마음 찾기" aria-label="성장기록 찾기"></label>
+    </div>
+    <div class="grow-kind-row" role="group" aria-label="기록 종류">${GKINDS.map(([k, l]) =>
+      `<button type="button" class="gk ${(UI.gKind || 'all') === k ? 'on' : ''}" data-a="gKind" data-id="${k}" aria-pressed="${(UI.gKind || 'all') === k}">${l}</button>`).join('')}</div>
+  </div>`;
+}
+
+/* 기록 하나하나를 한 줄로 모은다 — 배움 이야기 · 완독 · 완주 · 마음 · 격려 · 나눔 · 사진 */
+function growthEntries(range, child = '') {
+  const pass = childPass(child);
+  const inR = d => !range || (!!d && d >= range.from && d <= range.to);
+  const out = [];
+  S.notes.filter(n => n && n.kind !== '하루 인사').forEach(n => {
+    const bookish = n.kind === '독서' || !!n.bookId;
+    const after = /독후/.test(String(n.title || ''));
+    out.push({
+      key: 'note:' + n.id, id: n.id, src: 'note',
+      type: after ? 'after' : (bookish ? 'read' : 'story'),
+      label: after ? '독후활동' : (n.kind || '배움 이야기'),
+      date: n.date, child: n.child, title: n.title, text: n.text || '', photo: n.photo || '',
+      u: Number(n.u) || 0, icon: after ? 'mgr-pencil' : (bookish ? 'sub-reading' : 'menu-journey')
+    });
+  });
+  /* 책장에서 자동으로 — 완독 기록이 이미 있는 책은 겹치지 않게 */
+  S.books.filter(b => b && b.status === '완독' && b.finished).forEach(b => {
+    if (S.notes.some(n => n.bookId === b.id && /완독/.test(String(n.title || '')))) return;
+    const pr = bookProgress(b);
+    out.push({
+      key: 'book:' + b.id, id: b.id, src: 'book', type: 'read', label: '완독', date: b.finished, child: b.child,
+      title: `『${b.title}』 완독`, text: [b.author, pr.total ? `${pr.total}${pr.unit}` : ''].filter(Boolean).join(' · '),
+      photo: '', u: Number(b.u) || 0, icon: 'grow-flower'
+    });
+  });
+  /* 배움 여정 — 남은 분량 없이 끝까지 마친 교재 */
+  S.courses.forEach(p => {
+    const d = courseDoneOn(p);
+    if (!d) return;
+    out.push({
+      key: 'course:' + p.id, id: p.id, src: 'course', type: 'study', label: '완주', date: d, child: p.child,
+      title: `「${p.title}」 완주`,
+      text: [p.subject, p.finite ? `${p.total}${typeUnit(p)}` : '반복 학습'].filter(Boolean).join(' · '),
+      photo: '', u: Number(p.u) || 0, icon: subjectIllusKey(p.subject, p.title)
+    });
+  });
+  moodList().forEach(m => {
+    const d = moodDef(m.mood);
+    out.push({
+      key: 'mood:' + m.id, id: m.id, src: 'mood', type: 'mood', label: '마음', date: m.date, child: m.child,
+      title: `오늘의 마음 · ${d.label}`, text: m.note || '', photo: '', u: Number(m.u) || 0, icon: d.icon, mood: m.mood
+    });
+  });
+  cheerList().forEach(c => {
+    out.push({
+      key: 'cheer:' + c.id, id: c.id, src: 'cheer', type: 'cheer', label: '격려', date: c.date, child: c.child,
+      title: '부모님의 격려 메시지', text: c.text, photo: '', u: Number(c.u) || 0, icon: 'cheer-note',
+      read: !!c.readAt, thanks: !!c.thanksAt
+    });
+  });
+  shareReqList().filter(r => r.status === 'done').forEach(r => {
+    const d = r.realDate || ymd(new Date(Number(r.doneAt) || Number(r.u) || Date.now()));
+    out.push({
+      key: 'share:' + r.id, id: r.id, src: 'share', type: 'share', label: '나눔', date: d, child: r.child,
+      title: r.itemTitle, text: [r.org, r.purpose].filter(Boolean).join(' · '), photo: '',
+      u: Number(r.u) || 0, icon: shareArt(r), won: shareReqWon(r), stars: Number(r.stars) || 0
+    });
+  });
+  /* 오늘 한 학습 묶음 — 그 날 무엇을 해냈는지 한 줄로 (모아 보기의 하루 기록) */
+  const byDay = new Map();
+  S.tasks.filter(t => t.status === 'done' && live(t)).forEach(t => {
+    const k = `${t.date}|${t.child || ''}`;
+    const g = byDay.get(k) || { date: t.date, child: t.child || '', list: [], u: 0 };
+    g.list.push(t);
+    g.u = Math.max(g.u, Number(t.u) || 0);
+    byDay.set(k, g);
+  });
+  byDay.forEach(g => {
+    const names = g.list.map(t => taskTitle(t)).filter((v, i, a) => a.indexOf(v) === i);
+    out.push({
+      key: 'day:' + g.date + ':' + g.child, id: g.date + '|' + g.child, src: 'day', type: 'study',
+      label: '학습', date: g.date, child: g.child, title: `${g.list.length}개 학습 완료`,
+      text: names.slice(0, 3).join(' · ') + (names.length > 3 ? ` 외 ${names.length - 3}개` : ''),
+      photo: '', u: g.u, icon: 'mgr-checklist'
+    });
+  });
+  S.tasks.filter(t => t.status === 'done' && (t.photo || t.gradePhoto)).forEach(t => {
+    out.push({
+      key: 'taskphoto:' + t.id, id: t.id, src: 'task', type: 'photo', label: t.photo ? '학습 인증' : '오답 사진',
+      date: t.finished || t.date, child: t.child, title: taskTitle(t),
+      text: [taskSubject(t), descOf(t), t.feedback || ''].filter(Boolean).join(' · '),
+      photo: t.photo || t.gradePhoto, u: Number(t.u) || 0, icon: taskIllusKey(t)
+    });
+  });
+  S.exams.filter(e => e.photo).forEach(e => {
+    out.push({
+      key: 'examphoto:' + e.id, id: e.id, src: 'exam', type: 'photo', label: '시험 사진', date: e.date, child: e.child,
+      title: e.title, text: [e.kind, examScoreText(e)].filter(Boolean).join(' · '), photo: e.photo,
+      u: Number(e.u) || 0, icon: 'mgr-checklist'
+    });
+  });
+  return out.filter(e => pass(e.child) && inR(e.date));
+}
+function entryActions(e) {
+  const parent = isParent();
+  const acts = [];
+  if (e.src === 'note') {
+    if (parent) acts.push(btn('수정', 'noteForm', e.id, 'sm ghost'), btn('삭제', 'deleteNote', e.id, 'sm ghost'));
+    else {
+      const n = S.notes.find(x => x.id === e.id);
+      if (n && n.author === 'student') acts.push(btn('수정', 'noteForm', e.id, 'sm ghost'));
+    }
+  } else if (e.src === 'cheer') {
+    if (parent) acts.push(btn('수정', 'cheerForm', e.id, 'sm ghost'), btn('삭제', 'cheerDelete', e.id, 'sm ghost'));
+    else if (!e.thanks) acts.push(btn('고마워요 ♥', 'cheerThanks', e.id, 'sm butter'));
+  } else if (e.src === 'mood') {
+    if (parent || e.child === UI.studentId) acts.push(btn('마음 고치기', 'moodForm', e.child || UI.studentId, 'sm ghost'));
+  } else if (e.src === 'book') acts.push(btn('책 보기', 'bookDetail', e.id, 'sm ghost'));
+  else if (e.src === 'day') acts.push(btn('오늘 학습 보기', 'gotoDay', e.id, 'sm ghost'));
+  else if (e.src === 'course') acts.push(btn('여정 보기', 'projectOpen', e.id, 'sm ghost'));
+  else if (e.src === 'share') acts.push(btn('정원 보기', 'gardenOpen', '', 'sm ghost'));
+  else if (e.src === 'task') acts.push(btn('기록 보기', 'record', e.id, 'sm ghost'));
+  else if (e.src === 'exam') acts.push(btn('결과 보기', 'examDetail', e.id, 'sm ghost'));
+  return acts.join('');
+}
+function growthTimeline(listRange) {
+  const child = reportKid();
+  const q = (UI.growQuery || '').trim().toLowerCase();
+  const kind = UI.gKind || 'all';
+  let list = growthEntries(listRange, child);
+  if (kind !== 'all') list = kind === 'photo' ? list.filter(e => e.photo) : list.filter(e => e.type === kind);
+  if (q) list = list.filter(e => [e.label, e.title, e.text, kidName(e.child), e.date].filter(Boolean).join(' ').toLowerCase().includes(q));
+  list.sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.u - a.u));
+  const kindLabel = (GKINDS.find(k => k[0] === kind) || GKINDS[0])[1];
+  const head = sectionHead(`${kindLabel} 기록 ${list.length}`,
+    `<span class="muted" style="font-size:12px">${E(listRange ? listRange.label : '전체 기간')}${child ? ' · ' + E(kidName(child)) : ''}</span>`);
+  if (!list.length) {
+    return `<section class="section">${head}<div class="card" style="text-align:center">
+      <img class="empty-art wide" src="assets/reading-pair.webp" alt="">
+      ${emptyBox(q || kind !== 'all' ? '이 조건에 맞는 기록이 없어요.' : '아직 이 기간에 남긴 기록이 없어요. 오늘 마음이나 배움 이야기를 남겨 보세요.')}</div></section>`;
+  }
+  const shown = list.slice(0, 120);
+  let lastMonth = '';
+  const rows = shown.map(e => {
+    const mk = e.date.slice(0, 7);
+    const monthHead = mk !== lastMonth ? `<div class="tl-month">${Number(mk.slice(0, 4))}년 ${Number(mk.slice(5, 7))}월</div>` : '';
+    lastMonth = mk;
+    return `${monthHead}<article class="tl-item ${E(e.type)}">
+      <span class="tl-ic">${illusImg(e.icon, 'illus-sm', e.label)}</span>
+      <div class="tl-body">
+        <div class="tl-meta">${chip(kidName(e.child), 'line')}${chip(e.label, e.type === 'mood' ? 'pink' : e.type === 'cheer' ? 'butter' : e.type === 'share' ? 'sage' : '')}
+          <small>${E(fmtShort(e.date))}</small>${e.src === 'share' && e.won ? `<small class="tl-won">${fmtNum(e.won)}원</small>` : ''}
+          <span class="tl-acts no-print">${entryActions(e)}</span></div>
+        <h3>${E(e.title)}</h3>
+        ${e.text ? `<p class="tl-text">${E(e.text)}</p>` : ''}
+        ${e.photo ? photoTag(e.photo, 'shot', e.title) : ''}
+      </div>
+    </article>`;
+  }).join('');
+  return `<section class="section">${head}<div class="tl-list">${rows}</div>
+    ${list.length > shown.length ? `<p class="muted" style="font-size:12.5px;margin-top:6px">최근 ${shown.length}건까지 보여요. 기간을 좁히거나 찾기로 걸러 보세요.</p>` : ''}</section>`;
+}
+
+/* 사진 중심 포트폴리오 — 첨부한 사진만 모아 크게 보기 */
+function photoItems(range, child) {
+  const pass = childPass(child);
+  const inR = d => !range || (!!d && d >= range.from && d <= range.to);
+  const out = [];
+  S.notes.forEach(n => { if (n.photo) out.push({ key: 'note:' + n.id, ref: n.photo, date: n.date, child: n.child, title: n.title, text: n.text || '', label: /독후/.test(String(n.title || '')) ? '독후활동' : (n.kind || '배움 이야기'), id: n.id }); });
+  S.tasks.filter(t => t.status === 'done' && t.photo).forEach(t => out.push({ key: 'taskphoto:' + t.id, ref: t.photo, date: t.finished || t.date, child: t.child, title: taskTitle(t), text: [taskSubject(t), descOf(t)].filter(Boolean).join(' · '), label: '학습 인증', id: t.id }));
+  S.tasks.filter(t => t.status === 'done' && t.gradePhoto).forEach(t => out.push({ key: 'taskphoto:' + t.id, ref: t.gradePhoto, date: t.gradedAt ? String(t.gradedAt).slice(0, 10) : t.date, child: t.child, title: taskTitle(t), text: [t.gradeStatus === 'done' ? `정답 ${t.correct}/${t.totalQ}` : '', t.feedback || ''].filter(Boolean).join(' · '), label: '오답 사진', id: t.id }));
+  S.exams.filter(e => e.photo).forEach(e => out.push({ key: 'examphoto:' + e.id, ref: e.photo, date: e.date, child: e.child, title: e.title, text: [e.kind, examScoreText(e)].filter(Boolean).join(' · '), label: '시험 사진', id: e.id }));
+  return out.filter(x => pass(x.child) && inR(x.date))
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+}
+function photoPortfolio(listRange) {
+  const child = reportKid();
+  const items = photoItems(listRange, child);
+  const head = sectionHead(`사진 포트폴리오 ${items.length}`,
+    `<span class="muted" style="font-size:12px">${E(listRange ? listRange.label : '전체 기간')}${child ? ' · ' + E(kidName(child)) : ''}</span>`);
+  if (!items.length) {
+    return `<section class="section">${head}<div class="card" style="text-align:center">
+      <img class="empty-art wide" src="assets/reading-pair.webp" alt="">
+      ${emptyBox('사진을 붙인 성장기록·독후활동·학습 인증이 여기에 모여요. 기록에 사진을 붙여 보세요.')}</div></section>`;
+  }
+  return `<section class="section">${head}
+    <div class="pf-grid">${items.slice(0, 120).map(x => `<button type="button" class="pf-card" data-a="photoOpen" data-id="${E(x.key)}" aria-label="${E(x.title)} 사진 크게 보기">
+      <span class="pf-img">${photoTag(x.ref, 'pf-shot', x.title)}</span>
+      <span class="pf-cap"><b>${E(x.title)}</b><small>${E([fmtMD(x.date), x.label].filter(Boolean).join(' · '))}</small></span>
+    </button>`).join('')}</div>
+    ${items.length > 120 ? `<p class="muted" style="font-size:12.5px;margin-top:6px">최근 120장까지 보여요.</p>` : ''}</section>`;
+}
+function photoBigSheet(key) {
+  const it = photoItems(growthListRange(), reportKid()).find(x => x.key === key);
+  if (!it) { toast('사진을 찾지 못했어요.'); return; }
+  openSheet(it.label || '사진', `<figure class="pf-big">
+    ${photoTag(it.ref, 'pf-big-shot', it.title)}
+    <figcaption><b>${E(it.title)}</b><small>${E([fmtMD(it.date), kidName(it.child)].join(' · '))}</small>${it.text ? `<p>${E(it.text)}</p>` : ''}</figcaption>
+  </figure>
+  <div class="pills" style="margin-top:12px">${it.key.startsWith('note:') ? btn('기록 보기·고치기', 'noteForm', it.id, 'sm soft') : ''}
+    ${btn('닫기', 'close', '', 'sm')}</div>`, { wide: true });
+}
+
+/* 채점 · 시험 — 기간과 자녀 조건을 그대로 따르는 기존 기록 */
+function growthMarks(listRange, child, q) {
+  const inR = d => !listRange || (!!d && d >= listRange.from && d <= listRange.to);
+  const pass = childPass(child);
+  const hit = parts => !q || parts.filter(Boolean).join(' ').toLowerCase().includes(q);
+  const graded = S.tasks.filter(t => t.gradeStatus === 'done' && pass(t.child) && inR(String(t.gradedAt || t.date).slice(0, 10)))
     .filter(t => hit([taskTitle(t), t.feedback, t.wrongNums, kidName(t.child), t.gradedAt]))
     .slice().sort((a, b) => String(b.gradedAt || b.date).localeCompare(String(a.gradedAt || a.date)));
-  const exams = S.exams.filter(e => mine(e.child))
+  const exams = S.exams.filter(e => pass(e.child) && inR(e.date))
     .filter(e => hit([e.title, e.kind, e.subject, e.feedback, e.wrongNums, kidName(e.child), e.date, e.goalId ? goalLabel(goalOf(e.goalId)) : '']))
     .slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
-  return `<div class="section-head"><div class="title-row"><div><h1>${isParent() ? '성장기록' : '나의 성장'}</h1></div><img class="title-art wide" src="assets/reading-pair.webp" alt=""></div>
-    <div class="pills no-print">${btn('인쇄 · PDF', 'print', '', 'primary sm')}${btn('+ 기록', 'noteForm', '', 'sm')}</div></div>
-    <div class="pills"><label class="find"><input type="search" data-u="growQuery" value="${E(UI.growQuery || '')}" placeholder="기록·교재·과목 찾기" aria-label="성장기록 찾기"></label></div>
-    <section class="section">${sectionHead('주간 배움 리포트', `<button type="button" data-a="week" data-id="-1" class="sm">‹ 지난주</button><button type="button" data-a="week" data-id="1" class="sm">다음주 ›</button>`)}
-      <div class="card"><div class="muted" style="font-size:13px;margin-bottom:6px">${E(`${fmtMD(from)} ~ ${fmtMD(to)}`)}</div>
-      ${S.kids.filter(k => mine(k.id)).map(k => {
-        const list = report.filter(t => t.child === k.id), n = list.filter(t => t.status === 'done').length;
-        return `<div class="report-row"><div class="who">${E(k.name)}</div><div class="grow">${bar(n, list.length, 'butter')}<small class="muted">${n} / ${list.length} 완료</small></div></div>`;
-      }).join('') || emptyBox('이번 주 기록이 없어요.')}</div></section>
-    <section class="section">${sectionHead('배움 이야기', isParent() ? btn('+ 기록', 'noteForm', '', 'sm') : '')}
-      ${stories.length ? stories.slice(0, 30).map(n => `<article class="portfolio">
-        ${chip(kidName(n.child), 'line')}${chip(n.kind, 'butter')}
-        <h3>${E(n.title)}</h3><p>${E(n.text || '')}</p>
-        <small class="muted">${E(n.date)}</small>
-        ${photoTag(n.photo, 'shot', '기록 사진')}
-        ${(isParent() || n.author === 'student') ? `<div class="pills">${btn('수정', 'noteForm', n.id, 'sm ghost')}${btn('삭제', 'deleteNote', n.id, 'sm ghost')}</div>` : ''}
-      </article>`).join('') : `<div class="card" style="text-align:center"><img class="empty-art wide" src="assets/reading-pair.webp" alt="">${emptyBox(gq ? '찾는 말이 들어간 기록이 없어요.' : '독서나 체험, 관찰한 것을 여기에 남겨 보세요.')}</div>`}</section>
-    <section class="section">${sectionHead(`채점 기록 ${graded.length}`, `<span class="muted" style="font-size:12.5px">정답률 · 오답 · 피드백 · 복습</span>`)}
+  return `<section class="section">${sectionHead(`채점 기록 ${graded.length}`, `<span class="muted" style="font-size:12.5px">정답률 · 오답 · 피드백 · 복습</span>`)}
       <div class="card">${graded.length ? graded.slice(0, 30).map(t => {
         const rv = reviewState('grade', t.id), pct = gradePct(t);
         return `<div class="row"><div style="flex:1;min-width:0">
@@ -806,7 +1130,7 @@ function growthView() {
           ${t.feedback ? `<p style="font-size:13px;margin-top:2px">💬 ${E(t.feedback)}</p>` : ''}
           ${photoTag(t.gradePhoto, 'shot', '오답 사진')}
         </div><div class="actions">${btn('자세히', 'gradeResult', t.id, 'sm soft')}${isParent() ? btn('고치기', 'gradeForm', t.id, 'sm') : ''}</div></div>`;
-      }).join('') : emptyBox(gq ? '찾는 말이 들어간 채점 기록이 없어요.' : '채점을 마치면 여기에 정답률·오답·복습이 쌓여요.')}</div></section>
+      }).join('') : emptyBox(q || listRange ? '이 기간에 채점한 기록이 없어요.' : '채점을 마치면 여기에 정답률·오답·복습이 쌓여요.')}</div></section>
     <section class="section">${sectionHead(`시험 결과 ${exams.length}`, isParent() ? btn('+ 시험 결과', 'examForm', '', 'sm') : '')}
       <div class="card">${exams.length ? exams.slice(0, 30).map(e => {
         const rv = reviewState('exam', e.id), g = e.goalId ? goalOf(e.goalId) : null;
@@ -817,16 +1141,36 @@ function growthView() {
           ${e.feedback ? `<p style="font-size:13px;margin-top:2px">💬 ${E(e.feedback)}</p>` : ''}
           ${photoTag(e.photo, 'shot', '오답 사진')}
         </div><div class="actions">${btn('자세히', 'examDetail', e.id, 'sm soft')}${isParent() ? btn('고치기', 'examForm', e.id, 'sm') : ''}</div></div>`;
-      }).join('') : emptyBox(gq ? '찾는 말이 들어간 시험 결과가 없어요.' : isParent() ? '단원평가·모의고사·검정고시·한능검·영어 기출 결과를 남겨 보세요.' : '아직 시험 결과가 없어요.')}</div></section>
-    ${growthAiSection()}
-    <section class="section">${sectionHead('배움 기록', `<span class="muted" style="font-size:12.5px">학습 기록은 자동으로 쌓여요</span>`)}
+      }).join('') : emptyBox(q || listRange ? '이 기간에 시험 결과가 없어요.' : isParent() ? '단원평가·모의고사·검정고시·한능검·영어 기출 결과를 남겨 보세요.' : '아직 시험 결과가 없어요.')}</div></section>`;
+}
+
+function growthView() {
+  const parent = isParent();
+  const child = reportKid();
+  const range = reportRange(UI.rpKind || 'month', UI.rpAnchor || TODAY());
+  const st = reportStats(range, child);
+  const listRange = growthListRange();
+  const q = (UI.growQuery || '').trim().toLowerCase();
+  const groups = studyGroups(child, listRange)
+    .filter(g => !q || [g.p.title, g.p.subject, g.p.memo, kidName(g.p.child), (g.items || []).map(t => t.label).join(' ')].filter(Boolean).join(' ').toLowerCase().includes(q));
+  const view = GVIEWS.some(v => v[0] === UI.gView) ? UI.gView : 'list';
+  return `<div class="section-head"><div class="title-row"><div><h1>${parent ? '성장기록' : '나의 성장'}</h1></div><img class="title-art wide" src="assets/reading-pair.webp" alt=""></div>
+    <div class="pills no-print">${btn('인쇄 · PDF', 'print', '', 'primary sm')}${parent ? btn('+ 격려 메시지', 'cheerForm', '', 'sm') : ''}${btn('+ 기록', 'noteForm', '', 'sm')}</div></div>
+    ${reportCard(range, st)}
+    ${statsCard(range, st)}
+    ${growthFilterBar(listRange)}
+    <div class="view-tabs no-print grow-views" role="tablist" aria-label="성장기록 보기">${GVIEWS.map(([v, l]) =>
+      `<button type="button" role="tab" aria-selected="${view === v}" data-a="gView" data-id="${v}" class="${view === v ? 'butter sm' : 'sm'}">${l}</button>`).join('')}</div>
+    ${view === 'photos' ? photoPortfolio(listRange) : view === 'marks' ? growthMarks(listRange, child, q) : growthTimeline(listRange)}
+    ${view === 'list' ? `<section class="section">${sectionHead('배움 기록', `<span class="muted" style="font-size:12.5px">학습 기록은 자동으로 쌓여요</span>`)}
       ${groups.length ? `<div class="card">${groups.map(g => `<div class="row"><div style="flex:1">
         ${chip(kidName(g.p.child), 'line')}${chip(g.p.subject, 'butter')}
         <h3 style="margin-top:3px">${E(g.p.title)}</h3>
         <p class="muted">${g.items.length}일 · 누적 ${g.total}${typeUnit(g.p)} · ${g.p.finite ? `${doneQty(g.p)} / ${g.p.total}${typeUnit(g.p)}` : '반복 학습'}</p>
         ${g.p.finite ? bar(doneQty(g.p), g.p.total) : ''}
         <p class="muted" style="font-size:12.5px;margin-top:4px">${g.items.slice(0, 4).map(t => `${fmtMD(t.date)} ${t.actual}${typeUnit(g.p)}`).join(' · ')}${g.items.length > 4 ? ' 외' : ''}</p>
-      </div></div>`).join('')}</div>` : `<div class="card">${emptyBox(gq ? '찾는 말이 들어간 교재 기록이 없어요.' : '학습을 기록하면 교재별로 여기에 모여요.')}</div>`}</section>`;
+      </div></div>`).join('')}</div>` : `<div class="card">${emptyBox(q ? '찾는 말이 들어간 교재 기록이 없어요.' : '학습을 기록하면 교재별로 여기에 모여요.')}</div>`}</section>` : ''}
+    ${growthAiSection()}`;
 }
 
 /* ---------- 자람책장 ---------- */
@@ -1281,39 +1625,98 @@ function gardenView() {
     <p class="note garden-note">실제 기부가 끝난 나눔만 정원에 피어나요.</p>`;
 }
 
-/* ---------- 인쇄 ---------- */
+/* ---------- 인쇄 — 고른 기간·자녀에 맞춘 A4 성장 리포트 ---------- */
+function printRangeLive() { return reportRange(UI.rpKind || 'month', UI.rpAnchor || TODAY()); }
 function buildPrintView() {
-  const kids = S.kids.filter(k => mine(k.id));
-  const stories = storyItems().slice(0, 120);
-  const groups = studyGroups();
-  const rows = kids.map(k => {
-    const c = S.courses.filter(p => p.child === k.id);
-    const ts = S.tasks.filter(t => t.child === k.id && t.actual > 0 && live(t));
-    const pages = sum(ts.filter(t => courseOf(t.course)?.type === '페이지형'), t => t.actual);
-    return `<tr><td>${E(k.name)}${k.grade ? '<br><span class="p-dim">' + E(k.grade) + '</span>' : ''}</td>
-      <td>${c.length}개</td><td>${ts.filter(t => t.status === 'done').length}일</td><td>${sum(ts, t => t.actual)}</td><td>${pages}</td></tr>`;
+  const range = printRangeLive();
+  const child = reportKid();
+  const st = reportStats(range, child);
+  const sub = subjectStats(range, child);
+  const cats = bookCategoryStats(range, child);
+  const kids = S.kids.filter(k => !child || k.id === child);
+  const metric = (label, value, unit = '') => `<div class="p-metric"><small>${E(label)}</small><b>${value}${unit ? `<span>${E(unit)}</span>` : ''}</b></div>`;
+  /* 아이별 요약 — 자녀를 고르지 않으면 아이마다 한 줄, 고르면 그 아이 한 줄 */
+  const kidRows = (kids.length ? kids : [null]).map(k => {
+    const s = k ? reportStats(range, k.id) : st;
+    return `<tr><td><b>${E(k ? k.name : '가족 공통')}</b>${k && k.grade ? `<br><span class="p-dim">${E(k.grade)}</span>` : ''}</td>
+      <td>${s.done.length}</td><td>${s.days.length}일</td>\n      <td>${s.stars}</td><td>${s.booksDone.length}권</td><td>${fmtNum(s.pagesRead)}쪽</td>
+      <td>${s.moods.length}</td><td>${s.cheers.length}</td><td>${s.shareDone.length}${s.shareWonTotal ? ` · ${fmtNum(s.shareWonTotal)}원` : ''}</td>
+      <td>${s.finishedCourses.length}</td></tr>`;
   }).join('');
-  const courseRows = groups.map(g => `<tr><td>${E(kidName(g.p.child))}</td><td>${E(g.p.subject)}</td>
-    <td><b>${E(g.p.title)}</b> <span class="p-dim">${E(g.p.type)}</span></td>
-    <td>${g.items.length}일</td><td>${g.total}${E(typeUnit(g.p))}</td>
-    <td>${g.p.finite ? `${doneQty(g.p)} / ${g.p.total}${E(typeUnit(g.p))}` : '반복'}</td></tr>`).join('');
-  const storyRows = stories.map(n => `<tr class="p-entry"><td>${E(n.date)}</td><td>${E(kidName(n.child))}</td><td>${E(n.kind)}</td>
-    <td><b>${E(n.title)}</b><br>${E(n.text || '')}${photoRef(n.photo) ? `<br><img src="${photoRef(n.photo)}" alt="">` : ''}</td></tr>`).join('');
-  const examRows = S.exams.filter(e => mine(e.child)).slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).map(e => {
+  /* 독서 · 교재 통계 */
+  const catRows = cats.list.map(c => `<tr><td>${E(c.cat)}</td><td>${c.n}권</td></tr>`).join('');
+  const subRows = sub.map(s => `<tr><td>${E(s.subj)}</td><td>${s.done} / ${s.total}</td><td>${fmtNum(s.amount)}</td><td>${s.days}일</td></tr>`).join('');
+  const bookRows = st.booksDone.map(b => `<tr><td>${E(b.finished)}</td><td>${E(kidName(b.child))}</td><td><b>${E(b.title)}</b></td><td>${E(b.category || '-')}</td><td>${fmtNum(b.pages)}쪽</td></tr>`).join('');
+  const doneCourseRows = st.finishedCourses.map(p => `<tr><td>${E(courseDoneOn(p))}</td><td>${E(kidName(p.child))}</td><td><b>${E(p.title)}</b></td><td>${E(p.subject)}</td><td>${p.finite ? `${p.total}${E(typeUnit(p))}` : '반복'}</td></tr>`).join('');
+  /* 마음 · 격려 */
+  const moodSorted = st.moods.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const moodRows = moodSorted.map(m => `<tr><td>${E(m.date)}</td><td>${E(kidName(m.child))}</td><td><b>${E(moodDef(m.mood).label)}</b></td><td>${E(m.note || '')}</td></tr>`).join('');
+  const moodBars = st.moodCounts.filter(m => m.n).map(m => `<span class="p-mood">${E(m.label)} ${m.n}</span>`).join(' ');
+  const cheerSorted = st.cheers.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const cheerRows = cheerSorted.map(c => `<tr><td>${E(c.date)}</td><td>${E(kidName(c.child))}</td><td>${E(c.text)}</td><td>${c.thanksAt ? '고마워요' : ''}</td></tr>`).join('');
+  /* 성장기록 — 배움 이야기 · 완독 · 완주 · 나눔 */
+  const entries = growthEntries(range, child)
+    .filter(e => ['note', 'book', 'course', 'share'].includes(e.src))
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.u - a.u)).slice(0, 90);
+  const entryRows = entries.map(e => `<tr class="p-entry"><td>${E(e.date)}</td><td>${E(kidName(e.child))}</td><td>${E(e.label)}</td>
+    <td><b>${E(e.title)}</b>${e.text ? `<br><span class="p-dim">${E(e.text)}</span>` : ''}${e.photo && photoRef(e.photo) ? `<br><img src="${photoRef(e.photo)}" alt="">` : ''}</td></tr>`).join('');
+  /* 채점 · 시험 */
+  const examRows = st.examsIn.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).map(e => {
     const rv = reviewState('exam', e.id), g = e.goalId ? goalOf(e.goalId) : null;
     return `<tr><td>${E(e.date)}</td><td>${E(kidName(e.child))}</td><td>${E(e.kind)}</td><td><b>${E(e.title)}</b>${g ? ' <span class="p-dim">' + E(g.title) + '</span>' : ''}</td>
       <td>${E(examScoreText(e))}</td><td>${E(e.wrongNums || '-')}</td><td>${rv.n ? `${rv.done}/${rv.n}` : '-'}</td></tr>`;
   }).join('');
+  const gradedRows = st.gradedIn.slice().sort((a, b) => String(b.gradedAt || b.date).localeCompare(String(a.gradedAt || a.date))).map(t =>
+    `<tr><td>${E(String(t.gradedAt || t.date).slice(0, 10))}</td><td>${E(kidName(t.child))}</td><td><b>${E(taskTitle(t))}</b></td>
+      <td>${t.correct} / ${t.totalQ} (${gradePct(t)}%)</td><td>${E(t.wrongNums || '-')}</td><td>${E(t.feedback || '')}</td></tr>`).join('');
+  /* 사진 포트폴리오 (선택) */
+  const photos = UI.printPhotos !== false ? photoItems(range, child).filter(x => photoRef(x.ref)).slice(0, 24) : [];
+  const photoBlock = photos.length
+    ? `<h2>사진 포트폴리오</h2><div class="p-photos">${photos.map(x => `<figure class="p-photo">
+        <img src="${photoRef(x.ref)}" alt="${E(x.title)}">
+        <figcaption><b>${E(x.title)}</b><small>${E([fmtMD(x.date), kidName(x.child), x.label].filter(Boolean).join(' · '))}</small></figcaption>
+      </figure>`).join('')}</div>`
+    : (UI.printPhotos !== false ? '<h2>사진 포트폴리오</h2><p class="p-dim">이 기간에 붙인 사진이 없어요.</p>' : '');
   $('#printView').innerHTML = `<h1>${E(S.school)} 성장기록</h1>
-    <p class="p-sub">${kids.map(k => E(k.name)).join(' · ')} · 인쇄일 ${E(fmtKR(TODAY()))}${S.term ? ' · ' + E(S.term) : ''}</p>
+    <p class="p-sub">${E(range.short)} 리포트 · ${E(range.label)} (${E(`${fmtMD(range.from)} ~ ${fmtMD(range.to)}`)}) · ${kids.length ? kids.map(k => E(k.name)).join(' · ') : '가족 전체'} · 인쇄일 ${E(fmtKR(TODAY()))}${S.term ? ' · ' + E(S.term) : ''}</p>
+    <div class="p-metrics">
+      ${metric('완료 학습', st.done.length, '개')}${metric('학습한 날', st.days.length, '일')}${metric('받은 별', st.stars, '개')}
+      ${metric('나눔', st.shareDone.length, '번')}${metric('완독 도서', st.booksDone.length, '권')}${metric('마음 기록', st.moods.length, '개')}
+      ${metric('격려 메시지', st.cheers.length, '개')}${metric('완주 교재', st.finishedCourses.length, '개')}${metric('배움 이야기', st.stories.length, '개')}
+    </div>
     <h2>아이별 요약</h2>
-    <table><tr><th>아이</th><th>교재·활동</th><th>학습한 날</th><th>누적 분량</th><th>읽은 쪽수</th></tr>${rows || '<tr><td colspan="5">기록이 아직 없어요.</td></tr>'}</table>
-    <h2>교재별 배움 기록</h2>
-    <table><tr><th>아이</th><th>과목</th><th>교재·활동</th><th>학습한 날</th><th>누적</th><th>진도</th></tr>${courseRows || '<tr><td colspan="6">기록이 아직 없어요.</td></tr>'}</table>
-    <h2>배움 이야기</h2>
-    <table><tr><th style="width:22mm">날짜</th><th style="width:20mm">아이</th><th style="width:24mm">종류</th><th>기록</th></tr>${storyRows || '<tr><td colspan="4">아직 남긴 이야기가 없어요.</td></tr>'}</table>
-    <h2>시험 결과</h2>
-    <table><tr><th style="width:20mm">날짜</th><th style="width:18mm">아이</th><th style="width:20mm">구분</th><th>시험</th><th style="width:28mm">점수</th><th style="width:22mm">오답</th><th style="width:14mm">복습</th></tr>${examRows || '<tr><td colspan="7">아직 시험 결과가 없어요.</td></tr>'}</table>
-    <p class="p-foot">${E(S.school)} · 마음자람홈스쿨 성장기록</p>`;
+    <table><thead><tr><th>아이</th><th>완료 학습</th><th>학습한 날</th><th>받은 별</th><th>완독</th><th>읽은 쪽수</th><th>마음</th><th>격려</th><th>나눔</th><th>완주 교재</th></tr></thead>
+      <tbody>${kidRows || '<tr><td colspan="10">기록이 아직 없어요.</td></tr>'}</tbody></table>
+    <h2>독서 · 교재 통계</h2>
+    <table><thead><tr><th style="width:40%">독서</th><th>값</th></tr></thead><tbody>
+      <tr><td>완독한 책</td><td><b>${st.booksDone.length}권</b></td></tr>
+      <tr><td>읽은 쪽수</td><td><b>${fmtNum(st.pagesRead)}쪽</b></td></tr>
+      <tr><td>${E(cats.scope)} 분야</td><td>${cats.list.length ? cats.list.map(c => `${E(c.cat)} ${c.n}`).join(' · ') : '-'}</td></tr>
+    </tbody></table>
+    ${catRows ? `<table style="margin-top:2mm"><thead><tr><th>분야</th><th>권수</th></tr></thead><tbody>${catRows}</tbody></table>` : ''}
+    ${bookRows ? `<table style="margin-top:2mm"><thead><tr><th>완독일</th><th>아이</th><th>책</th><th>분야</th><th>쪽수</th></tr></thead><tbody>${bookRows}</tbody></table>` : ''}
+    ${subRows ? `<table style="margin-top:2mm"><thead><tr><th>과목</th><th>완료 학습</th><th>완료 분량</th><th>학습한 날</th></tr></thead><tbody>${subRows}</tbody></table>` : ''}
+    ${doneCourseRows ? `<table style="margin-top:2mm"><thead><tr><th>완주일</th><th>아이</th><th>교재·활동</th><th>과목</th><th>분량</th></tr></thead><tbody>${doneCourseRows}</tbody></table>` : ''}
+    <h2>마음 기록</h2>
+    ${moodBars ? `<p class="p-moods">${moodBars}</p>` : ''}
+    <table><thead><tr><th style="width:24mm">날짜</th><th style="width:22mm">아이</th><th style="width:32mm">마음</th><th>한 줄</th></tr></thead>
+      <tbody>${moodRows || '<tr><td colspan="4">이 기간에 남긴 마음이 없어요.</td></tr>'}</tbody></table>
+    <h2>격려 메시지</h2>
+    <table><thead><tr><th style="width:24mm">날짜</th><th style="width:22mm">아이</th><th>격려</th><th style="width:20mm">반응</th></tr></thead>
+      <tbody>${cheerRows || '<tr><td colspan="4">이 기간에 남긴 격려가 없어요.</td></tr>'}</tbody></table>
+    <h2>성장기록</h2>
+    <table><thead><tr><th style="width:22mm">날짜</th><th style="width:20mm">아이</th><th style="width:24mm">종류</th><th>기록</th></tr></thead>
+      <tbody>${entryRows || '<tr><td colspan="4">아직 남긴 이야기가 없어요.</td></tr>'}</tbody></table>
+    <h2>채점 · 시험 결과</h2>
+    <table><thead><tr><th style="width:22mm">날짜</th><th style="width:20mm">아이</th><th>학습</th><th style="width:34mm">정답</th><th style="width:22mm">오답</th><th>피드백</th></tr></thead>
+      <tbody>${gradedRows || '<tr><td colspan="6">채점 기록이 없어요.</td></tr>'}</tbody></table>
+    <table style="margin-top:2mm"><thead><tr><th style="width:20mm">날짜</th><th style="width:18mm">아이</th><th style="width:20mm">구분</th><th>시험</th><th style="width:28mm">점수</th><th style="width:20mm">오답</th><th style="width:14mm">복습</th></tr></thead>
+      <tbody>${examRows || '<tr><td colspan="7">아직 시험 결과가 없어요.</td></tr>'}</tbody></table>
+    ${photoBlock}
+    <p class="p-foot">${E(S.school)} · 마음자람홈스쿨 ${E(range.short)} 성장기록 · 배움으로 자라고 나눔으로 마음을 키워요</p>`;
 }
-async function doPrint() { if (UI.code) await prefetchPhotos(); buildPrintView(); window.print(); }
+async function doPrint() {
+  if (UI.code) await prefetchPhotos();
+  buildPrintView();
+  window.print();
+}

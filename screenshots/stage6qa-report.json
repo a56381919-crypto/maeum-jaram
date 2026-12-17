@@ -1,0 +1,614 @@
+{
+ "step": [
+  {
+   "name": "6순위 데이터·리포트 코드 반영",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "인쇄 스타일 — A4·표 머리 반복·페이지 경계·인쇄 시 내비/버튼 숨김",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "마음·격려 손그림 SVG 7종(#303030 외곽선·팔레트·외부링크 없음)",
+   "ok": true,
+   "extra": "[]"
+  },
+  {
+   "name": "가족·아이 2명 생성",
+   "ok": true,
+   "extra": "['하민', '지우']"
+  },
+  {
+   "name": "기본값: 마음·격려 빈 목록, 리포트 기본 월간/가족 전체",
+   "ok": true,
+   "extra": "{'m': 0, 'c': 0, 'rp': 'month', 'gp': 'month', 'gv': 'list'}"
+  },
+  {
+   "name": "점검 데이터 반영(교재 4·학습 15·책 3·마음 4·격려 2·기록 3·나눔 2)",
+   "ok": true,
+   "extra": "{'c': 4, 't': 15, 'b': 3, 'm': 4, 'ch': 2, 'n': 3, 's': 2}"
+  },
+  {
+   "name": "성장기록: 리포트 카드·기간 탭(주간/월간/학기/연간)·자녀 필터 존재",
+   "ok": true,
+   "extra": "{'rp': True, 'tabs': ['주간', '월간', '학기', '연간'], 'child': True}"
+  },
+  {
+   "name": "월간 요약 지표(완료 학습·학습 일수·받은 별·나눔·완독·마음) = 직접 센 값",
+   "ok": true,
+   "extra": "({'완료 학습': '10', '학습한 날': '10', '받은 별': '50', '나눔': '1', '완독 도서': '1', '마음 기록': '3'}, {'done': 10, 'days': 10, 'stars': 50, 'share': 1, 'shareWon': 400, 'books': 1, 'pages': 6, 'moods': 3, 'cheers': 2})"
+  },
+  {
+   "name": "월간 기간 표시(이번 달 1일~말일)",
+   "ok": true,
+   "extra": "{'kind': 'month', 'from': '2026-12-01', 'to': '2026-12-31', 'label': '2026년 12월', 'short': '월간'}"
+  },
+  {
+   "name": "나눔 실적 금액 표시",
+   "ok": true,
+   "extra": "{'done': 10, 'days': 10, 'stars': 50, 'share': 1, 'shareWon': 400, 'books': 1, 'pages': 6, 'moods': 3, 'cheers': 2}"
+  },
+  {
+   "name": "아이별 진행 줄(가족 전체일 때)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "마음 분포 칩",
+   "ok": true,
+   "extra": "3"
+  },
+  {
+   "name": "학기 리포트: 3~8월 1학기 / 9~2월 2학기 기간·표시",
+   "ok": true,
+   "extra": "{'kind': 'term', 'from': '2026-09-01', 'to': '2027-02-28', 'label': '2026학년도 2학기 (9~2월)', 'short': '학기', 'term': {'y': 2026, 'n': 2}}"
+  },
+  {
+   "name": "학기 요약 지표 = 직접 센 값",
+   "ok": true,
+   "extra": "({'완료 학습': '10', '학습한 날': '10', '받은 별': '50', '나눔': '1', '완독 도서': '1', '마음 기록': '3'}, {'done': 10, 'days': 10, 'stars': 50, 'share': 1, 'shareWon': 400, 'books': 1, 'pages': 6, 'moods': 3, 'cheers': 2})"
+  },
+  {
+   "name": "연간 리포트 지표 = 직접 센 값(나눔 2번·완독 2권 포함)",
+   "ok": true,
+   "extra": "({'완료 학습': '12', '학습한 날': '12', '받은 별': '60', '나눔': '2', '완독 도서': '2', '마음 기록': '4'}, {'done': 12, 'days': 12, 'stars': 60, 'share': 2, 'shareWon': 600, 'books': 2, 'pages': 126, 'moods': 4, 'cheers': 2})"
+  },
+  {
+   "name": "주간 리포트 지표 = 직접 센 값",
+   "ok": true,
+   "extra": "({'완료 학습': '2', '학습한 날': '2', '받은 별': '10', '나눔': '1', '완독 도서': '0', '마음 기록': '3'}, {'done': 2, 'days': 2, 'stars': 10, 'share': 1, 'shareWon': 400, 'books': 0, 'pages': 0, 'moods': 3, 'cheers': 1})"
+  },
+  {
+   "name": "다음 기간: 다음 달로 이동",
+   "ok": true,
+   "extra": "{'kind': 'month', 'from': '2027-01-01', 'to': '2027-01-31', 'label': '2027년 1월', 'short': '월간'}"
+  },
+  {
+   "name": "이전 기간: 이번 달로 복귀",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "자녀 필터(지우): 지표·아이별 줄도 그 아이만",
+   "ok": true,
+   "extra": "({'완료 학습': '1', '학습한 날': '1', '받은 별': '5', '나눔': '0', '완독 도서': '0', '마음 기록': '1'}, {'done': 1, 'days': 1, 'stars': 5, 'share': 0, 'shareWon': 0, 'books': 0, 'pages': 0, 'moods': 1, 'cheers': 0})"
+  },
+  {
+   "name": "자녀 필터: 다른 아이 기록은 타임라인에서도 빠짐",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "자녀 필터(하민): 완료 학습·나눔·완독",
+   "ok": true,
+   "extra": "({'완료 학습': '9', '학습한 날': '9', '받은 별': '45', '나눔': '1', '완독 도서': '1', '마음 기록': '2'}, {'done': 9, 'days': 9, 'stars': 45, 'share': 1, 'shareWon': 400, 'books': 1, 'pages': 6, 'moods': 2, 'cheers': 2})"
+  },
+  {
+   "name": "독서 통계: 완독 권수·읽은 쪽수·분야별 분포",
+   "ok": true,
+   "extra": "교재·목표\n시간표\n성장기록\n성장기록\n인쇄 · PDF\n+ 격려 메시지\n+ 기록\n주간\n월간\n학기\n연간\n자녀\n가족 전체\n하민\n지우\n‹\n월간 리포트\n2026년 12월\n12월 1일 ~ 12월 31일\n›\n완료 학습\n10개\n학습한 날\n10일\n받은 별\n50개\n나눔\n1번\n400원\n완독 도서\n1권\n마음 기록\n3개\n격려 2\n배움 이야기 2\n완주 교재 2\n채점 1\n하민\n9 / 9 완료\n지우\n1 / 4 완료\n뿌듯해요\n1\n즐거워요\n1\n차분해요\n1\n독서 · 교재 통계\n2026년 12월\n독서\n1권 완독 · 6쪽 읽음\n\n분야별 · 이 기간에 완독\n\n동화\n1\n몽실"
+  },
+  {
+   "name": "교재 통계: 완주 교재 수·과목별 완료 표",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "과목별 완료 값(수학 4/5·독서 3/3·영어 1/3·국어·한국사)",
+   "ok": true,
+   "extra": "['수학 4/5', '독서 3/3', '영어 1/3', '국어 1/1', '한국사 1/1']"
+  },
+  {
+   "name": "완주 교재 2개(수학·독서)",
+   "ok": true,
+   "extra": "['수학 5-1 개념', '몽실 언니 읽기']"
+  },
+  {
+   "name": "읽은 쪽수 = 책 읽기 기록 6쪽(같은 책은 두 번 세지 않음)",
+   "ok": true,
+   "extra": "6"
+  },
+  {
+   "name": "쪽 기록 없이 완독한 책은 전체 쪽수로 셈(별도 아이)",
+   "ok": true,
+   "extra": "123"
+  },
+  {
+   "name": "모아 보기: 배움 이야기·완독·완주·마음·격려·나눔이 한 목록에",
+   "ok": true,
+   "extra": "23"
+  },
+  {
+   "name": "모아 보기: 종류 칩 9종(전체/학습/독서/독후활동/마음/격려/나눔/사진/배움 이야기)",
+   "ok": true,
+   "extra": "['전체', '학습', '독서', '독후활동', '마음', '격려', '나눔', '사진', '배움 이야기']"
+  },
+  {
+   "name": "종류 필터(마음): 마음 기록만",
+   "ok": true,
+   "extra": "3"
+  },
+  {
+   "name": "종류 필터(격려): 격려 메시지만",
+   "ok": true,
+   "extra": "2"
+  },
+  {
+   "name": "종류 필터(학습): 하루 학습 기록·완주 기록",
+   "ok": true,
+   "extra": "['하민\\n학습\\n12월 17일 (목)\\n오늘 학습 보기\\n1개 ', '하민\\n학습\\n12월 16일 (수)\\n오늘 학습 보기\\n1개 ', '지우\\n학습\\n12월 9일 (수)\\n오늘 학습 보기\\n1개 학', '하민\\n완주\\n12월 8일 (화)\\n여정 보기\\n「몽실 언니 ', '하민\\n학습\\n12월 8일 (화)\\n오늘 학습 보기\\n1개 학', '하민\\n학습\\n12월 7일 (월)\\n오늘 학습 보기\\n1개 학', '하민\\n학습\\n12월 6일 (일)\\n오늘 학습 보기\\n1개 학', '하민\\n완주\\n12월 4일 (금)\\n여정 보기\\n「수학 5-1', '하민\\n학습\\n12월 4일 (금)\\n오늘 학습 보기\\n1개 학', '하민\\n학습\\n12월 3일 (목)\\n오늘 학습 보기\\n1개 학', '하민\\n학습\\n12월 2일 (수)\\n오늘 학습 보기\\n1개 학', '하민\\n학습\\n12월 1일 (화)\\n오늘 학습 보기\\n1개 학']"
+  },
+  {
+   "name": "종류 필터(독서): 완독 기록(『몽실 언니』)",
+   "ok": true,
+   "extra": "1"
+  },
+  {
+   "name": "종류 필터(사진): 사진이 붙은 기록만",
+   "ok": true,
+   "extra": "3"
+  },
+  {
+   "name": "기간 필터: 전체 > 이번 주",
+   "ok": true,
+   "extra": "(30, 8)"
+  },
+  {
+   "name": "키워드 검색(몽실): 관련 기록만",
+   "ok": true,
+   "extra": "['하민\\n완주\\n12월 8일 (화)\\n여정 보기\\n「몽실 언니 읽기」 완주\\n\\n독서', '하민\\n학습\\n12월 8일 (화)\\n오늘 학습 보기\\n1개 학습 완료\\n\\n몽실 언', '하민\\n완독\\n12월 8일 (화)\\n책 보기\\n『몽실 언니』 완독\\n\\n권정생 · ', '하민\\n독후활동\\n12월 8일 (화)\\n수정\\n삭제\\n『몽실 언니』 독후활동\\n\\n몽', '하민\\n학습\\n12월 7일 (월)\\n오늘 학습 보기\\n1개 학습 완료\\n\\n몽실 언', '하민\\n학습\\n12월 6일 (일)\\n오늘 학습 보기\\n1개 학습 완료\\n\\n몽실 언']"
+  },
+  {
+   "name": "검색 결과 없음 안내",
+   "ok": true,
+   "extra": "교재·목표\n시간표\n성장기록\n성장기록\n인쇄 · PDF\n+ 격려 메시지\n+ 기록\n주간\n월간\n학기\n연간\n자녀\n가족 전체\n하민\n지우\n‹\n월간 리포트\n2026년 12월\n12월 1일 ~ 12월 31일\n›\n완료 학습\n10개\n학습한 날\n10일\n받은 별\n50개\n나눔\n1번\n400원\n완독 도서\n1권\n마음 기록\n3개\n격려 2\n배움 이야기 2\n완주 교재 2\n채점 1\n하민\n9 / "
+  },
+  {
+   "name": "사진 포트폴리오: 사진 붙은 기록 3장(배움 이야기·채점·시험)이 그리드로",
+   "ok": true,
+   "extra": "3"
+  },
+  {
+   "name": "사진 포트폴리오: 실제 이미지 로드",
+   "ok": true,
+   "extra": "3"
+  },
+  {
+   "name": "사진 포트폴리오: 캡션(제목·날짜·종류)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "사진 크게 보기: 큰 그림 + 해당 기록 내용",
+   "ok": true,
+   "extra": "독후활동\n✕\n『몽실 언니』 독후활동\n12월 8일 · 하민\n\n몽실이가 참 씩씩했어요. 나도 그렇게 살고 싶어요.\n\n기록 보기·고치기\n닫기"
+  },
+  {
+   "name": "사진 포트폴리오 자녀 필터(지우): 다른 아이 사진 없음",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "사진 포트폴리오 기간 필터(이번 주): 기간 밖 사진 빠짐",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "채점·시험 보기: 채점 기록·시험 결과가 기간/자녀 조건으로 보임",
+   "ok": true,
+   "extra": "교재·목표\n시간표\n성장기록\n성장기록\n인쇄 · PDF\n+ 격려 메시지\n+ 기록\n주간\n월간\n학기\n연간\n자녀\n가족 전체\n하민\n지우\n‹\n월간 리포트\n2026년 12월\n12월 1일 ~ 12월 31일\n›\n완료 학습\n10개\n학습한 날\n10일\n받은 별\n50개\n나눔\n1번\n400원\n완독 도서\n1권\n마음 기록\n3개\n격려 2\n배움 이야기 2\n완주 교재 2\n채점 1\n하민\n9 / "
+  },
+  {
+   "name": "격려 작성 양식: 아이·한마디·날짜",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "부모: 격려 보내기 → 저장·성장기록에 표시",
+   "ok": true,
+   "extra": "[{'id': 'mxrbegkjrt5reb', 'u': 1797497164387, 'child': 'mxrbe4746y8nsf', 'text': '지우야, 오늘 영어 소리 내어 읽기 멋졌어!', 'date': '2026-12-17', 'author': 'parent', 'readAt': 0, 'thanksAt': 0}]"
+  },
+  {
+   "name": "격려 고치기 양식: 기존 내용 채워짐",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "부모: 격려 수정",
+   "ok": true,
+   "extra": "지우야, 오늘 영어 낭독이 정말 좋았어. 엄마가 응원해!"
+  },
+  {
+   "name": "격려 관리 시트: 목록·수정·삭제 버튼",
+   "ok": true,
+   "extra": "격려 메시지\n✕\n\n아이의 오늘 화면에 가장 최근 격려가 따뜻하게 보여요. 부모님만 쓰고 고치고 지울 수 있어요.\n\n+ 격려 메시지 쓰기\n지우12월 17일 · 새 메시지\n\n지우야, 오늘 영어 낭독이 정말 좋았어. 엄마"
+  },
+  {
+   "name": "아이 오늘: 마음 1줄 배지(오늘 마음)·격려 카드·고마워요 버튼",
+   "ok": true,
+   "extra": "{'mood': True, 'text': '오늘 마음\\n차분해요\\n바꾸기', 'cheer': True, 'thx': True}"
+  },
+  {
+   "name": "아이 오늘: 격려 문구가 그대로 보임",
+   "ok": true,
+   "extra": "자람교실 · 12월 17일 (목)\n하민의 오늘\n보유 별 포인트\n0개\n소원함 ›\n오늘 마음\n차분해요\n바꾸기\n자녀\n하민\n지우\n오늘의 학습\n+ 개인 학습\n1/1 완료\n\n오늘 학습을 모두 마쳤어요!\n\n국어\n·\n받아쓰기\n개인\n1회\n별 5개 받음\n채점 요청하기\n✓\n⋯\n부모님의 격려\n새 격려\n\n오늘"
+  },
+  {
+   "name": "아이 오늘: 새 격려 표시",
+   "ok": true,
+   "extra": "자람교실 · 12월 17일 (목)\n하민의 오늘\n보유 별 포인트\n0개\n소원함 ›\n오늘 마음\n차분해요\n바꾸기\n자녀\n하민\n지우\n오늘의 학습\n+ 개인 학습\n1/1 완료\n\n오늘 학습을 모두 마쳤어요!\n\n국어\n·\n받아쓰기\n개인\n1회\n별 5개 받음\n채점 요청하기\n✓\n⋯\n부모님의 격려\n새 격려\n\n오늘"
+  },
+  {
+   "name": "아이: 고마워요 → 읽음·thanksAt 기록, 버튼은 완료 표시",
+   "ok": true,
+   "extra": "{'id': 'ch1', 'child': 'mxrbe474apvf7s', 'date': '2026-12-17', 'text': '오늘 끝까지 해낸 너를 응원해. 엄마가 다 봤어.', 'author': 'parent', 'readAt': 1797497167278, 'thanksAt': 1797497167278, 'u': 1797497167278}"
+  },
+  {
+   "name": "아이: 지난 격려 목록",
+   "ok": true,
+   "extra": "격려 메시지\n✕\n\n부모님이 남긴 격려를 모았어요.\n\n하민12월 17일 · 고마워요\n\n오늘 끝까지 해낸 너를 응원해. 엄마가 다 봤어.\n\n하민12월 10일 · 고마워요\n\n차분히 해낸 하루였어. 고마워."
+  },
+  {
+   "name": "아이 화면에는 격려 작성/수정/삭제 버튼 없음",
+   "ok": true,
+   "extra": "False"
+  },
+  {
+   "name": "아이 호출 가드: 격려 작성·삭제 차단(오류 안내, 데이터 그대로)",
+   "ok": true,
+   "extra": "{'save': '격려 메시지는 부모님(자람교무실)만 쓸 수 있어요.', 'del': '격려 메시지는 부모님(자람교무실)만 지울 수 있어요.', 'toast': '격려 메시지는 부모님(자람교무실)만 쓸 수 있어요.', 'n': 3}"
+  },
+  {
+   "name": "마음 고르기 시트: 6가지 마음 + 한 줄 메모",
+   "ok": true,
+   "extra": "하민의 오늘 마음\n✕\n오늘 기분은 어땠나요?\n뿌듯해요\n즐거워요\n차분해요\n조금 힘들어요\n궁금해요\n감사해요\n한 줄 메모 (선택)\n\n취소\n오늘 마음 지우기\n저장"
+  },
+  {
+   "name": "아이: 오늘 마음 남기기(같은 날 덮어쓰기 — 새 기록 안 늘어남)",
+   "ok": true,
+   "extra": "{'id': 'm2', 'child': 'mxrbe474apvf7s', 'date': '2026-12-17', 'mood': 'tired', 'note': '오늘은 조금 지쳤어요', 'by': 'student', 'u': 1797497168846}"
+  },
+  {
+   "name": "아이 오늘: 배지에 고른 마음 표시",
+   "ok": true,
+   "extra": "자람교실 · 12월 17일 (목)\n하민의 오늘\n보유 별 포인트\n0개\n소원함 ›\n오늘 마음\n조금 힘들어요\n오늘은 조금 지쳤어요\n바꾸기\n자녀\n하민\n지우\n오늘의 학습\n+ 개인 학습\n1/1 완료\n\n오늘 학습을 모두 마쳤어요!\n\n국어\n·\n받아쓰기\n개인\n1회\n별 5개 받음\n채점 요청하기\n✓\n⋯\n부"
+  },
+  {
+   "name": "아이: 다른 아이 마음은 남길 수 없음",
+   "ok": true,
+   "extra": "내 마음만 남길 수 있어요."
+  },
+  {
+   "name": "부모 오늘 화면: 아이들 오늘 마음 미니 배지",
+   "ok": true,
+   "extra": "2"
+  },
+  {
+   "name": "부모: 아이 마음 대신 남기기(궁금해요)",
+   "ok": true,
+   "extra": "{'id': 'm3', 'child': 'mxrbe4746y8nsf', 'date': '2026-12-17', 'mood': 'curious', 'note': '', 'by': 'parent', 'u': 1797497170330}"
+  },
+  {
+   "name": "마음 지우기(오늘 것만)",
+   "ok": true,
+   "extra": "0"
+  },
+  {
+   "name": "마음 기록이 리포트 통계에 반영(지운 1개 빠짐)",
+   "ok": true,
+   "extra": "('2', 3)"
+  },
+  {
+   "name": "인쇄 설정: 기간·자녀·사진 포함 고르기",
+   "ok": true,
+   "extra": "인쇄 · PDF\n✕\n\n월간 리포트 · 2026년 12월 (12월 1일~12월 31일) 기록을 A4로 깔끔하게 인쇄해요.\n\n기간\n주간\n월간\n학기\n연간\n자녀\n가족 전체\n하민\n지우\n함께 넣을 내용\n사진 포트폴리오\n\n인쇄 화면에서 ‘PDF로 저장’을 고르면 파일로도 남길 수 있어요.\n\n취소\n인쇄 미리보기"
+  },
+  {
+   "name": "인쇄 실행: 기간·자녀가 화면에 반영",
+   "ok": true,
+   "extra": "('term', 'mxrbe474apvf7s', True)"
+  },
+  {
+   "name": "인쇄물 1쪽: 제목·기간·아이·요약 지표·아이별 요약",
+   "ok": true,
+   "extra": "마음자람홈스쿨 성장기록\n    학기 리포트 · 2026학년도 2학기 (9~2월) (9월 1일 ~ 2월 28일) · 하민 · 인쇄일 2026년 12월 17일 목요일\n    \n      완료 학습9개학습한 날9일받은 별45개\n      나눔1번완독 도서1권마음 기록2개\n      격려 메시지2개완주 교재2개배움 이야기2개\n    \n    아이별 요약\n    아"
+  },
+  {
+   "name": "인쇄물 2쪽: 독서·교재 통계·마음·격려·성장기록·채점/시험",
+   "ok": true,
+   "extra": "마음자람홈스쿨 성장기록\n    학기 리포트 · 2026학년도 2학기 (9~2월) (9월 1일 ~ 2월 28일) · 하민 · 인쇄일 2026년 12월 17일 목요일\n    \n      완료 학습9개학습한 날9일받은 별45개\n      나눔1번완독 도서1권마음 기록2개\n      격려 메시지2개완주 교재2개배움 이야기2개\n    \n    아이별 요약\n    아이완료 학습학습한 날받은 별완독읽은 쪽수마음격려나눔완주 교재\n      하민초6\n      99일\n      451권6쪽\n      221 · 400원\n      2\n    독서 "
+  },
+  {
+   "name": "인쇄물 3쪽: 사진 포트폴리오(선택) 포함",
+   "ok": true,
+   "extra": "3"
+  },
+  {
+   "name": "인쇄물: 지표 9칸(완료 학습·학습일·별·나눔·완독·마음·격려·완주·이야기)",
+   "ok": true,
+   "extra": "9"
+  },
+  {
+   "name": "인쇄물: 다른 아이(지우) 기록은 빠짐",
+   "ok": true,
+   "extra": "마음자람홈스쿨 성장기록\n    학기 리포트 · 2026학년도 2학기 (9~2월) (9월 1일 ~ 2월 28일) · 하민 · 인쇄일 2026년 12월 17일 목요일\n    \n      완료 학습9개학습한 날9일받은 별45개\n      나눔1번완독 도서1권마음 기록2개\n      격려 메시지2개완주 교재2개배움 이야기2개\n    \n    아이별 요약\n    아"
+  },
+  {
+   "name": "인쇄 화면: 헤더·하단 메뉴·본문 숨김, 인쇄물만 보임, 버튼·필터 숨김",
+   "ok": true,
+   "extra": "{'header': 'none', 'nav': 'none', 'main': 'none', 'pv': 'block', 'noPrint': True}"
+  },
+  {
+   "name": "인쇄 화면: 표 머리 반복·행 페이지 경계 처리 CSS 적용",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "인쇄 PDF 만들기(A4)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "인쇄 PDF 페이지 나눔(1쪽 표지·요약 / 2쪽 기록 / 3쪽 사진)",
+   "ok": true,
+   "extra": "3"
+  },
+  {
+   "name": "인쇄: 사진 빼기를 고르면 사진 포트폴리오가 빠짐",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "구버전 데이터 호환: 마음·격려 없던 가족 데이터도 그대로 열림",
+   "ok": true,
+   "extra": "{'moods': True, 'cheers': True, 'moodSafe': True, 'cheerOk': True, 'merged': True, 'keep': True}"
+  },
+  {
+   "name": "새 기록 정리: 잘못된 마음 값은 차분해요로, 긴 메모는 200자, 가족 격려 허용",
+   "ok": true,
+   "extra": "{'moods': True, 'cheers': True, 'moodSafe': True, 'cheerOk': True, 'merged': True, 'keep': True}"
+  },
+  {
+   "name": "기기 병합: 격려·마음 기록이 합쳐지고 남는다",
+   "ok": true,
+   "extra": "{'moods': True, 'cheers': True, 'moodSafe': True, 'cheerOk': True, 'merged': True, 'keep': True}"
+  },
+  {
+   "name": "회귀 · 하단 메뉴 4개",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "회귀 · 배움 여정 탭 3개(교재·목표/시간표/성장기록)",
+   "ok": true,
+   "extra": "['교재·목표', '시간표', '성장기록']"
+  },
+  {
+   "name": "회귀 · 교재·목표 화면(진행 중 카드)",
+   "ok": true,
+   "extra": "(1, '교재·목표\\n시간표\\n성장기록\\n교육과정\\n＋ 간편 등록\\n일괄 등록\\n+ 교재·활동\\n지난주 계획 복사\\n자주 쓰는 학습\\n교재별\\n목표별\\n아이\\n가족 전체\\n하민')"
+  },
+  {
+   "name": "회귀 · 시간표 화면",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "회귀 · 자람책장(완독 2권·읽는 중 1권)",
+   "ok": true,
+   "extra": "3"
+  },
+  {
+   "name": "회귀 · 소원함(별·소원·나눔)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "회귀 · 나눔의 정원(꽃 2송이)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "회귀 · 부모 오늘 학습 카드·체크 버튼",
+   "ok": true,
+   "extra": "2"
+  },
+  {
+   "name": "회귀 · 아이 오늘 학습 카드·체크 버튼",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "회귀 · 아이 원터치 완료",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "회귀 · 아이 기기 표시(자람교실)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "회귀 · 설정 시트(가족 코드·별 포인트·PIN)",
+   "ok": true,
+   "extra": "설정\n✕\n\n마음자람홈스쿨\n\n학교 이름·학기\n+ 아이\n+ 휴일·방학\n가족 코드 · 기기 연결\nMJ-82B2-DR23\n\n동기화됨 · 오후 05:46\n\n공유\n지금 동기화\n아이\n하민 · 초6\n고치기\n지우 · 초4\n고치기\n아이 학습계획 권한\n아이가 스스로 학습계획 등록·수정\n\n켜면 자람교실에서도 간편 등록·일괄 등록·계획 복사와 수정을 쓸 수 있어요. 다른 아이의 "
+  },
+  {
+   "name": "아이폰 375: 가로 넘침 0",
+   "ok": true,
+   "extra": "{'today_overflow': 0, 'today_broken': [], 'growth_overflow': 0, 'growth_broken': [], 'pf_overflow': 0, 'pf_broken': [], 'kid_overflow': 0, 'kid_broken': [], 'kid_growth_overflow': 0, 'kid_growth_broken': []}"
+  },
+  {
+   "name": "아이폰 375: 깨진 그림 0",
+   "ok": true,
+   "extra": "{'today_overflow': 0, 'today_broken': [], 'growth_overflow': 0, 'growth_broken': [], 'pf_overflow': 0, 'pf_broken': [], 'kid_overflow': 0, 'kid_broken': [], 'kid_growth_overflow': 0, 'kid_growth_broken': []}"
+  },
+  {
+   "name": "아이패드 768: 가로 넘침 0",
+   "ok": true,
+   "extra": "{'today_overflow': 0, 'today_broken': [], 'growth_overflow': 0, 'growth_broken': [], 'pf_overflow': 0, 'pf_broken': [], 'kid_overflow': 0, 'kid_broken': [], 'kid_growth_overflow': 0, 'kid_growth_broken': []}"
+  },
+  {
+   "name": "아이패드 768: 깨진 그림 0",
+   "ok": true,
+   "extra": "{'today_overflow': 0, 'today_broken': [], 'growth_overflow': 0, 'growth_broken': [], 'pf_overflow': 0, 'pf_broken': [], 'kid_overflow': 0, 'kid_broken': [], 'kid_growth_overflow': 0, 'kid_growth_broken': []}"
+  },
+  {
+   "name": "콘솔 오류 0 · 페이지 오류 0",
+   "ok": true,
+   "extra": "([], [])"
+  },
+  {
+   "name": "점검 내내 가짜 서버만 사용(실서버 요청 0)",
+   "ok": true,
+   "extra": "[]"
+  }
+ ],
+ "console": [],
+ "page_errors": [],
+ "shots": [
+  "screenshots/stage6qa-report-month-parent-iphone.png",
+  "screenshots/stage6qa-report-term-parent-iphone.png",
+  "screenshots/stage6qa-report-year-parent-iphone.png",
+  "screenshots/stage6qa-report-month-kid-iphone.png",
+  "screenshots/stage6qa-timeline-mood-iphone.png",
+  "screenshots/stage6qa-search-iphone.png",
+  "screenshots/stage6qa-portfolio-parent-iphone.png",
+  "screenshots/stage6qa-photo-big-iphone.png",
+  "screenshots/stage6qa-marks-iphone.png",
+  "screenshots/stage6qa-growth-cheer-parent-iphone.png",
+  "screenshots/stage6qa-today-kid-mood-cheer-iphone.png",
+  "screenshots/stage6qa-today-kid-mood-picked-iphone.png",
+  "screenshots/stage6qa-today-parent-mood-iphone.png",
+  "screenshots/stage6qa-print-page1-iphone.png",
+  "screenshots/stage6qa-print-p1.png",
+  "screenshots/stage6qa-print-p2.png",
+  "screenshots/stage6qa-print-p3.png",
+  "screenshots/stage6qa-today-parent-iphone.png",
+  "screenshots/stage6qa-growth-iphone.png",
+  "screenshots/stage6qa-growth-stats-iphone.png",
+  "screenshots/stage6qa-timeline-iphone.png",
+  "screenshots/stage6qa-portfolio-iphone.png",
+  "screenshots/stage6qa-today-kid-iphone.png",
+  "screenshots/stage6qa-growth-kid-iphone.png",
+  "screenshots/stage6qa-today-parent-ipad.png",
+  "screenshots/stage6qa-growth-ipad.png",
+  "screenshots/stage6qa-growth-stats-ipad.png",
+  "screenshots/stage6qa-timeline-ipad.png",
+  "screenshots/stage6qa-portfolio-ipad.png",
+  "screenshots/stage6qa-today-kid-ipad.png",
+  "screenshots/stage6qa-growth-kid-ipad.png"
+ ],
+ "requests": [
+  {
+   "fn": "mj_create",
+   "code": "MJ-82B2-DR23"
+  },
+  {
+   "fn": "mj_rev",
+   "code": "MJ-82B2-DR23"
+  },
+  {
+   "fn": "mj_get",
+   "code": "MJ-82B2-DR23"
+  },
+  {
+   "fn": "mj_put",
+   "code": "MJ-82B2-DR23"
+  },
+  {
+   "fn": "mj_rev",
+   "code": "MJ-82B2-DR23"
+  },
+  {
+   "fn": "mj_rev",
+   "code": "MJ-82B2-DR23"
+  },
+  {
+   "fn": "mj_rev",
+   "code": "MJ-82B2-DR23"
+  },
+  {
+   "fn": "mj_put",
+   "code": "MJ-82B2-DR23"
+  },
+  {
+   "fn": "mj_put",
+   "code": "MJ-82B2-DR23"
+  },
+  {
+   "fn": "mj_put",
+   "code": "MJ-82B2-DR23"
+  },
+  {
+   "fn": "mj_rev",
+   "code": "MJ-82B2-DR23"
+  },
+  {
+   "fn": "mj_put",
+   "code": "MJ-82B2-DR23"
+  },
+  {
+   "fn": "mj_put",
+   "code": "MJ-82B2-DR23"
+  },
+  {
+   "fn": "mj_put",
+   "code": "MJ-82B2-DR23"
+  },
+  {
+   "fn": "mj_put",
+   "code": "MJ-82B2-DR23"
+  },
+  {
+   "fn": "mj_rev",
+   "code": "MJ-82B2-DR23"
+  },
+  {
+   "fn": "mj_rev",
+   "code": "MJ-82B2-DR23"
+  },
+  {
+   "fn": "mj_put",
+   "code": "MJ-82B2-DR23"
+  },
+  {
+   "fn": "mj_rev",
+   "code": "MJ-82B2-DR23"
+  },
+  {
+   "fn": "mj_rev",
+   "code": "MJ-82B2-DR23"
+  },
+  {
+   "fn": "mj_rev",
+   "code": "MJ-82B2-DR23"
+  }
+ ],
+ "summary": {
+  "passed": 97,
+  "total": 97
+ }
+}
