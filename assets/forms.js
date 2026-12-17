@@ -3265,7 +3265,6 @@ const ACTIONS = {
     if (!date) return;
     closeSheet();
     UI.page = ''; UI.tab = 2; UI.view = 'day'; UI.day = date;
-    if (isParent() && child) UI.filter = child;
     saveLocalOnly(); render({ keepScroll: false });
   },
   /* ---- 자람책장 ---- */

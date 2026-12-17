@@ -565,6 +565,26 @@ with sync_playwright() as p:
     page.wait_for_timeout(320)
     ok("종류 필터(사진): 사진이 붙은 기록만", js(page, "document.querySelectorAll('.tl-item').length") >= 1 and
        js(page, "[...document.querySelectorAll('.tl-item img')].length") >= 1, js(page, "document.querySelectorAll('.tl-item').length"))
+    # 모아 보기의 기록에서 바로 이어지기 — 그 날 시간표 / 마음 고치기
+    page.click('[data-a="gKind"][data-id="study"]')
+    page.wait_for_timeout(320)
+    target = js(page, "document.querySelector('.tl-item [data-a=gotoDay]').dataset.id")
+    page.evaluate("ACTIONS.gotoDay('%s')" % target)
+    page.wait_for_timeout(450)
+    ok("기록에서 '오늘 학습 보기' → 그 날 시간표 하루 화면",
+       js(page, "UI.tab") == 2 and js(page, "UI.view") == "day" and js(page, "UI.day") == target.split("|")[0],
+       (target, js(page, "({tab: UI.tab, view: UI.view, day: UI.day})")))
+    page.evaluate("UI.tab=3; UI.gView='list'; render({keepScroll:false})")
+    page.wait_for_timeout(400)
+    page.click('[data-a="gKind"][data-id="mood"]')
+    page.wait_for_timeout(320)
+    mood_target = js(page, "document.querySelector('.tl-item [data-a=moodForm]').dataset.id")
+    page.evaluate("ACTIONS.moodForm('%s')" % mood_target)
+    page.wait_for_timeout(400)
+    checked = js(page, "(() => { const r = document.querySelector('form[data-form=mood] input[name=mood]:checked'); return r ? r.value : ''; })()")
+    ok("기록에서 '마음 고치기' → 그 아이·그 마음이 골라진 시트", checked == js(page, "moodOf('%s').mood" % mood_target) and checked != "", checked)
+    page.evaluate("ACTIONS.close()")
+    page.wait_for_timeout(250)
     page.click('[data-a="gKind"][data-id="all"]')
     page.wait_for_timeout(300)
 
@@ -823,7 +843,7 @@ with sync_playwright() as p:
     ok("기기 병합: 격려·마음 기록이 합쳐지고 남는다", compat["merged"] and compat["keep"], compat)
 
     # ---------- 12) 회귀: 기존 기능 ----------
-    page.evaluate("UI.role='parent'; UI.device='parent'; UI.tab=0; UI.page=''; UI.rpChild=''; render({keepScroll:false})")
+    page.evaluate("UI.role='parent'; UI.device='parent'; UI.tab=0; UI.page=''; UI.rpChild=''; UI.filter=''; render({keepScroll:false})")
     page.wait_for_timeout(400)
     ok("회귀 · 하단 메뉴 4개", js(page, "document.querySelectorAll('#nav button').length") == 4)
     page.evaluate("UI.tab=1; render({keepScroll:false})")
